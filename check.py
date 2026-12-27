@@ -109,7 +109,8 @@ def security_checks(repo: Path) -> None:
     review = text(wf / "claude-review.yml")
     if review:
         report("pytest" not in review and "npm test" not in review, "security", "reviewer does not run PR-controlled checks", stale=True)
-        report("Hold sensitive paths" in review, "security", "reviewer holds sensitive paths for a human")
+        guard, merge = review.find("name: Guard sensitive paths"), review.find("name: Review, fix")
+        report(0 < guard < merge, "security", "guard judges sensitive paths before the reviewer can merge", stale="Hold sensitive paths" in review)
 
 
 def allowlist(body: str) -> list[str] | None:

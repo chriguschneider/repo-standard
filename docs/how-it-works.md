@@ -26,7 +26,11 @@ flowchart TD
     D --> G[Agent implements on claude/N-slug<br/>runs the checks, opens a draft PR]
     E --> G
     F --> G
-    G -->|Agent status: done| H[claude-review.yml<br/>independent Opus reviewer]
+    G -->|Agent status: done| Q{Sensitive paths?}
+    Q -->|no| H[claude-review.yml<br/>independent Opus reviewer]
+    Q -->|yes| P[guard run, read-only,<br/>judges only those files]
+    P -->|approves| H
+    P -->|objects| J
     G -->|no status line| N[draft PR labelled<br/>agent:needs-continuation]
     G -->|blocked| J
     H -->|green and sound| I[auto-merge, squash]
@@ -71,6 +75,11 @@ most three rounds) and then makes one call:
   human must look at — only when a live system or a decision is genuinely
   needed. Anyone can add the label to force a human check.
 
+CI, agent config, conventions, ADRs and dependencies have a **guard** of their
+own: a separate read-only run that judges only those files, before the
+anything can merge. The owner is asked only when the guard objects, in
+a comment written for someone who does not program.
+
 The default is to merge. A reviewer that holds everything "to be safe" just
 moves the bottleneck back to me.
 
@@ -110,7 +119,8 @@ Agents start from zero every run, so everything they need is in the repo:
 | `@claude` comments from strangers run with access to secrets on public repos | Mention workflow gated to OWNER / MEMBER / COLLABORATOR |
 | An autonomous agent should not rewrite its own CI | A path guard hook blocks every write to `.github/` and `.claude/`; the token's scope is not relied on (the Claude app is installed with Workflows write) |
 | A crafted issue made Claude dump its environment and mint a write token (CVE-2025-66032); an issue title led to a poisoned npm release (Clinejection, 2026) | No `--dangerously-skip-permissions`: a tool allowlist, deny rules, egress control with harden-runner, only issue text from people with write access |
-| The reviewer ran the PR's own test scripts in a job that holds secrets | The reviewer reads CI results instead; PRs touching CI, agent config, ADRs or dependencies are held for a human by a deterministic step |
+| The reviewer ran the PR's own test scripts in a job that holds secrets | The reviewer reads CI results instead; PRs touching CI, agent config, ADRs or dependencies go through a guard first |
+| hass-typed-calendar #14 (2026-12-26): the hold for sensitive paths ran after the review; the checks were already green, so auto-merge merged at once and the hold came 12 seconds late | The guard runs before the review; without its approval the reviewer does not start. The reviewer has lost the right to merge (it could wait for green and merge before any later check, seen on #16); a last step compares the guarded files and merges that exact commit. It is a second agent, not a human: the owner only wants to be asked when something is wrong |
 | A tag-pinned action was rewritten upstream to steal secrets (tj-actions/changed-files, 2025) | Every action pinned by commit SHA; Dependabot bumps after a 7-day cooldown |
 | A release used a build cache an earlier, untrusted job could have filled | No package-manager cache in release workflows |
 | A reviewer that commits would re-trigger itself forever | Review runs on PR opened / ready only, not on push |
@@ -149,7 +159,8 @@ Agents start from zero every run, so everything they need is in the repo:
   never by an agent and never in a chat.
 - **Workflow changes**: done with the owner's own login, not by the agent.
 - **Releases**: a human bumps the version and pushes the tag.
-- **Anything labelled `needs-verification`.**
+- **Anything labelled `needs-verification`**, including everything the guard
+  objects to.
 
 ## Outside the repo (optional)
 
