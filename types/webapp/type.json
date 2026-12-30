@@ -10,7 +10,7 @@
     "TYPE": "webapp",
     "CODEQL_LANGUAGE": "javascript-typescript",
     "CHECKS_INLINE": "`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`",
-    "AGENT_CHECKS": "`npm ci --ignore-scripts`, `npm run lint`, `npm run typecheck`, `npm test`,\n`npm run build`; for a schema change also `npm run db:generate` and\ncommit the migration under `drizzle/` (CI fails when it is out of sync).\n`npx playwright install chromium && npm run test:e2e` when a route or a\npage changed.",
+    "AGENT_CHECKS": "`npm run lint`, `npm run typecheck`, `npm test`,\n`npm run build`; for a schema change also `npm run db:generate` and\ncommit the migration under `drizzle/` (CI fails when it is out of sync).\n`npx playwright install chromium && npm run test:e2e` when a route or a\npage changed.\nThe dependencies are already installed; run `npm ci --ignore-scripts` only after\nyou changed them.",
     "HOLD_EXAMPLES": "e.g. a visible UI or UX change the issue leaves open, a database migration that drops or rewrites data, anything in authentication, sessions or permissions, anything that touches personal data of children, a new environment variable or a change to the Dockerfile",
     "VERSION_SYNC_RULE": "`package.json` is the only place the version is written (`src/lib/version.ts` imports it, `/health` reports it, the image tag comes from the git tag which release.yml checks against it). Flag a version literal anywhere else, and a version bump without a `## [vX.Y.Z]` changelog section.",
     "BUG_LOGS_HINT": "`docker compose logs app` (or the terminal running `npm run dev`), the page URL, and browser console output (F12 → Console) if something does not load.",
@@ -22,7 +22,7 @@
     "AGENT_TOOLS": "Bash(npm ci*),Bash(npm install*),Bash(npm run lint*),Bash(npm run format*),Bash(npm run typecheck*),Bash(npm run build*),Bash(npm test*),Bash(npm run test:e2e*),Bash(npm run db:generate*),Bash(npm audit*),Bash(npx vitest*),Bash(npx playwright*),Bash(npx svelte-check*),Bash(npx svelte-kit*),Bash(npx eslint*),Bash(npx prettier*),Bash(npx drizzle-kit*),Bash(npx tsc*),Bash(node *),Bash(npm run *),Bash(docker build*)",
     "EGRESS_EXTRA": "cdn.playwright.dev:443\nplaywright.download.prss.microsoft.com:443\nregistry-1.docker.io:443\nauth.docker.io:443\nproduction.cloudflare.docker.com:443",
     "SENSITIVE_EXTRA": "|Dockerfile$|docker-compose\\.yml$|\\.env\\.example$|drizzle\\.config\\.ts$|src/env\\.ts$|src/hooks\\.server\\.ts$|src/lib/server/auth",
-    "AGENT_SETUP": "# The agent runs the repo's checks itself.\n- uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n  if: steps.token.outputs.present == 'true'\n  with:\n    node-version: \"22\""
+    "AGENT_SETUP": "# The agent runs the repo's checks itself.\n- uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n  if: steps.token.outputs.present == 'true'\n  with:\n    node-version: \"22\"\n# Installed before the agent starts: its own call is refused as soon as it\n# is spelled differently from the allowlist (`pip install -q ...`). Carries\n# on after a failure, so an issue about a broken dependency can be worked.\n- name: Install dependencies\n  if: steps.token.outputs.present == 'true'\n  continue-on-error: true\n  run: |\n    npm ci --ignore-scripts --no-audit --no-fund"
   },
   "required_checks": [
     "Lint, typecheck, test, build",

@@ -137,6 +137,8 @@ def agent_guidance_checks(repo: Path) -> None:
         # existing branch in ends in refused calls (hass-meteoswiss-radar #239/#242).
         no_git = [t for t in BRANCH_TOOLS if t not in have]
         report(not no_git, "repo", f"{name}: allowlist lets the agent merge a named branch" + (f" (missing: {', '.join(no_git)})" if no_git else ""), stale=bool(no_git))
+        if "setup-python" in body or "setup-node" in body:
+            report("name: Install dependencies" in body, "repo", f"{name}: installs the dependencies before the agent starts", stale=True)
     labeled = text(wf / "claude-labeled.yml")
     if allowlist(labeled) is not None:
         report("checks every command of a chain" in labeled, "repo", "claude-labeled.yml: prompt explains refused calls (chain rule)", stale=True)
