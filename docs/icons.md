@@ -12,7 +12,7 @@ of them side by side should see that they belong together.
 | <img src="icons/hass-meteoswiss-weather.svg" alt="" width="64" /> | [`hass-meteoswiss-weather`](https://github.com/chriguschneider/hass-meteoswiss-weather) | a rain cloud in front of the sun |
 | <img src="icons/weather-station-card.svg" alt="" width="64" /> | [`weather-station-card`](https://github.com/chriguschneider/weather-station-card) | a temperature curve across sun and cloud |
 | <img src="icons/hass-typed-calendar.svg" alt="" width="64" /> | [`hass-typed-calendar`](https://github.com/chriguschneider/hass-typed-calendar) | a calendar sheet with one typed event |
-| <img src="icons/hass-solar-twin.svg" alt="" width="64" /> | [`hass-solar-twin`](https://github.com/chriguschneider/hass-solar-twin) | a solar panel and its digital twin under the sun |
+| <img src="icons/hass-bright-side.svg" alt="" width="64" /> | [`hass-bright-side`](https://github.com/chriguschneider/hass-bright-side) | a solar panel and its calculated counterpart under the sun |
 | <img src="icons/hass-presence-paths.svg" alt="" width="64" /> | [`hass-presence-paths`](https://github.com/chriguschneider/hass-presence-paths) | a path leading to an occupied place |
 | <img src="icons/hass-dead-parrot.svg" alt="" width="64" /> | [`hass-dead-parrot`](https://github.com/chriguschneider/hass-dead-parrot) | a parrot hanging upside down from its perch |
 | <img src="icons/hass-bora-dryer.svg" alt="" width="64" /> | [`hass-bora-dryer`](https://github.com/chriguschneider/hass-bora-dryer) | laundry on a line |
