@@ -18,7 +18,7 @@
     "DOMAIN": "@@REPO@@",
     "CODEQL_LANGUAGE": "javascript-typescript",
     "CHECKS_INLINE": "`npm run build`",
-    "AGENT_CHECKS": "`npm ci`, then `npm run build` (runs `astro check`, `astro build`,\nthe link check and the CSP check). A content or text change in one\nlanguage needs the same keys in every dictionary under `src/i18n/`.",
+    "AGENT_CHECKS": "`npm run build` (runs `astro check`, `astro build`,\nthe link check and the CSP check). A content or text change in one\nlanguage needs the same keys in every dictionary under `src/i18n/`.\nThe dependencies are already installed; run `npm ci` only after\nyou changed them.",
     "AGENT_TOOLS": "Bash(npm ci*),Bash(npm run build*),Bash(npm run check*),Bash(npx astro check*),Bash(node *),Bash(npm run *)",
     "EGRESS_EXTRA": "",
     "DEPENDABOT_EXTRA": "- package-ecosystem: \"npm\"\n  directory: \"/\"\n  schedule:\n    interval: \"weekly\"\n  cooldown:\n    default-days: 7\n  groups:\n    npm-minor-patch:\n      patterns: [\"*\"]\n      update-types: [\"minor\", \"patch\"]\n  commit-message:\n    prefix: \"chore(deps)\"\n    include: \"scope\"",
@@ -39,7 +39,7 @@
     "RELEASE_ADR_LINE": "- **Promotion instead of tag releases**: work lands on `@@BRANCH@@`, which deploys a preview; a human approves the preview and fast-forwards `@@PRODUCTION_BRANCH@@` (`git push origin @@BRANCH@@:@@PRODUCTION_BRANCH@@`), then verifies the live site. No tags, no changelog.",
     "SENSITIVE_EXTRA": "|public/_headers$|public/_redirects$|src/config\\.ts$|astro\\.config\\.(ts|mjs)$|\\.nvmrc$",
     "AGENT_ENV": "ASTRO_TELEMETRY_DISABLED: \"1\"",
-    "AGENT_SETUP": "# The agent runs the repo's checks itself.\n- uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n  if: steps.token.outputs.present == 'true'\n  with:\n    node-version-file: .nvmrc"
+    "AGENT_SETUP": "# The agent runs the repo's checks itself.\n- uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n  if: steps.token.outputs.present == 'true'\n  with:\n    node-version-file: .nvmrc\n# Installed before the agent starts: its own call is refused as soon as it\n# is spelled differently from the allowlist (`pip install -q ...`). Carries\n# on after a failure, so an issue about a broken dependency can be worked.\n- name: Install dependencies\n  if: steps.token.outputs.present == 'true'\n  continue-on-error: true\n  run: |\n    npm ci --no-audit --no-fund"
   },
   "required_checks": [
     "Build and check"
