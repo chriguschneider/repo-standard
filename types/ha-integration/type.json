@@ -50,7 +50,7 @@
     "python3 -m venv .venv && .venv/bin/pip install -r requirements_test.txt",
     ".venv/bin/ruff check custom_components tests && .venv/bin/pytest -q",
     "docker run --rm -v \"$PWD\":/github/workspace ghcr.io/home-assistant/hassfest",
-    "replace custom_components/<domain>/brand/icon*.png with a real icon"
+    "draw docs/images/icon.svg (docs/icons.md in repo-standard), then python3 <repo-standard>/icon.py . renders custom_components/@@DOMAIN@@/brand/"
   ],
   "variants": {
     "device": {

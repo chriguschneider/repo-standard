@@ -22,6 +22,8 @@ and [`weather-station-card`](https://github.com/chriguschneider/weather-station-
 - **Conventions** for humans and AI assistants (`AGENTS.md`), an ADR process
   (`docs/adr/`) and two repo-local Claude Code skills that guard commits
   against it.
+- **An icon** from one family: a template with the colours, and
+  [the rules for drawing the next one](docs/icons.md).
 - **CI** whose jobs become the required checks, **CodeQL**, **Dependabot**,
   and a **tag-triggered release** that refuses a tag that does not match the
   declared version or has no changelog section.
@@ -108,11 +110,12 @@ placeholders filled and the type and mode chosen, which `render.py` does.
 render.py          render a new repo (stdlib only)
 github-setup.py    labels, repo settings, branch protection (via gh)
 check.py           compare an existing repo with the standard (read-only)
+icon.py            check a repo's icon, render its PNGs (needs rsvg-convert)
 labels.json        standard labels
 common/            files every repo gets
 types/<type>/      type-specific files, type.json, _snippets/ for the README
 modes/autopilot/   extra files for mode `autopilot`
-docs/              how it works
+docs/              how it works; icons.md and icons/: the icon family
 ```
 
 Placeholders are `@@KEY@@` (not `{{key}}`, which collides with GitHub's

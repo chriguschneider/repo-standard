@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/@@OWNER@@/@@REPO@@/@@BRANCH@@/docs/images/icon.svg" alt="@@NAME@@ icon" width="120" />
+</p>
+
 <h1 align="center">@@NAME@@</h1>
 
 <p align="center"><strong>@@DESCRIPTION@@</strong></p>
