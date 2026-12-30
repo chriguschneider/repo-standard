@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- TODO(repo-standard): placeholder icon; draw the repo's own (how: docs/icons.md in repo-standard). -->
+  <!-- Ground: the same in every icon, do not change it. -->
+  <rect width="256" height="256" rx="56" fill="#44739E"/>
+  <!-- Light blue: the surroundings or what it is compared with. -->
+  <circle cx="128" cy="128" r="88" fill="none" stroke="#84D1FD" stroke-width="12"/>
+  <!-- White: the thing itself. -->
+  <rect x="80" y="80" width="96" height="96" rx="20" fill="#FFFFFF"/>
+  <!-- Orange: the one point it is about. -->
+  <circle cx="176" cy="80" r="26" fill="#FF9800"/>
+</svg>

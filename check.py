@@ -19,6 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import icon as icon_family
+
 ROOT = Path(__file__).resolve().parent
 AREAS = ("security", "repo", "type", "github", "vault")
 results: list[tuple[str, str, str]] = []
@@ -218,6 +220,19 @@ def repo_checks(repo: Path, repo_type: str | None, spec: dict) -> None:
         report(not absent, "repo", "workflows named in ADRs exist" + (f" (missing: {', '.join(absent)})" if absent else ""))
 
 
+def icon_checks(repo: Path) -> None:
+    """The repo has its own icon and it follows docs/icons.md."""
+    svg = icon_family.find_source(repo)
+    if not svg:
+        report(False, "repo", "icon (docs/images/icon.svg, see docs/icons.md)", todo=True)
+        return
+    if svg.read_bytes() == icon_family.TEMPLATE.read_bytes():
+        report(False, "repo", "icon drawn (still the scaffold placeholder, see docs/icons.md)", todo=True)
+        return
+    found = icon_family.problems(text(svg))
+    report(not found, "repo", "icon follows docs/icons.md" + (f" ({'; '.join(found)})" if found else ""), stale=True)
+
+
 def type_checks(repo: Path, repo_type: str | None, spec: dict, variants: list[str]) -> None:
     if not repo_type:
         return
@@ -237,12 +252,12 @@ def type_checks(repo: Path, repo_type: str | None, spec: dict, variants: list[st
             report(bool(re.search(r'^VERSION\s*=', text(domain / "const.py"), re.M)), "type", "const.py VERSION")
             report((domain / "diagnostics.py").is_file(), "type", "diagnostics.py")
             placeholder = ROOT / "types/ha-integration/custom_components/@@DOMAIN@@/brand/icon.png"
-            icon = domain / "brand" / "icon.png"
-            if icon.is_file() and placeholder.is_file():
-                same = hashlib.sha256(icon.read_bytes()).digest() == hashlib.sha256(placeholder.read_bytes()).digest()
+            brand_icon = domain / "brand" / "icon.png"
+            if brand_icon.is_file() and placeholder.is_file():
+                same = hashlib.sha256(brand_icon.read_bytes()).digest() == hashlib.sha256(placeholder.read_bytes()).digest()
                 report(not same, "type", "brand icon replaced (still the scaffold placeholder)", todo=True)
             else:
-                report(icon.is_file(), "type", "brand/icon.png in the integration")
+                report(brand_icon.is_file(), "type", "brand/icon.png in the integration")
     labeled = text(repo / ".github/workflows/claude-labeled.yml")
     if labeled and repo_type in ("ha-integration", "python"):
         report("setup-python" in labeled, "type", "agent job sets up Python (else it cannot run the checks)")
@@ -340,6 +355,7 @@ def main() -> None:
     security_checks(repo)
     repo_checks(repo, repo_type, spec)
     agent_guidance_checks(repo)
+    icon_checks(repo)
     type_checks(repo, repo_type, spec, variants)
     if a.github:
         github_checks(a.github, spec, variants)

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Weather Station Card logo</title>
+  <rect width="256" height="256" rx="56" fill="#44739E"/>
+  <circle cx="172" cy="84" r="34" fill="#FFD700"/>
+  <path d="M220 84H233M206 118L215 127M138 50L129 41M172 36V23M206 50L215 41" stroke="#FFD700" stroke-width="11" stroke-linecap="round"/>
+  <path d="M66 196A38 38 0 0 1 64 120A50 50 0 0 1 158 112A42 42 0 0 1 178 196Z" fill="#84D1FD"/>
+  <path d="M34 136L82 112L128 140M148 152L164 161M190 173L222 184" stroke="#FF9800" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g fill="#FF9800">
+    <circle cx="34" cy="136" r="14"/>
+    <circle cx="82" cy="112" r="14"/>
+    <circle cx="128" cy="140" r="14"/>
+    <circle cx="222" cy="184" r="14"/>
+  </g>
+</svg>
