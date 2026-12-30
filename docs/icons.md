@@ -14,7 +14,7 @@ of them side by side should see that they belong together.
 | <img src="icons/hass-typed-calendar.svg" alt="" width="64" /> | [`hass-typed-calendar`](https://github.com/chriguschneider/hass-typed-calendar) | a calendar sheet with one typed event |
 | <img src="icons/hass-solar-twin.svg" alt="" width="64" /> | [`hass-solar-twin`](https://github.com/chriguschneider/hass-solar-twin) | a solar panel and its digital twin under the sun |
 | <img src="icons/hass-presence-paths.svg" alt="" width="64" /> | [`hass-presence-paths`](https://github.com/chriguschneider/hass-presence-paths) | a path leading to an occupied place |
-| <img src="icons/hass-wireless-baseline.svg" alt="" width="64" /> | [`hass-wireless-baseline`](https://github.com/chriguschneider/hass-wireless-baseline) | three devices at their usual level, one below it |
+| <img src="icons/hass-dead-parrot.svg" alt="" width="64" /> | [`hass-dead-parrot`](https://github.com/chriguschneider/hass-dead-parrot) | a parrot hanging upside down from its perch |
 | <img src="icons/hass-bora-dryer.svg" alt="" width="64" /> | [`hass-bora-dryer`](https://github.com/chriguschneider/hass-bora-dryer) | laundry on a line |
 | <img src="icons/hoval-ultrasource-ha.svg" alt="" width="64" /> | [`hoval-ultrasource-ha`](https://github.com/chriguschneider/hoval-ultrasource-ha) | heat from the ground into the house |
 | <img src="images/icon.svg" alt="" width="64" /> | `repo-standard` | a branch that passed its checks |
