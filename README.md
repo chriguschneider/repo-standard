@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/chriguschneider/repo-standard/master/docs/images/icon.svg" alt="repo-standard icon: a branch that passed its checks" width="120" />
+
 # repo-standard
 
 [![Self-test](https://github.com/chriguschneider/repo-standard/actions/workflows/selftest.yml/badge.svg)](https://github.com/chriguschneider/repo-standard/actions/workflows/selftest.yml)
