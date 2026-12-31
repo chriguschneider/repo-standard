@@ -147,6 +147,7 @@ Agents start from zero every run, so everything they need is in the repo:
 | A README image vanished in HACS after a rename | HACS shows the README frozen at the release tag and strips relative paths and `<picture>`: absolute URLs, never renamed between releases |
 | The card editor's defaults drifted from the runtime defaults; a row vanished on a live dashboard | One source of defaults, and a test that the editor schema covers the stub config |
 | A dev-only `npm audit` finding blocked unrelated PRs three times | Only runtime advisories block (`--omit=dev`); the full audit reports |
+| Every rendered website failed `npm audit`: Astro pulls in svgo, whose version ranges exclude the patched `css-select`, `css-what` and `domutils` | `overrides` in `types/website/package.json` lift the two direct ones, `domutils` follows; drop the block once `npm audit` stays clean without it |
 | The repo had agent workflows but no tests; the agent was never used | A test suite is a precondition for `agent:go` (docs: *Sizing an issue*) |
 | A release was cut from a tag that did not match the code | Release only if the tag equals the declared version and the changelog has a non-empty section |
 | The release title showed the commit subject instead of the tag message | Title read from the annotated tag via the API (checkout overwrites the tag locally) |
