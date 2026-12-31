@@ -13,7 +13,7 @@ of them side by side should see that they belong together.
 | <img src="icons/weather-station-card.svg" alt="" width="64" /> | [`weather-station-card`](https://github.com/chriguschneider/weather-station-card) | a temperature curve across sun and cloud |
 | <img src="icons/hass-typed-calendar.svg" alt="" width="64" /> | [`hass-typed-calendar`](https://github.com/chriguschneider/hass-typed-calendar) | a calendar sheet with one typed event |
 | <img src="icons/hass-bright-side.svg" alt="" width="64" /> | [`hass-bright-side`](https://github.com/chriguschneider/hass-bright-side) | a house whistling in the sun, one side of its roof lit |
-| <img src="icons/hass-presence-paths.svg" alt="" width="64" /> | [`hass-presence-paths`](https://github.com/chriguschneider/hass-presence-paths) | a path leading to an occupied place |
+| <img src="icons/hass-silly-walks.svg" alt="" width="64" /> | [`hass-silly-walks`](https://github.com/chriguschneider/hass-silly-walks) | a silly walk along a dotted path, one leg thrown high |
 | <img src="icons/hass-dead-parrot.svg" alt="" width="64" /> | [`hass-dead-parrot`](https://github.com/chriguschneider/hass-dead-parrot) | a parrot hanging upside down from its perch |
 | <img src="icons/hass-bora-dryer.svg" alt="" width="64" /> | [`hass-bora-dryer`](https://github.com/chriguschneider/hass-bora-dryer) | laundry on a line |
 | <img src="icons/hoval-ultrasource-ha.svg" alt="" width="64" /> | [`hoval-ultrasource-ha`](https://github.com/chriguschneider/hoval-ultrasource-ha) | heat from the ground into the house |
