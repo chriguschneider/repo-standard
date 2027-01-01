@@ -424,9 +424,9 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
 | | Tabs |
 |---|---|
 | Cunning Plan | Calendar · Today · Setup |
-| Silly Walks | Today · Plan · Setup |
+| Silly Walks | Today · Plan · People · Setup |
 | Dead Parrot | Today · House · Setup |
-| Bright Side | Today · Panels · Forecast · Shade · Setup |
+| Bright Side | Today · Solar · Energy · Weather · Setup |
 | Lares | Today · Activity · Rules · Setup |
 
 ![Today page of Cunning Plan](images/cunning-plan-today.png)
@@ -434,7 +434,7 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
 ![Plan page of Silly Walks](images/silly-walks-plan.png)
 ![Today page of Dead Parrot](images/dead-parrot-today.png)
 ![House page of Dead Parrot: one square per device](images/dead-parrot-house.png)
-![Forecast page of Bright Side](images/bright-side-forecast.png)
+![Energy page of Bright Side: where the power comes from, consumption and battery](images/bright-side-energy.png)
 ![Today page of Lares](images/lares-today.png)
 ![Activity page of Lares](images/lares-activity.png)
 

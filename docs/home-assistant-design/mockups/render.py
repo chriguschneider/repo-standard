@@ -29,7 +29,7 @@ PAGES = [
     ("silly-walks", "plan", 720, 1420),
     ("dead-parrot", "today", 660, 1510), ("dead-parrot", "house", 680, 1420),
     ("dead-parrot", "setup", 480, 1420),
-    ("bright-side", "today", 800, 1420), ("bright-side", "forecast", 620, 1420),
+    ("bright-side", "today", 800, 1420), ("bright-side", "energy", 1000, 1420),
     ("lares", "today", 680, 1510), ("lares", "activity", 560, 1510),
 ]
 PARTS = ["colours", "certain", "sizes", "blocks", "settings", "wizard", "statistics", "cards", "editor", "entries"]
