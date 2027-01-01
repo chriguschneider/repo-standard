@@ -1,27 +1,84 @@
-/* Bright Side. Only what design.css and mock.css do not have,
-   for the proposal alone. */
-.ext-bright-side.is-proposal {
-  --bs-battery: #44739e;
-  --bs-grid: #90a0ab;
-
+/* Bright Side. Only what design.css and mock.css do not have. First what both
+   use, then what is in force, then the proposal. */
+.ext-bright-side {
   /* drawings */
   .plot { display: block; width: 100%; height: auto; overflow: visible; }
   .tx { font-size: 12px; fill: var(--secondary-text-color); }
   .tx.b { font-weight: 600; fill: var(--primary-text-color); }
   .ar { fill: color-mix(in srgb, #44739e 20%, var(--card-background-color)); }
   .an { font-size: 14px; font-weight: 600; fill: var(--primary-text-color); }
-  .ann { font-size: 16px; fill: #fff; }
-  .anv { font-size: 22px; font-weight: 600; fill: #fff; }
   .pl { font-size: 12px; }
   .pv { font-size: 16px; font-weight: 600; }
   .house { max-width: 560px; margin: 0 auto; }
   .go { cursor: pointer; }
 
-  /* layout */
+  /* parts of both */
   .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
-  .grow { flex: 1; }
+  .grow { flex: 1; min-width: 0; }
   .mt { margin-top: 12px; }
   .bar2 { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .status.sm { padding: 10px 12px; gap: 10px; border-radius: 8px; margin-bottom: 6px; }
+  .number small { font-size: 15px; font-weight: 400; }
+}
+
+.ext-bright-side:not(.is-proposal) {
+  .muted { color: var(--secondary-text-color); }
+  .quip { white-space: nowrap; }
+
+  /* Today: the house beside all the rest, on a phone between "Needs you" and the numbers. */
+  .bs-today { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; gap: 16px; align-items: start; }
+  .bs-needs, .bs-side { grid-column: 1; display: grid; gap: 16px; min-width: 0; }
+  .bs-needs:empty { display: none; }
+  .bs-needs:empty ~ .bs-side { grid-row: 1 / span 2; }
+  .bs-house { grid-column: 2; grid-row: 1 / span 2; }
+  @container page (max-width: 760px) {
+    .bs-today { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .bs-needs, .bs-side, .bs-house, .bs-needs:empty ~ .bs-side { grid-column: 1; grid-row: auto; }
+  }
+  .bs-house .bar { margin-bottom: 4px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--secondary-text-color); margin-bottom: 8px; }
+  .foot b { color: var(--primary-text-color); }
+  .look + .look { border-top: 1px solid var(--divider-color); padding-top: 4px; margin-top: 12px; }
+  .look .actions { margin-top: 4px; padding-left: 32px; }
+  .ask p { margin: 8px 0 0; }
+  .ask .small { display: block; }
+
+  .pairs { margin: 8px 0 0; }
+  .pairs > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--divider-color); }
+  .pairs dd { margin: 0; font-weight: 600; text-align: end; }
+  .state { display: inline-flex; align-items: center; gap: 8px; }
+  .facts3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px 24px; }
+  .facts3 dt { font-size: 13px; color: var(--secondary-text-color); }
+  .facts3 dd { margin: 0; }
+  .facts3 b { display: block; font-size: 18px; }
+  .facts3 span { font-size: 13px; color: var(--secondary-text-color); }
+
+  .panel-row { display: grid; grid-template-columns: 3.5em minmax(40px, 1fr) 3.4em 3.4em 20px; align-items: center; gap: 8px; width: 100%; min-height: 44px; border-radius: 8px; }
+  .panel-row > .symbol { color: var(--secondary-text-color); }
+  .label { display: flex; align-items: center; gap: 6px; }
+  .track { height: 8px; border-radius: 4px; overflow: hidden; }
+  .track:not(.unknown-area) { background: var(--soft); }
+  .track i { display: block; height: 100%; border-radius: 4px; background: var(--warm); }
+  .n { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .n.small { color: var(--secondary-text-color); }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; }
+  .keys span { display: inline-flex; align-items: center; gap: 8px; }
+  .keys svg { width: 18px; height: 18px; }
+
+  .over-page { display: grid; justify-items: center; }
+  .over-page .dialog { gap: 8px; }
+}
+
+.ext-bright-side.is-proposal {
+  --bs-battery: #44739e;
+  --bs-grid: #90a0ab;
+
+  /* drawings */
+  .ann { font-size: 16px; fill: #fff; }
+  .anv { font-size: 22px; font-weight: 600; fill: #fff; }
+
+  /* layout */
   .pager { display: flex; align-items: center; gap: 4px; }
   .content > .quarter { grid-column: span 3; }
   @container page (max-width: 860px) { .content > .quarter { grid-column: span 6; } }
@@ -37,7 +94,6 @@
   .tile2 .plot { margin-top: 6px; }
   .qline { min-height: 21px; }
   .number.sm { font-size: 26px; }
-  .number small { font-size: 15px; font-weight: 400; }
 
   /* parts of boxes */
   .acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -49,7 +105,6 @@
   .flow > div { display: flex; align-items: baseline; gap: 8px; }
   .flow .symbol { align-self: center; width: 28px; height: 28px; color: var(--warm); }
   .split { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin: 12px 0 6px; }
-  .status.sm { padding: 10px 12px; gap: 10px; border-radius: 8px; margin-bottom: 6px; }
   .status strong.n { font-size: 15px; }
   .tag { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--soft); font-weight: 400; white-space: nowrap; }
   .tag.on { background: var(--notice-soft); font-weight: 600; }
