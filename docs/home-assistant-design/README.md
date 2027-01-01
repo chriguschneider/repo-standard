@@ -161,8 +161,10 @@ Movement stops with `prefers-reduced-motion`.
 ![Today page of Bright Side](images/bright-side-today.png)
 
 **Head.** The colour icon (34 px), the name, the tabs, and at the right at most
-one main button. On a narrow screen: the menu button of Home Assistant
-(`ha-menu-button`), the icon and the name.
+one main button. On a narrow screen: the menu button, the icon and the
+name. The menu button is `ha-menu-button`, or a button of your own (44 px,
+`mdi:menu`) that fires `hass-toggle-menu`: the elements of Home Assistant are
+not a public interface and may be missing when the page is opened directly.
 
 **Tabs.**
 
@@ -271,14 +273,18 @@ there. Every extension has a one-colour symbol with the motif of its icon, in
   an update of Home Assistant.
 
 **How it works** (read in the source of Home Assistant 2026.12 and its
-frontend, not yet tried; prove it on a test instance before a release):
+frontend; tried only where it says so. Prove it on a test instance before a
+release):
 
 - The symbols are an icon set, `window.customIcons['<name>']`, in a small
   module of its own that is registered with `frontend.add_extra_js_url`. An
   icon is `path`, and `secondaryPath` for the lighter part at half opacity;
   the SVG files have exactly these one or two paths.
-- The module has to be there before the sidebar draws, or the place stays
-  empty. Check a cold start and a slow phone.
+- If the module comes after the sidebar has drawn, the place stays empty,
+  because Home Assistant does not ask again. The module then sets the symbol
+  once more itself. Silly Walks tried this on a local Home Assistant 2026.10.4
+  with the module 4 seconds late; the apps and 2026.12 are still open. If the
+  module does not load at all, only the name is there.
 - `frontend.async_register_built_in_panel(..., update=True)` changes name and
   symbol while Home Assistant runs. A name or symbol the user has set wins.
 - **Such a change rebuilds the page if it is open.** The page keeps its state
