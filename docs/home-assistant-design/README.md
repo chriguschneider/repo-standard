@@ -299,10 +299,20 @@ and says so: *Import a local calendar in Home Assistant*.
     nothing to anybody else. Hiding alone is no protection.
   - **The entry:** it puts its address into `hiddenPanels` of that user, the list that
     *Edit sidebar* writes too (`async_user_store` in `frontend/storage.py`, key
-    `sidebar`), and takes out only its own address again. What the user has set stays.
-    Read in the source of 2026.12.4, **not tried yet** and no public
-    interface: prove it on a test instance first. If it fails, the entry stays and the page
-    says that it is not for this user.
+    `sidebar`), and takes out only its own address again. The entry goes and comes at once,
+    the order and other hidden pages stay. Tried on 2026.12.4; it is no public
+    interface, so try it again after a big update.
+
+  What to look out for with the entry:
+  - **No list on the server yet:** the browser of that user may have one of its own
+    (`sidebarHiddenPanels` in `localStorage`), and writing on the server would bring its hidden
+    pages back. Then the page writes in the browser of that user and takes those values over.
+  - **An empty list still covers the one in the browser.** If the extension created the key,
+    it removes the key again.
+  - **Hide once, not at every start.** The user can bring the entry back with *Edit
+    sidebar*, and that stays.
+  - **Clean up** in `async_remove_entry`.
+  - If the page is where the user starts, its entry stays visible.
 
 ### Wizard
 
