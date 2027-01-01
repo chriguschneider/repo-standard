@@ -8,6 +8,9 @@ let house = 'home';
 let fixed = false; // the stuck detector was looked at
 let asking = false; // "Remove the picture?"
 let leaving = 0; // chosen in the dialog "We are leaving"
+let visitors = false;
+let wrong = ''; // the person whose "That's not right" is open
+const corrected = {}; // name: state set by hand
 const HOUSE = {
   home: [t('At home', 'Zu Hause'), 'home'],
   asleep: [t('Asleep', 'Schläft'), 'weather-night'],
@@ -46,9 +49,11 @@ const floors = () => FLOORS.map(([name, sym, rooms], f) => `<section class="wide
 /* ----- Today ----- */
 const COLOURS = { Robin: '#1565c0', Kim: '#b26a00', Alex: '#c2185b', Sam: '#00796b', Mia: '#5e4bb5' };
 const who = (name) => `<span class="person" style="--person:${COLOURS[name]}">${name[0]}</span>`;
-const doing = (name) => (gone() ? HOUSE[house][0] : house === 'asleep' ? t('Asleep', 'Schläft') : name === 'Alex' ? t('Away', 'Weg') : t('At home', 'Zu Hause'));
-const tile = (lead, name, text) => `<div class="box">${row(lead, name, text)}</div>`;
-const people = () => `<section class="wide" aria-label="${t('House and people', 'Haus und Personen')}"><div class="top"><span class="small">${t('House and people', 'Haus und Personen')}${later()}</span></div><div class="people"><button class="box tile-house" data-open="house">${row(round(HOUSE[house][1]), t('House', 'Haus'), HOUSE[house][0], more)}</button>${Object.keys(COLOURS).map((n) => tile(who(n), n, doing(n))).join('')}${tile(round('account-multiple'), t('Visitors', 'Besuch'), t('Nobody', 'Niemand'))}</div></section>`;
+const STATES = { home: t('At home', 'Zu Hause'), asleep: t('Asleep', 'Schläft'), away: t('Away', 'Weg') };
+const stateKey = (name) => corrected[name] || (gone() ? 'away' : house === 'asleep' ? 'asleep' : name === 'Alex' ? 'away' : 'home');
+const doing = (name) => (gone() && !corrected[name] ? HOUSE[house][0] : STATES[stateKey(name)]);
+const tile = (lead, name, text, to) => `<button class="box tile-person" data-open="${to}">${row(lead, name, text)}</button>`;
+const people = () => `<section class="wide" aria-label="${t('House and people', 'Haus und Personen')}"><div class="top"><span class="small">${t('House and people', 'Haus und Personen')}${later()}</span></div><div class="people"><button class="box tile-house" data-open="house">${row(round(HOUSE[house][1]), t('House', 'Haus'), HOUSE[house][0], more)}</button>${Object.keys(COLOURS).map((n) => tile(who(n), n, doing(n), `person-${n}`)).join('')}${tile(round('account-multiple'), t('Visitors', 'Besuch'), visitors ? t('Here', 'Da') : t('Nobody', 'Niemand'), 'people')}</div></section>`;
 const counts = () => {
   const all = FLOORS.slice(0, 3).flatMap((x) => x[2]).filter((r) => r[2] !== 'none');
   return [all.filter((r) => STATE[stateOf(r)][1] === 'in').length, all.length];
@@ -118,6 +123,46 @@ const housePage = () => back('today', `${t('House', 'Haus')}${later()}`)
   + box(t('Why this status?', 'Warum dieser Status?'), `<p class="small">${t('From top to bottom, the first rule that fits applies.', 'Von oben nach unten, die erste passende Regel gilt.')}</p>` + RULES.map(([a, b, k], i) => row(`<span class="round">${i + 1}</span>`, a, b, k === house ? val(t('applies now', 'gilt jetzt')) : '')).join(''))
   + box(t('Last 24 hours', 'Letzte 24 Stunden'), timeline([[3, 0], [50, 1], [30, 3], [12, 1], [5, gone() ? 0 : house === 'asleep' ? 3 : 1]], legend(['var(--present)', t('at home', 'zu Hause')], ['var(--asleep)', t('asleep', 'schläft')], ['var(--soft-strong)', t('away', 'weg')])), 'wide');
 const leavePage = () => `<div class="wide dialog-place"><div class="dialog" role="dialog" aria-label="${t('We are leaving', 'Wir gehen')}"><div class="top"><h2>${t('We are leaving', 'Wir gehen')}${later()}</h2><button class="button round-only" data-open="today" aria-label="${t('Close', 'Schliessen')}">${s('close')}</button></div>${choice([t('Away', 'Weg'), t('Holidays', 'Ferien')], leaving).replace('class="choice"', 'class="choice leave-choice"')}${row('', t('Is a child staying here?', 'Bleibt ein Kind da?'), t('The tag of a child does not tell, it often lies at home.', 'Der Anhänger eines Kindes sagt das nicht, er liegt oft zu Hause.'), sw(false))}<div class="actions">${`<button class="button" data-open="today">${t('Cancel', 'Abbrechen')}</button>`}${btn(t('Leave', 'Gehen'), 'main go')}</div></div></div>`;
+
+/* ----- People ----- */
+const ADULTS = ['Robin', 'Kim'];
+const sinceWhen = (name) => (corrected[name] ? '14:52' : gone() ? '14:50' : house === 'asleep' ? (ADULTS.includes(name) ? '22:45' : '20:30') : { Robin: '15:40', Kim: '11:35', Alex: '13:20', Sam: t('yesterday', 'gestern'), Mia: t('yesterday', 'gestern') }[name]);
+const reason = (name) => {
+  if (corrected[name]) return t('Set by hand', 'Von Hand gesetzt');
+  const st = stateKey(name), adult = ADULTS.includes(name);
+  if (st === 'away') return adult ? t('Phone has left the Wi-Fi', 'Handy ist nicht mehr im WLAN') : t('Tag is away', 'Anhänger ist weg');
+  if (st === 'asleep') return adult ? t('In bed, phone charging', 'Im Bett, Handy lädt') : t('By the plan for the night', 'Nach dem Plan für die Nacht');
+  return adult ? t('Phone in the Wi-Fi', 'Handy im WLAN') : t('Tag is here, it may have been left behind', 'Anhänger ist da, kann liegen bleiben');
+};
+// The last 24 hours of a person, ending in the state of now.
+const DAYS = { Robin: [[24, 1], [30, 3], [17, 1], [23, 0]], Kim: [[27, 1], [31, 3], [16, 1], [8, 0]], Alex: [[17, 1], [44, 3], [21, 1]], Sam: [[21, 1], [46, 3]], Mia: [[19, 1], [48, 3]] };
+const dayOf = (name) => {
+  const used = DAYS[name].reduce((n, [w]) => n + w, 0);
+  return [...DAYS[name], [100 - used, { away: 0, home: 1, asleep: 3 }[stateKey(name)]]];
+};
+const dayLegend = () => legend(['var(--present)', t('at home', 'zu Hause')], ['var(--asleep)', t('asleep', 'schläft')], ['var(--soft-strong)', t('away', 'weg')]);
+const personCard = (name) => `<section class="box third"><button class="row" data-open="person-${name}">${who(name)}<span class="text">${name}<span class="small">${doing(name)} ${since(sinceWhen(name))}</span></span>${s({ home: 'home', asleep: 'weather-night', away: 'walk' }[stateKey(name)])}${more}</button><p class="small reason">${reason(name)}</p>${timeline(dayOf(name))}</section>`;
+const peoplePage = () => `<p class="wide small">${t('People and visitors', 'Personen und Besuch')}${later()}</p>`
+  + Object.keys(COLOURS).map(personCard).join('')
+  + box('', row(round('account-multiple'), t('Visitors', 'Besuch'), visitors ? t('Here', 'Da') : t('Nobody', 'Niemand')) + `<p class="small">${t('Visitors count as "somebody is there", but do not end holidays.', 'Besuch zählt als «jemand ist da», beendet aber keine Ferien.')}</p>` + acts(btn(visitors ? t('Visitors have left', 'Besuch ist weg') : t('Visitors are here', 'Besuch ist da'), 'visit')), 'third')
+  + `<div class="wide">${dayLegend()}</div>`;
+const counts24 = (title, text) => row(mark('ok', 1), title, text);
+const personPage = (name) => {
+  if (!COLOURS[name]) name = 'Robin';
+  const st = stateKey(name), adult = ADULTS.includes(name);
+  const now = corrected[name] ? counts24(t('Set by hand', 'Von Hand gesetzt'), `${STATES[st]}, ${t('until something really changes', 'bis wirklich etwas wechselt')}`)
+    : st === 'away' ? counts24(adult ? t('Phone not in the Wi-Fi', 'Handy nicht im WLAN') : t('Tag is away', 'Anhänger ist weg'), `${t('Since', 'Seit')} ${sinceWhen(name)}`)
+    : counts24(adult ? t('Phone in the Wi-Fi', 'Handy im WLAN') : t('Tag is here', 'Anhänger ist da'), STATES.home)
+      + (st !== 'asleep' ? '' : adult ? counts24(t('Bed occupied', 'Bett belegt'), `${t('Since', 'Seit')} 22:40`) + counts24(t('Phone is charging', 'Handy lädt'), `${t('Since', 'Seit')} 22:35`) : counts24(t('Night by the plan', 'Nacht nach Plan'), `${t('Since', 'Seit')} 20:30`));
+  const rule = st === 'asleep' ? (adult ? t('Asleep: at home, night, bed occupied for 5 minutes and the phone is charging or the watch reports sleep.', 'Schläft: zu Hause, Nacht, Bett seit 5 Minuten belegt und das Handy lädt oder die Uhr meldet Schlaf.') : t('Asleep: at home and within the sleeping hours of the plan.', 'Schläft: zu Hause und in der Schlafenszeit nach Plan.')) : '';
+  const fix = wrong === name
+    ? `<p class="small" style="margin-top:12px">${t('What is right?', 'Was stimmt?')}</p>${choice(Object.values(STATES), Object.keys(STATES).indexOf(st)).replace('class="choice"', `class="choice right-choice" data-who="${name}"`)}`
+    : acts(btn(t("That's not right", 'Stimmt nicht'), 'wrong'), `<button class="button plain" data-open="setup">${t('Set up', 'Einrichten')}</button>`);
+  return back('people', `${name}${later()}`)
+    + box('', row(who(name), `<strong>${doing(name)}</strong>`, `${t('Since', 'Seit')} ${sinceWhen(name)}, ${reason(name)}`) + fix, 'wide')
+    + box(t('Last 24 hours', 'Letzte 24 Stunden'), timeline(dayOf(name), dayLegend()), 'wide')
+    + box(t('What counts now', 'Was gerade zählt'), now + (rule ? `<p class="small">${rule}</p>` : ''), 'wide');
+};
 
 /* ----- the plans: geometry in units of 1000 x 860, everything invented ----- */
 const W = 1000, H = 860;
@@ -337,13 +382,18 @@ const click = (e) => {
   const b = e.target.closest('button');
   if (!b) return false;
   const index = () => [...b.parentElement.children].indexOf(b);
+  const reset = () => { wrong = ''; for (const name in corrected) delete corrected[name]; };
   if (b.classList.contains('action')) {
+    reset();
     if (gone()) house = 'home';
     else { leaving = 0; return go(b, 'leave'); }
-  } else if (b.closest('.status-choice')) house = KEYS[index()];
+  } else if (b.closest('.status-choice')) { reset(); house = KEYS[index()]; }
   else if (b.closest('.leave-choice')) leaving = index();
-  else if (b.classList.contains('go')) { house = leaving ? 'holidays' : 'away'; return go(b, 'today'); }
-  else if (b.classList.contains('undo')) house = 'home';
+  else if (b.classList.contains('go')) { reset(); house = leaving ? 'holidays' : 'away'; return go(b, 'today'); }
+  else if (b.classList.contains('undo')) { reset(); house = 'home'; }
+  else if (b.classList.contains('visit')) visitors = !visitors;
+  else if (b.classList.contains('wrong')) wrong = tab.slice(7) || 'Robin';
+  else if (b.closest('.right-choice')) { corrected[b.parentElement.dataset.who] = Object.keys(STATES)[index()]; wrong = ''; }
   else if (b.classList.contains('look')) fixed = true;
   else if (b.classList.contains('ask')) asking = true;
   else if (b.classList.contains('keep')) asking = false;
@@ -357,12 +407,14 @@ const pages = [
   { id: 'room', of: 'today', body: (n, id) => roomPage(id.slice(5)) },
   { id: 'signals', of: 'today', body: (n, id) => signalsPage(id.slice(8)) },
   { id: 'house', of: 'today', body: () => housePage() },
+  { id: 'person', of: 'people', body: (n, id) => personPage(id.slice(7)) },
   { id: 'leave', of: 'today', body: () => leavePage() },
   { id: 'areas', of: 'setup', body: () => areasPage() },
 ];
 const tabs = (pictured, words) => [
   { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), get count() { return fixed ? 1 : 2; }, body: todayBody },
   { id: 'plan', sym: 'floor-plan', name: 'Plan', body: planBody(pictured) },
+  { id: 'people', sym: 'account-group', name: t('People', 'Personen'), body: peoplePage },
   { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupBody(pictured, words) },
   ...pages,
 ];

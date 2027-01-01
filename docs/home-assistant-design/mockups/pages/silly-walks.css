@@ -2,7 +2,10 @@
 .ext-silly-walks {
   /* Approved, not built yet. */
   .later { display: inline-block; padding: 0 7px; border: 1px dashed var(--secondary-text-color); border-radius: 99px; font-size: 11px; font-weight: 400; line-height: 16px; color: var(--secondary-text-color); white-space: nowrap; vertical-align: 1px; }
-  .tile-house { text-align: left; }
+  /* Four tabs beside an open sidebar: the main button keeps only its symbol. */
+  @container page (max-width: 700px) { & > .action { padding: 0 13px; } & > .action span { display: none; } }
+  .tile-house, .tile-person { text-align: left; }
+  .reason { margin: 4px 0 8px; }
   .answer .button { margin-left: auto; }
   .helps { gap: 8px; margin-top: 8px; }
   .dialog-place { display: grid; justify-items: center; padding-top: 24px; }
