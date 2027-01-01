@@ -162,7 +162,7 @@ const setupPage = () => box(t('Areas', 'Bereiche'),
     + `<button class="row" data-dp="device:options"><span class="text">${t('All other options', 'Alle anderen Optionen')}${small(t('Radios, devices left out and more, on the page of the integration', 'Funkgeräte, ausgelassene Geräte und mehr, auf der Seite der Integration'))}</span>${more}</button>`
     + humour('Plain words only, and no dead birds.', 'Nur klare Worte, und keine toten Vögel.') + '<p class="answer" role="status"><span></span></p>');
 
-const back = (name) => `<div class="wide backline"><button class="button round-only" data-open="setup" aria-label="${t('Back', 'Zurück')}">${s('chevron-left')}</button><h2>${name}</h2></div>`;
+const back = (name) => wayBack('setup', name);
 const savedIn = (key) => (st.saved === key ? saved() : '');
 const field = (label, line, control, key) => `<div class="row entry"><span class="text">${label}${small(line)}${savedIn(key)}</span>${control}</div>`;
 const toggle = (key, label) => `<button class="switch" role="switch" data-dp="switch:${key}" aria-checked="${st[key]}" aria-label="${label}"></button>`;

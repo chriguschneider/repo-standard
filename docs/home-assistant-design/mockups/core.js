@@ -19,6 +19,8 @@ const row = (lead, a, b = '', end = '') => `<div class="row">${lead}<span class=
 const val = (v) => `<span class="value">${v}</span>`;
 const btn = (text, cls = '', sym = '') => `<button class="button ${cls}">${sym ? s(sym) : ''}<span>${text}</span></button>`;
 const only = (sym, label, cls = '') => `<button class="button round-only ${cls}" aria-label="${label}">${s(sym)}</button>`;
+// A page behind a tab: the way back, a title, and at the end what is beside it.
+const wayBack = (to, title, end = '') => `<div class="way-back wide"><button class="button round-only" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button>${title.includes('<h2') ? title : `<h2>${title}</h2>`}${end}</div>`;
 const acts = (...b) => `<div class="actions">${b.join('')}</div>`;
 const sw = (on) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${t('On or off', 'Ein oder aus')}"></button>`;
 // Humour: an expression behind a title, and the switch that ends it.
@@ -72,7 +74,8 @@ function pageHtml(id, tab, narrow) {
   // `of`: a page behind a tab. `room-1-0` is the page `room` with an argument.
   const cur = tabs.find((x) => x.id === tab) || tabs.find((x) => x.id === tab.split('-')[0]) || tabs[0];
   const action = proposed(id) && 'action' in p.proposal ? p.proposal.action : p.action;
-  return `<div class="frame ext-${id}${proposed(id) ? ' is-proposal' : ''}" data-ext="${id}"><header class="brand"><button class="menu" aria-label="${t('Menu', 'Menü')}">${s('menu')}</button>${icon(p.icon)}${p.name}</header><div class="tabs" role="tablist">${tabs.filter((x) => !x.of).map((x) => `<button role="tab" data-tab="${x.id}" aria-selected="${x === cur || x.id === cur.of}">${s(x.sym)}<span>${x.name}</span>${x.count ? `<span class="count">${x.count}</span>` : ''}</button>`).join('')}</div>${action ? `<button class="button main action" aria-label="${action}">${s('plus')}<span>${action}</span></button>` : ''}<main class="content" role="tabpanel">${cur.body(narrow, tab)}</main></div>`;
+  const actionSym = (proposed(id) && p.proposal.actionSym) || p.actionSym || 'plus';
+  return `<div class="frame ext-${id}${proposed(id) ? ' is-proposal' : ''}" data-ext="${id}"><header class="brand"><button class="menu" aria-label="${t('Menu', 'Menü')}">${s('menu')}</button>${icon(p.icon)}${p.name}</header><div class="tabs" role="tablist">${tabs.filter((x) => !x.of).map((x) => `<button role="tab" data-tab="${x.id}" aria-selected="${x === cur || x.id === cur.of}">${s(x.sym)}<span>${x.name}</span>${x.count ? `<span class="count">${x.count}</span>` : ''}</button>`).join('')}</div>${action ? `<button class="button main action" aria-label="${action}">${s(actionSym)}<span>${action}</span></button>` : ''}<main class="content" role="tabpanel">${cur.body(narrow, tab)}</main></div>`;
 }
 const sidebar = (id) => `<nav class="side"><b>Home Assistant</b>${Object.entries(PAGES).map(([k, p]) => `<button data-page="${k}"${k === id ? ' aria-current="page"' : ''}>${s(plain && p.sidePlain ? p.sidePlain : p.side)}<span class="name">${p.sideName || p.name}${p.sideCount ? ` (${p.sideCount})` : ''}${marks && p.proposal ? flag() : ''}</span></button>`).join('')}</nav>`;
 const computer = (id, tab, dark) => `<div class="computer design ${dark ? 'dark' : ''}">${sidebar(id)}<div class="host design page ${dark ? 'dark' : ''}">${pageHtml(id, tab, false)}</div></div>`;

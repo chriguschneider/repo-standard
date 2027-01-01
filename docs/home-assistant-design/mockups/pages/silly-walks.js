@@ -72,7 +72,7 @@ const todayBody = () => {
 };
 
 /* ----- pages behind Today ----- */
-const back = (to, title) => `<div class="line wide" style="gap:4px;flex-wrap:nowrap"><button class="button round-only" style="background:none;margin-left:-12px" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button><h2>${title}</h2></div>`;
+const back = wayBack;
 const timeline = (day, extra = '') => `<div class="bar" style="height:16px">${day.map(([w, k]) => `<i class="${['away', 'present', 'unknown-area', 'asleep'][k]}" style="width:${w}%"></i>`).join('')}</div><div class="axis"><span>16:00</span><span>22:00</span><span>04:00</span><span>10:00</span><span>${t('now', 'jetzt')}</span></div>${extra}`;
 const SENSORED = { 1: ['radar', t('presence sensor', 'Präsenzsensor')], 2: ['motion-sensor', t('motion detector', 'Bewegungsmelder')], 3: ['gesture-tap', t('button', 'Taste')] };
 const PLACES = { '1-0': [t('Sofa', 'Sofa'), true], '1-1': [t('Desk', 'Pult'), true], '1-2': [t('Table', 'Tisch'), false], '1-3': [t('Bathtub', 'Badewanne'), false], '0-0': [t('Bed', 'Bett'), false] };
@@ -368,7 +368,7 @@ const tabs = (pictured, words) => [
 ];
 const action = () => (gone() ? t('We are here', 'Wir sind da') : t('We are leaving', 'Wir gehen'));
 extension('silly-walks', {
-  name: 'Silly Walks', icon: 'hass-silly-walks', side: 'silly-walks', get action() { return action(); }, on: { click },
+  name: 'Silly Walks', icon: 'hass-silly-walks', side: 'silly-walks', actionSym: 'walk', get action() { return action(); }, on: { click },
   tabs: tabs(false),
   proposal: {
     date: '2027-01-01',
