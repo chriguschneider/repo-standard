@@ -457,8 +457,8 @@ still sees at once what is going on.
   title, on the same line, in `--secondary-text-color` (`.quip`). In the status field it
   may be the title, with the plain sentence right below.
 - **It fits the state.** The expression says the same as the plain statement in
-  another way, and the same state always has the same one. Three to seven per
-  extension are enough.
+  another way, and the same state always has the same one. At least three per
+  extension; there is no upper limit, as long as each one fits its state.
 - **From the world of the name first** (the sketch, film or series it comes
   from), then other well-known references. Short expressions only: no whole
   lines or dialogues, no pictures or sounds from a film.
