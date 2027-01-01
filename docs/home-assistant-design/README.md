@@ -71,6 +71,8 @@ look in one repo.
 | Low temperature | `--cold` `#265A8C`, dark `#82AFDC` |
 | Rain | `--rain` `#84D1FD`, sleet striped, snow dotted |
 | Sun: where it stands, how long it shines | `--sun` `#FFD700`, and nothing else is yellow |
+| Battery | `--battery` `#44739E`, charge and power taken from it |
+| Power grid | `--grid` `#90A0AB`, always next to a word, because grey alone says nothing |
 | Now | `--now` `#DB4437`, always a line with a dot |
 | Wind, humidity, pressure | no colour: symbol and number |
 
@@ -135,6 +137,13 @@ on a map. A card on a dashboard takes its corners from
   pressed.
 - **Card of a room:** pressed as a whole, without an arrow, as people know it
   from the area card of Home Assistant. See [Rooms](#rooms).
+- **A box that leads on** (`button.box`): one question with its answer, for an
+  overview. Symbol, title and arrow, one number, one sentence, at most one small
+  chart. The whole box is pressed, so nothing in it can be pressed on its own, the
+  bars neither.
+- **A word beside a name** (`.tag`): *New today*, *applies now*. Tinted (`.on`)
+  when it is what counts at the moment. It is not pressed and does not
+  replace a state.
 - **One of several boxes:** the chosen one has a 2 px line (`.box.chosen`), and a
   check mark or its pressed button says it too.
 - **Nothing is only behind a long press.** The actions for tap, double tap and

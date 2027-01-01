@@ -37,6 +37,8 @@
   --rain: #84d1fd;
   --sun: #ffd700;
   --now: #db4437;
+  --battery: #44739e;
+  --grid: #90a0ab;
 
   /* Who was there, over time. */
   --present: #84d1fd;
@@ -265,6 +267,14 @@ button, .button { font: inherit; color: inherit; border: 0; background: none; ma
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 12px; }
 .actions .button { white-space: normal; text-align: center; padding-block: 4px; } /* long words on a narrow screen */
 /* The chosen one of several boxes. Its button or a check mark says it too. */
+/* A box that leads on: a button with .top (symbol, title, arrow), .number, .small, a chart. */
+button.box { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; text-align: left; }
+button.box .number { font-size: 26px; }
+button.box .top .line { flex-wrap: nowrap; }
+button.box > .bars { margin-top: auto; padding-top: 12px; }
+/* A word about a thing, beside its name. Not to press. */
+.tag { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--soft); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.tag.on { background: var(--notice-soft); font-weight: 600; }
 .box.chosen { border-color: var(--accent-text); }
 .box.chosen:not(:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: -2px; } /* over the border, so nothing moves */
 
