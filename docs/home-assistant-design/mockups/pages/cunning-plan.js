@@ -183,7 +183,7 @@ const calEditor = (n) => {
 };
 
 extension('cunning-plan', {
-  name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', action: t('New event', 'Neuer Termin'), tabs: [
+  name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', sideName: t('Calendar', 'Kalender'), action: t('New event', 'Neuer Termin'), tabs: [
     { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
     { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
     { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: sections },
