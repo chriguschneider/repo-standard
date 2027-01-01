@@ -13,13 +13,15 @@ import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# Page, tab, height and width of the picture: 1510 px leave room for three boxes in a row.
 PAGES = [
-    ("cunning-plan", "calendar", 800), ("cunning-plan", "today", 720),
-    ("silly-walks", "today", 660), ("silly-walks", "plan", 720),
-    ("dead-parrot", "today", 660), ("dead-parrot", "house", 680),
-    ("bright-side", "today", 800), ("bright-side", "forecast", 620),
-    ("lares", "today", 680), ("lares", "activity", 560),
-    ("lares", "setup", 560),
+    ("cunning-plan", "calendar", 800, 1420), ("cunning-plan", "today", 720, 1510),
+    ("silly-walks", "today", 1080, 1420), ("silly-walks", "room", 560, 1420),
+    ("silly-walks", "plan", 720, 1420),
+    ("dead-parrot", "today", 660, 1510), ("dead-parrot", "house", 680, 1420),
+    ("bright-side", "today", 800, 1420), ("bright-side", "forecast", 620, 1420),
+    ("lares", "today", 680, 1510), ("lares", "activity", 560, 1510),
+    ("lares", "setup", 560, 1420),
 ]
 PARTS = ["colours", "certain", "sizes", "blocks", "cards", "editor", "entries"]
 
@@ -48,7 +50,7 @@ def pictures(out: Path, lang: str, only: str | None) -> None:
     from playwright.sync_api import sync_playwright
 
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(f"{p}-{t}", f"part=pages&page={p}&tab={t}&h={h}", 1420) for p, t, h in PAGES]
+    jobs = [(f"{p}-{t}", f"part=pages&page={p}&tab={t}&h={h}", w) for p, t, h, w in PAGES]
     for part in PARTS:
         jobs += [(part, f"part={part}", 1240), (f"{part}-dark", f"part={part}&theme=dark", 1240)]
     with sync_playwright() as pw:

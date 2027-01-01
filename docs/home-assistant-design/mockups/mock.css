@@ -46,17 +46,13 @@ body.night { background: #26292c; color: #e4e4e4; }
 .panel i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--warm); } .panel.look { outline: 3px solid var(--notice); outline-offset: 1px; }
 .sunball { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255,215,0,.3); right: 22%; bottom: -17px; }
 .dir { position: absolute; font-size: 12px; color: var(--secondary-text-color); }
-.cut { display: grid; gap: 4px; } .gable { height: 46px; margin: 0 -2px; background: var(--soft-strong); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.floor { display: grid; gap: 4px; } .room { hyphens: auto; overflow-wrap: anywhere; min-height: 84px; padding: 9px 11px; border-radius: var(--part); border: 1px solid var(--divider-color); position: relative; }
-.room .small { display: block; } .room.in { background: var(--ok-soft); border-color: transparent; } .room .who { display: flex; gap: 4px; margin-top: 6px; }
-.unknown-area > strong, .unknown-area > .small { width: fit-content; padding: 0 5px; margin-left: -5px; border-radius: 4px; background: var(--card-background-color); }
-.room .person { width: 26px; height: 26px; font-size: 13px; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; } .people .box { padding: 4px 12px; } .people .round { width: 32px; height: 32px; }
 .plan { position: relative; aspect-ratio: 16/9; min-height: 260px; width: 100%; border: 2px solid var(--secondary-text-color); border-radius: 4px; overflow: hidden; }
 .plan > div { position: absolute; border: 1px solid var(--secondary-text-color); padding: 6px 9px; font-size: 13px; } .plan .in { background: var(--ok-soft); }
 .plan .spot { border-radius: 6px; border-color: var(--secondary-text-color); } .plan .spot.in { background: rgba(132,209,253,.55); } .dark .plan .spot.in { background: rgba(132,209,253,.4); }
-.plan .person { position: absolute; border: 0; padding: 0; width: 28px; height: 28px; transform: translate(-50%,-50%); font-size: 13px; }
-.plan .lost { background: none; border: 2px dashed var(--accent-text); color: var(--accent-text); }
-.plan .sensor { border: 0; padding: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--secondary-text-color); transform: translate(-50%,-50%); }
+.plan .dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; transform: translate(-50%,-50%); }
+.plan .lost { background: none; border: 2px dashed var(--accent-text); }
+.plan .sensor { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--secondary-text-color); transform: translate(-50%,-50%); }
 .squares { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; } .squares i { width: 14px; height: 14px; border-radius: 3px; background: #44739e; } .dark .squares i { background: #6f9fc9; }
 .squares i.w { background: var(--notice); } .squares i.e { background: var(--problem); } .squares i.u { background: none; border: 2px dashed var(--secondary-text-color); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; } .tile { border: 1px solid var(--divider-color); border-radius: var(--part); padding: 10px 12px; min-height: 76px; }

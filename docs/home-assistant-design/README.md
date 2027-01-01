@@ -94,7 +94,7 @@ Unknown is never drawn as empty or zero. A number that is a guess says so:
 | 12 px | only axes of charts, legends on a map, number marks and the bar at the bottom |
 | Weight | 400 and 600 |
 | Space | 4, 8, 16 and 24 px between things; 12 px inside a row and between boxes on a phone |
-| Corners | 16 px box, status, dialog · 8 px part of a box: field, tile, event · full for what you press |
+| Corners | 16 px box, card of a room, status, dialog · 8 px part of a box: field, tile, event · full for what you press |
 | Area to tap | at least 44 px, also where the thing looks smaller |
 
 Boxes have a 1 px line in `--divider-color` and no shadow. **Only what floats
@@ -123,6 +123,8 @@ on a map. A card on a dashboard takes its corners from
 - **Row:** symbol, mark or person, then one or two lines, then a value, a button
   or an arrow. An arrow means: there is more behind it, and the whole row can be
   pressed.
+- **Card of a room:** pressed as a whole, without an arrow, as people know it
+  from the area card of Home Assistant. See [Rooms](#rooms).
 - **One of several boxes:** the chosen one has a 2 px line (`.box.chosen`), and a
   check mark or its pressed button says it too.
 - **Nothing is only behind a long press.** The actions for tap, double tap and
@@ -206,9 +208,38 @@ the page itself. Same order in every extension.
 ![Setup page of Lares](images/lares-setup.png)
 
 **Width.** Head and content are at most 1240 px wide, in the middle and on the
-same line, in one column on a narrow screen. A calendar or a floor plan may use
-the whole width (`--page-width: 100%` on `.frame`). Nothing scrolls sideways at
-320 px.
+same line, in one column on a narrow screen. A calendar may use the whole width
+(`--page-width: 100%` on `.frame`). A floor plan keeps to 1240 px, so that the
+head and the tabs stay where they are when somebody changes the tab. Nothing
+scrolls sideways at 320 px.
+
+**Boxes beside each other.** As many in a row as fit with at least 260 px each.
+Halves, `.third` and `.two-thirds` do that by themselves, by the width of the
+page and not of the window: beside the open sidebar three boxes become two.
+
+### Rooms
+
+![Page of a room in Silly Walks: back arrow, state and reason, the last 24 hours, what counts now](images/silly-walks-room.png)
+
+Whether somebody is in a room is shown with one card per room (`.rooms`,
+`.room`), in the style of the area card of Home Assistant.
+
+- **A heading per floor**, with the number of occupied rooms beside it. The
+  floors are in the order of their height in the house, the highest first.
+  Outside comes last.
+- **On the card:** the symbol of the room from Home Assistant, its name, the
+  state in a word and since when. Occupied is tinted with a person on the
+  symbol, asleep the same with a moon, empty is a plain card, unknown is hatched.
+  If a sensor is silent, the card is hatched and has the exclamation mark.
+- **The rooms with the best information are on the left:** presence sensor, then
+  motion sensor, then only buttons, music or doors, then no sensor. That follows
+  from the setup, not from the moment, so no card changes its place by itself.
+- ***Empty* is only said where a sensor would notice somebody.** Otherwise it
+  says *Unknown*, or *No sensor*.
+- **No names in a room or on the plan**, because a sensor does not recognise
+  anybody. Who is at home stands above the floors.
+- **Tapping opens a page of the room** with a way back: state and reason, the
+  last 24 hours, what counts now. The tab it came from stays active.
 
 ### All five
 
@@ -221,7 +252,7 @@ the whole width (`--page-width: 100%` on `.frame`). Nothing scrolls sideways at
 | Lares | Today · Activity · Rules · Setup |
 
 ![Today page of Cunning Plan](images/cunning-plan-today.png)
-![Today page of Silly Walks: the house as a cut, rooms with somebody in them are tinted](images/silly-walks-today.png)
+![Today page of Silly Walks: a heading per floor and a card per room, rooms with somebody in them are tinted](images/silly-walks-today.png)
 ![Plan page of Silly Walks](images/silly-walks-plan.png)
 ![Today page of Dead Parrot](images/dead-parrot-today.png)
 ![House page of Dead Parrot: one square per device](images/dead-parrot-house.png)
