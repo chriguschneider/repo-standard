@@ -1,9 +1,9 @@
-// Cunning Plan: the calendar page as built (hass-cunning-plan, master 04fefdc).
+// Cunning Plan: the calendar page as built (hass-cunning-plan, master 1fb8f34).
 // The texts are those of its code; people, events and times are invented.
 {
 /* ----- people and calendars ----- */
-const WHO = { ...PEOPLE, W: [t('Paper collection', 'Papiersammlung'), '#6d4c41', 'refresh'] };
-const ring = (k, cls = '') => `<span class="ring ${cls}" style="--c:${WHO[k][1]}" title="${WHO[k][0]}">${k === 'F' ? s('home') : k === 'W' ? s('refresh') : k}</span>`;
+const WHO = { ...PEOPLE, W: [t('Paper collection', 'Papiersammlung'), '#6d4c41', 'calendar'] };
+const ring = (k, cls = '') => `<span class="ring ${cls}" style="--c:${WHO[k][1]}" title="${WHO[k][0]}">${k === 'F' ? s('home') : k === 'W' ? s('calendar') : k}</span>`;
 const rings = (ks, cls = '') => `<span class="rings">${[...ks].map((k) => ring(k, cls)).join('')}</span>`;
 const TYPES = [
   ['school', '#1565c0', t('School', 'Schule'), 1, ''], ['weather-night', '#5e4bb5', t('Sleep', 'Schlafen'), 1, ''],
@@ -23,7 +23,7 @@ const EVENTS = [
   [2, 16, 17.25, 'M', 'soccer', t('Football', 'Fussball')], [2, 17.5, 18.75, 'AS', 'swim', t('Swimming', 'Schwimmen')],
   [2, 19, 20, 'F', 'silverware-fork-knife', t('Family dinner', 'Familienessen')],
   [3, 15.5, 16.5, 'S', 'piano', t('Piano', 'Klavier'), 'off'], [3, 18.5, 20, 'F', 'account-group', t('Choir', 'Chor')],
-  [4, 17.5, 19.25, 'A', 'star', t('Cinema', 'Kino')], [5, 10.5, 12.5, 'FM', 'walk', t('Hike', 'Wanderung')], [6, 11, 13, 'F', 'silverware-fork-knife', 'Brunch'],
+  [4, 17.5, 19.25, 'A', 'movie-open', t('Cinema', 'Kino')], [5, 10.5, 12.5, 'FM', 'walk', t('Hike', 'Wanderung')], [6, 11, 13, 'F', 'silverware-fork-knife', 'Brunch'],
 ];
 const clock = (x) => `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.round((x % 1) * 60)).padStart(2, '0')}`;
 const DAYS = t('Mon Tue Wed Thu Fri Sat Sun', 'Mo Di Mi Do Fr Sa So').split(' ');
@@ -31,7 +31,7 @@ const at = (h) => ((h - 7) / 14) * 100;
 const week = (from, days, opened = '') => {
   const cols = Array.from({ length: days }, (_, i) => i + from);
   return `<div class="week" style="--days:${days}"><span></span>${cols.map((d) => `<span class="dayname${d === 2 ? ' today' : ''}">${DAYS[d]}<b>${11 + d}</b></span>`).join('')}
-  <span class="allday">${s('calendar-today')}</span><div class="bars" style="grid-column:2/-1">${from < 5 ? `<button class="span" data-open="event" style="width:${(Math.min(days, 5 - from) / days) * 100}%">${ring('F', 'little')}${t('Grandparents visiting', 'Grosseltern zu Besuch')}</button>` : ''}</div>
+  <span class="allday">${s('calendar-blank')}</span><div class="bars" style="grid-column:2/-1">${from < 5 ? `<button class="span" data-open="event" style="width:${(Math.min(days, 5 - from) / days) * 100}%">${ring('F', 'little')}${t('Grandparents visiting', 'Grosseltern zu Besuch')}</button>` : ''}</div>
   <div class="lane hours">${[8, 10, 12, 14, 16, 18, 20].map((x) => `<span style="top:${at(x)}%">${clock(x)}</span>`).join('')}</div>${cols.map((d) => `<div class="lane${d === 2 ? ' now' : ''}">${EVENTS.filter((e) => e[0] === d).map(([, a, b, p, sym, name, st]) => `<button data-open="event" class="event ${st === 'done' ? '' : 'planned'}${st === 'off' ? ' off' : ''}${opened === `${d}-${a}` ? ' opened' : ''}" style="--p:${paint(p)};top:${at(a)}%;height:calc(${((b - a) / 14) * 100}% - 2px)"><b>${s(sym)}${name}</b>${b - a >= 1.25 ? `<span>${clock(a)} – ${clock(b)}</span>` : ''}${rings(p, 'little')}</button>`).join('')}${d === 2 ? `<span class="nowline" style="top:${at(15.75)}%;left:0;right:0;width:auto;height:2px;bottom:auto"></span>` : ''}</div>`).join('')}</div>`;
 };
 // The buttons of the views: a calendar sheet with the number of days.
@@ -60,7 +60,7 @@ const listRow = (time, k, sym, name) => `<button class="line-event" data-open="e
 const listBody = () => `<div class="list"><h3>${t('Today', 'Heute')} · ${t('Wednesday, January 13', 'Mittwoch, 13. Januar')}</h3>
   <button class="line-event routine" aria-expanded="false" style="--c:var(--divider-color)"><span class="time">${s('school')}${s('weather-night')}</span><span class="text">${t('Daily routine', 'Alltag')}${quip('Groundhog Day', 'Und täglich grüsst das Murmeltier')}<span class="small">08:15 – 11:45, 21:00 – 07:00</span></span><span class="small">${t('2 events', '2 Termine')}</span>${s('chevron-down')}</button>
   ${listRow('12:00', 'M', 'silverware-fork-knife', t('Lunch', 'Mittagessen'))}${listRow('15:00', 'A', 'piano', t('Piano', 'Klavier'))}${listRow('16:00', 'M', 'soccer', t('Football', 'Fussball'))}${listRow('17:30', 'AS', 'swim', t('Swimming', 'Schwimmen'))}
-  <h3>${t('Thursday, January 14', 'Donnerstag, 14. Januar')}</h3>${listRow(t('All day', 'Ganztägig'), 'W', 'refresh', t('Paper', 'Papier'))}${listRow('18:30', 'F', 'account-group', t('Choir', 'Chor'))}</div>`;
+  <h3>${t('Thursday, January 14', 'Donnerstag, 14. Januar')}</h3>${listRow(t('All day', 'Ganztägig'), 'W', 'calendar', t('Paper', 'Papier'))}${listRow('18:30', 'F', 'account-group', t('Choir', 'Chor'))}</div>`;
 const listPage = (n) => `<section class="cal wide">${n ? `${narrowHead('list', t('Jan 13 – 19, 2027', '13.–19. Jan. 2027'))}${listBody()}` : `${side()}<div class="cp-main">${toolbar(t('Jan 13 – 19, 2027', '13.–19. Jan. 2027'), 'list')}${listBody()}</div>`}</section>`;
 
 /* the opened event: in the panel at the side, on a phone as a sheet */
@@ -109,10 +109,10 @@ const TILES = [
 ];
 const nextAt = (x) => t(`Next ${x}`, `Als Nächstes ${x}`);
 const newBadge = () => `<span class="badge">${t('New today', 'Heute neu dazugekommen')}</span>`;
-const tile = ([k, now, [time, sym, name, isNew]]) => box('', `<div class="top"><h2 class="line">${ring(k, 'big')}${WHO[k][0]}</h2></div>${now ? `<button class="on-now${now[4] ? ' filled' : ''}" data-open="event"><span class="what">${s(now[0])}<strong>${now[1]}</strong></span><span>${now[2]}</span>${now[3] === null ? '' : `<span class="bar"><i style="width:${now[3]}%"></i></span>`}</button>` : `<div class="on-now idle">${s('sofa')}<span>${t('Nothing on right now', 'Gerade nichts los')}</span></div>`}<button class="then" data-open="event"><span class="muted">${nextAt(time)}</span>${s(sym)}<span>${name}</span>${isNew ? newBadge() : ''}</button>${isNew && !plain ? `<span class="small">${t('Nobody expects the Spanish Inquisition', 'Niemand erwartet die spanische Inquisition')}</span>` : ''}`, 'third persontile').replace('class="box ', `style="--c:${WHO[k][1]}" class="box `);
+const tile = ([k, now, [time, sym, name, isNew]]) => box('', `<div class="top"><h2 class="line">${ring(k, 'big')}${WHO[k][0]}</h2></div>${now ? `<button class="on-now${now[4] ? ' filled' : ''}" data-open="event"><span class="what">${s(now[0])}<strong>${now[1]}</strong></span><span>${now[2]}</span>${now[3] === null ? '' : `<span class="bar"><i style="width:${now[3]}%"></i></span>`}</button>` : `<div class="on-now idle">${s('sofa-outline')}<span>${t('Nothing on right now', 'Gerade nichts los')}</span></div>`}<button class="then" data-open="event"><span class="muted">${nextAt(time)}</span>${s(sym)}<span>${name}</span>${isNew ? newBadge() : ''}</button>${isNew && !plain ? `<span class="small">${t('Nobody expects the Spanish Inquisition', 'Niemand erwartet die spanische Inquisition')}</span>` : ''}`, 'third persontile').replace('class="box ', `style="--c:${WHO[k][1]}" class="box `);
 const tileRows = () => box('', TILES.map(([k, now, [time, sym, name, isNew]]) => `<button class="row" data-open="event" style="--c:${WHO[k][1]}">${ring(k, 'big')}<span class="text">${now ? `<strong>${now[1]}</strong>` : `<span class="muted">${t('Nothing on', 'Nichts los')}</span>`}<span class="small">${nextAt(time)} ${name}${isNew ? ` ${newBadge()}` : ''}</span></span>${now && now[5] ? `<span class="left">${now[5]}</span>` : now ? `<span class="small">${now[6]}</span>` : ''}</button>`).join(''), 'wide');
 const tomorrow = () => box(t('Tomorrow', 'Morgen'), [
-  [t('All day', 'Ganztägig'), 'refresh', t('Paper', 'Papier'), 'W'], ['08:15', 'school', t('School', 'Schule'), 'ASM'], ['13:30', 'school', t('School', 'Schule'), 'AS'],
+  [t('All day', 'Ganztägig'), 'calendar', t('Paper', 'Papier'), 'W'], ['08:15', 'school', t('School', 'Schule'), 'ASM'], ['13:30', 'school', t('School', 'Schule'), 'AS'],
   ['15:30', 'piano', t('Piano', 'Klavier'), 'S', 'skipped'], ['18:30', 'account-group', t('Choir', 'Chor'), 'F'],
 ].map(([time, sym, name, who, cls = '']) => `<button class="row day ${cls}" data-open="event"><span class="time muted">${time}</span>${s(sym)}<span class="text">${name}</span>${rings(who)}</button>`).join(''), 'wide', `<span class="small">${t('Thursday, January 14', 'Donnerstag, 14. Januar')}</span>`);
 const people = (n) => (n ? tileRows() : TILES.map(tile).join('')) + tomorrow();
@@ -144,14 +144,14 @@ const inline = (label, control, note = '') => `<div class="inline"><span><strong
 const pageBox = () => `<div class="fields">${inline(t('Opens with', 'Öffnet mit'), choice([t('Calendar', 'Kalender'), t('Today', 'Heute')]))}${inline(t('Who may change the settings', 'Wer die Einstellungen ändern darf'), choice([t('Only administrators', 'Nur Administratoren'), t('Everyone', 'Alle')]), t('Everyone who may change events', 'Alle, die Termine ändern dürfen'))}${inline(t('Name in the sidebar', 'Name in der Seitenleiste'), `<input class="text-input" placeholder="${t('Calendar', 'Kalender')}" aria-label="${t('Name in the sidebar', 'Name in der Seitenleiste')}">`)}</div>${btn(t('More on the integration page: sidebar, deleting, import', 'Mehr auf der Seite der Integration: Seitenleiste, Löschen, Import'), 'plain wrap')}<div class="humour-line">${humour()}<p class="answer" role="status"><span></span></p></div>`;
 const PAGE_NAME = t('Page', 'Seite');
 const sections = (n) => (n
-  ? box('', [['view-grid', t('Event types', 'Terminarten'), t('6 event types', '6 Arten'), 'types'], ['account-group', t('Calendars and people', 'Kalender und Personen'), t('6 calendars', '6 Kalender'), 'calendars'], ['link-variant', LINKS, t('Same events in several calendars', 'Gleiche Termine in mehreren Kalendern'), 'links'], ['refresh', ROUTINE, t('2 of 6 event types', '2 von 6 Arten'), 'routine'], ['view-dashboard', PAGE_NAME, t('Opens with: Calendar', 'Öffnet mit: Kalender'), 'page']].map(([sym, a, b, to]) => go(round(sym), a, b, `setup-${to}`)).join(''), 'wide')
+  ? box('', [['shape', t('Event types', 'Terminarten'), t('6 event types', '6 Arten'), 'types'], ['calendar-account', t('Calendars and people', 'Kalender und Personen'), t('6 calendars', '6 Kalender'), 'calendars'], ['link-variant', LINKS, t('Same events in several calendars', 'Gleiche Termine in mehreren Kalendern'), 'links'], ['repeat', ROUTINE, t('2 of 6 event types', '2 von 6 Arten'), 'routine'], ['page-layout-header', PAGE_NAME, t('Opens with: Calendar', 'Öffnet mit: Kalender'), 'page']].map(([sym, a, b, to]) => go(round(sym), a, b, `setup-${to}`)).join(''), 'wide')
   : box('', typeList(), 'wide') + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide'));
 const backHead = (title, to = 'setup', end = '') => `<div class="wide back">${`<button class="button round-only" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button>`}<h2>${title}</h2>${end}</div>`;
 const section = (title, body) => () => backHead(title) + box('', body(), 'wide');
 
 /* the editors of a type and of a calendar */
 const SYMBOLS_SHOWN = [
-  ['soccer', t('Football', 'Fussball')], ['swim', t('Swimming', 'Schwimmen')], ['piano', t('Piano', 'Klavier')], ['school', t('School', 'Schule')], ['bookshelf', t('Library', 'Bibliothek')], ['music-note', t('Music', 'Musik')], ['walk', t('Walk', 'Spaziergang')], ['home', t('Home', 'Zuhause')], ['bed', t('Bed', 'Bett')], ['weather-night', t('Night', 'Nacht')], ['silverware-fork-knife', t('Meal', 'Essen')], ['account-group', t('Meeting', 'Besprechung')], ['star', t('Star', 'Stern')], ['tablet', t('Tablet device', 'Tablet-Gerät')], ['teddy-bear', t('Toy', 'Spielzeug')], ['flower', t('Flower', 'Blume')], ['washing-machine', t('Laundry', 'Wäsche')], ['account', t('Person', 'Mensch')],
+  ['soccer', t('Football', 'Fussball')], ['swim', t('Swimming', 'Schwimmen')], ['piano', t('Piano', 'Klavier')], ['school', t('School', 'Schule')], ['bookshelf', t('Library', 'Bibliothek')], ['music-note', t('Music', 'Musik')], ['walk', t('Walk', 'Spaziergang')], ['home', t('Home', 'Zuhause')], ['bed', t('Bed', 'Bett')], ['weather-night', t('Night', 'Nacht')], ['silverware-fork-knife', t('Meal', 'Essen')], ['account-group', t('Meeting', 'Besprechung')], ['star', t('Star', 'Stern')], ['laptop', t('Laptop computer', 'Notebook')], ['teddy-bear', t('Toy', 'Spielzeug')], ['flower', t('Flower', 'Blume')], ['washing-machine', t('Laundry', 'Wäsche')], ['account', t('Person', 'Mensch')],
 ];
 const COLORS = ['#c2185b', '#c62828', '#d84315', '#b26a00', '#2e7d32', '#00796b', '#1565c0', '#5e4bb5', '#6d4c41', '#546e7a'];
 const picker = (sym, color) => `<input class="search" placeholder="${t('Search symbols, for example ball', 'Symbole suchen, zum Beispiel Ball')}" aria-label="${t('Search symbols, for example ball', 'Symbole suchen, zum Beispiel Ball')}"><div class="symbols" role="radiogroup">${SYMBOLS_SHOWN.map(([x, label]) => `<button role="radio" aria-checked="${x === sym}" aria-label="${label}" style="--c:${color}">${s(x)}</button>`).join('')}</div>`;
@@ -185,7 +185,7 @@ const calEditor = (n) => {
 extension('cunning-plan', {
   name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', sideName: t('Calendar', 'Kalender'), action: t('New event', 'Neuer Termin'), tabs: [
     { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
-    { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
+    { id: 'today', sym: 'calendar-check', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
     { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: sections },
     { id: 'event', of: 'calendar', body: (n) => sheet(n, details) },
     { id: 'new', of: 'calendar', body: (n) => sheet(n, quick) },
