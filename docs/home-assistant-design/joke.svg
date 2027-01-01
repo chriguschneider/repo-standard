@@ -1,0 +1,8 @@
+<!-- The deadly joke, for the switch "I have no sense of humour". Put it inline:
+     design.css draws it and moves it, by data-state: open, laughing, locked. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="joke" data-state="open" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M4 2.5h11l5 5v14H4zM15 2.5v5h5"/>
+  <path class="grin" d="M8.5 11.2l1.3-1.4 1.3 1.4M13 11.2l1.3-1.4 1.3 1.4M8 14.2h8c-.4 2.8-2 4.3-4 4.3s-3.6-1.5-4-4.3z"/>
+  <path class="censored" d="M6.5 10.4h11M6.5 14.4h11"/>
+  <path class="straight" d="M9 18.7h6"/>
+</svg>
