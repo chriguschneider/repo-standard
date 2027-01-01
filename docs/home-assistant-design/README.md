@@ -184,9 +184,12 @@ the bar with the tabs at the bottom.
 **Edges of a phone** (notch, bar at the bottom). Home Assistant keeps them free
 around a page (`ha-panel-custom`), so nothing on the page adds
 `env(safe-area-inset-…)` of its own, or the space is there twice. `design.css`
-takes them off the height. That holds for a page without an iframe that is
-registered without `handle_safe_area`. Only what lies over the whole screen, such
-as a dialog, keeps clear of the edge itself.
+takes them off the height. That holds from Home Assistant 2026.8 on, for a page
+without an iframe. Register it without `handle_safe_area`: with it Home Assistant
+leaves the edges to the page, and the head ends up under the notch. Only what lies
+over the whole screen, such as a dialog, keeps clear of the edge itself. An
+extension that also supports older versions has to keep the edges free there on
+its own.
 
 **Tabs.**
 
