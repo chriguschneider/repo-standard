@@ -320,18 +320,35 @@ as it knows what it shows.
 Short and factual, in English and German, following the language of the user.
 German says *du* and writes *ss* instead of *ß*. That
 also goes for option dialogs, messages and names of entities of the extensions
-without a card. The joke stays in the name: none in states, errors or buttons.
+without a card.
 
-**Only Dead Parrot** may put a short expression for its parrot next to a state,
-such as *Ex-parrot* next to *Not reachable*:
+## Humour
 
-- The plain statement is always there too. In a row the expression stands behind
-  the title, on the same line, in `--secondary-text-color`. In the status field
-  it may be the title, with the plain sentence right below.
-- Never in buttons, errors or messages to the phone, and never at an alarm such
-  as smoke or water.
-- Short expressions only, no whole lines of the sketch.
-- On from the start, with a switch in *Setup*.
+The names are references, and so are the pages: short jokes, references and
+memes are wanted, for whoever knows them to smile at. Whoever does not know them
+still sees at once what is going on.
+
+- **The plain statement is always there too.** *Ex-parrot* stands next to *Not
+  reachable*, never instead of it. In a row the expression stands behind the
+  title, on the same line, in `--secondary-text-color`. In the status field it
+  may be the title, with the plain sentence right below.
+- **It fits the state.** The expression says the same as the plain statement in
+  another way, and the same state always has the same one. Three to seven per
+  extension are enough.
+- **From the world of the name first** (the sketch, film or series it comes
+  from), then other well-known references. Short expressions only: no whole
+  lines or dialogues, no pictures or sounds from a film.
+- **Kind.** Nobody in the house is the butt of a joke. What children see is fit
+  for children.
+- **Never** in buttons, errors, questions before something is deleted, messages
+  to the phone, names and states of entities, and never at an alarm such as
+  smoke or water.
+- **The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
+  last one in *Setup* and off from the start. Switched on, every expression is
+  gone, and so is a symbol that only the joke explains: instead of the parrot
+  that flies, sits or hangs, the sidebar shows a check mark, an exclamation mark
+  or a cross. Name and colour icon stay. Under it stands what it does: *Plain
+  words only, and no dead birds.*
 
 ## Entry in the sidebar of Home Assistant
 
