@@ -1,4 +1,5 @@
 /* Lares: only what the building blocks in design.css do not have. */
+.ext-lares .stack { display: grid; gap: 16px; }
 .ext-lares.is-proposal {
   .grow { flex: 1; min-width: 0; }
   .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -34,6 +35,5 @@
   .pairs .person + .person { margin-left: -12px; box-shadow: 0 0 0 2px var(--card-background-color); }
   .branch { margin-left: 17px; padding-left: 24px; border-left: 2px solid var(--divider-color); }
   .branch .row:first-child { border-top: 0; }
-  .stack { display: grid; gap: 16px; }
   .choice .symbol { width: 18px; height: 18px; }
 }
