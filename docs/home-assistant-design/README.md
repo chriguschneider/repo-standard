@@ -246,17 +246,23 @@ page and not of the window: beside the open sidebar three boxes become two.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/settings-dark.png"><img src="images/settings.png" alt="The three levels of the settings: the areas, a list of things, one thing with a row per setting"></picture>
 
-Three levels, and no more:
+The models for this are the setup of Cunning Plan and of Bright Side. Three levels, and no more:
 
 1. **Setup:** at the top the choice between *Overview* and *Step by step*
    ([Wizard](#wizard)). Then at the left the areas (`Bereiche`), each a row that says in its
-   second line what is set. More than about seven rows become several boxes with
+   second line what is set (*7 calendars for 4 people, 1 not shown*). More than about ten rows become several boxes with
    a title of their own. Then *Connections* (`Verbindungen`), what the extension
    depends on and whether it answers, and *This page* (`Diese Seite`).
 2. **An area:** either its settings, or a list of things. Adding stands below the
-   list, quiet, with a plus. A list only leads on: no form opens inside it.
-3. **One thing:** its settings, grouped in boxes. Deleting is the last button,
-   and asks.
+   list, quiet, with a plus. A list only leads on: no form opens inside it. What is
+   switched off stays in the list, pale and at its end, under a heading such as *Not shown*
+   (`Nicht angezeigt`). An empty list says in a sentence what it is for.
+3. **One thing:** always built the same: first the row *Name, symbol and colour*, as far
+   as it has them, then its own settings, below in boxes with a title what belongs
+   to it. Deleting is the last button, and asks.
+
+What only Home Assistant itself can do is a quiet link at the very end of the page,
+and says so: *Import a local calendar in Home Assistant*.
 
 - **One row per setting** (`.setting`): at the left what it is and, in the second
   line, what it does or is set to; at the right what you set. If it is too wide, it goes below.
