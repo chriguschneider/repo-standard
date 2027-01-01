@@ -165,8 +165,10 @@
   .editor { display: grid; gap: 12px; align-content: start; min-width: 0; }
   .editor h3, .part h3, .box > h3 { font-size: 16px; margin-bottom: 8px; }
   .content > .layout { display: flex; padding: 0; }
-  .list-side { flex: 0 0 290px; min-width: 0; padding: 16px; border-right: 1px solid var(--divider-color); }
+  .list-side { flex: 0 0 340px; min-width: 0; padding: 16px; border-right: 1px solid var(--divider-color); }
+  /* A title keeps its longest word; the button goes below before they meet. */
   .list-side .top { flex-wrap: wrap; }
+  .list-side .top > h2 { min-width: min-content; }
   .editor.two { flex: 1; grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr); gap: 16px; padding: 16px; align-items: start; }
   .editor.two > div { display: grid; gap: 8px; min-width: 0; align-content: start; }
   .symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
@@ -179,4 +181,13 @@
   .colors .rainbow { background: conic-gradient(#c62828, #b26a00, #2e7d32, #1565c0, #5e4bb5, #c62828); }
   .actions.end { justify-content: flex-end; }
   .types-chips { margin: 8px 0; }
+
+  /* Below 920 px an editor is a page of its own, as built (SIDE_BY_SIDE_PX). */
+  .content > .paged { display: none; }
+  @container page (max-width: 919px) {
+    .content > .paged { display: flex; }
+    .content:has(> .layout) > .box:not(.layout), .list-side, .editor.two > div:first-child > :is(h3, .line), .editor.two .actions .main { display: none; }
+    .content > .layout { width: 100%; max-width: 640px; justify-self: center; }
+    .editor.two { grid-template-columns: minmax(0, 1fr); }
+  }
 }
