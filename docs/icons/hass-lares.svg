@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#44739E"/>
+  <!-- the hazelnut -->
+  <g transform="translate(98 122) scale(0.56)">
+    <path d="M0 -72C8 -58 24 -54 37 -44C64 -23 69 12 55 38C45 57 22 64 0 64C-22 64 -45 57 -55 38C-69 12 -64 -23 -37 -44C-24 -54 -8 -58 0 -72Z" fill="#FF9800"/>
+    <path d="M-61 20Q-46 36 -31 24Q-16 12 0 24Q16 36 31 24Q46 12 61 20C60 27 58 33 55 38C45 57 22 64 0 64C-22 64 -45 57 -55 38C-58 33 -60 27 -61 20Z" fill="#84D1FD"/>
+  </g>
+  <!-- the python around it -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <path d="M172 168C222 152 222 82 176 70" stroke-width="34"/>
+    <path d="M62 206C40 206 30 192 34 176" stroke-width="20"/>
+    <path d="M70 204H188" stroke-width="36"/>
+    <path d="M84 163H172" stroke="#44739E" stroke-width="44"/>
+    <path d="M84 163H172" stroke-width="32"/>
+    <path d="M100 204H112M142 204H154M104 163H114M146 163H156" stroke="#84D1FD" stroke-width="12"/>
+  </g>
+  <path d="M108 62C108 38 130 30 156 32C190 34 204 54 202 72C200 92 176 100 150 98C126 96 108 84 108 62Z" fill="#FFFFFF"/>
+  <!-- its wink -->
+  <circle cx="129" cy="57" r="7" fill="#44739E"/>
+  <path d="M160 59Q171 47 181 59M138 72Q153 84 164 70" fill="none" stroke="#44739E" stroke-width="7.5" stroke-linecap="round"/>
+</svg>
