@@ -61,7 +61,7 @@ def pictures(out: Path, lang: str, only: str | None) -> None:
             page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
             page.goto(f"{(HERE / 'index.html').as_uri()}?lang={lang}&{query}")
             page.evaluate("document.fonts.ready")
-            page.add_style_tag(content="*{animation:none!important}")
+            page.add_style_tag(content="*,*::before{animation:none!important}")
             wide = page.evaluate(
                 "[...document.querySelectorAll('.content, .plate')].filter(e => e.scrollWidth > e.clientWidth + 1).length")
             target = out / f"{name}.png"
