@@ -93,6 +93,9 @@ const PEOPLE = { A: ['Alex', '#c2185b'], S: ['Sam', '#00796b'], M: ['Mia', '#5e4
 const person = (k) => `<span class="person" style="--person:${PEOPLE[k][1]}">${k === 'F' ? s('home') : k}</span>`;
 const round = (n) => `<span class="round">${s(n)}</span>`;
 const more = s('chevron-right');
+// A box that leads on, and a word beside a name.
+const tileTo = (to, sym, title, value, text = '', pic = '', cls = '') => `<button class="box ${cls}"${to ? ` data-open="${to}"` : ''}><span class="top"><strong class="line">${s(sym)}${title}</strong>${more}</span><span class="number">${value}</span><span class="small">${text}</span>${pic}</button>`;
+const tag = (text, on) => `<span class="tag${on ? ' on' : ''}">${text}</span>`;
 const legend = (...x) => `<div class="legend">${x.map(([c, text, cls = '', st = '']) => `<span><i class="${cls}" style="--k:${c};${st}"></i>${text}</span>`).join('')}</div>`;
 const EXPECTED = 'opacity:.35';
 

@@ -71,6 +71,8 @@ look in one repo.
 | Low temperature | `--cold` `#265A8C`, dark `#82AFDC` |
 | Rain | `--rain` `#84D1FD`, sleet striped, snow dotted |
 | Sun: where it stands, how long it shines | `--sun` `#FFD700`, and nothing else is yellow |
+| Battery | `--battery` `#44739E`, charge and power taken from it |
+| Power grid | `--grid` `#90A0AB`, always next to a word, because grey alone says nothing |
 | Now | `--now` `#DB4437`, always a line with a dot |
 | Wind, humidity, pressure | no colour: symbol and number |
 
@@ -135,6 +137,13 @@ on a map. A card on a dashboard takes its corners from
   pressed.
 - **Card of a room:** pressed as a whole, without an arrow, as people know it
   from the area card of Home Assistant. See [Rooms](#rooms).
+- **A box that leads on** (`button.box`): one question with its answer, for an
+  overview. Symbol, title and arrow, one number, one sentence, at most one small
+  chart. The whole box is pressed, so nothing in it can be pressed on its own, the
+  bars neither.
+- **A word beside a name** (`.tag`): *New today*, *applies now*. Tinted (`.on`)
+  when it is what counts at the moment. It is not pressed and does not
+  replace a state.
 - **One of several boxes:** the chosen one has a 2 px line (`.box.chosen`), and a
   check mark or its pressed button says it too.
 - **Nothing is only behind a long press.** The actions for tap, double tap and
@@ -290,10 +299,20 @@ and says so: *Import a local calendar in Home Assistant*.
     nothing to anybody else. Hiding alone is no protection.
   - **The entry:** it puts its address into `hiddenPanels` of that user, the list that
     *Edit sidebar* writes too (`async_user_store` in `frontend/storage.py`, key
-    `sidebar`), and takes out only its own address again. What the user has set stays.
-    Read in the source of 2026.12.4, **not tried yet** and no public
-    interface: prove it on a test instance first. If it fails, the entry stays and the page
-    says that it is not for this user.
+    `sidebar`), and takes out only its own address again. The entry goes and comes at once,
+    the order and other hidden pages stay. Tried on 2026.12.4; it is no public
+    interface, so try it again after a big update.
+
+  What to look out for with the entry:
+  - **No list on the server yet:** the browser of that user may have one of its own
+    (`sidebarHiddenPanels` in `localStorage`), and writing on the server would bring its hidden
+    pages back. Then the page writes in the browser of that user and takes those values over.
+  - **An empty list still covers the one in the browser.** If the extension created the key,
+    it removes the key again.
+  - **Hide once, not at every start.** The user can bring the entry back with *Edit
+    sidebar*, and that stays.
+  - **Clean up** in `async_remove_entry`.
+  - If the page is where the user starts, its entry stays visible.
 
 ### Wizard
 
@@ -340,7 +359,11 @@ Whatever shows values over time looks the same, whether screen time or yield.
 - **On top one line** (`.period`): what or who, at most one choice; then *Day*, *Week*,
   *Month*, *Year* (`Tag`, `Woche`, `Monat`, `Jahr`); at the end paging with the date. An extension leaves
   out a period it has no data for, but has no others. They are those of the calendar,
-  a week starts on Monday, so that they can be paged and compared. Where there is nothing
+  a week starts on Monday, so that they can be paged and compared. Two open
+  differently, because on the first of a month or in January they would be empty: *Month* with the
+  *last 30 days* (`Letzte 30 Tage`), *Year* with the *last 12 months* (`Letzte 12 Monate`).
+  One step back is the last whole month or year of the calendar. Both compare with the same time before:
+  the 30 days or 12 months that came earlier. Where there is nothing
   to page to, the arrow is disabled. It applies to all boxes
   below; a box about another time says so in its title.
 - **A box** has a title, then one big number with a sentence that puts it in
