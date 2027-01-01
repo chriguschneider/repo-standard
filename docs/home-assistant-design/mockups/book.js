@@ -82,13 +82,16 @@ const DECISION = { accepted: t('Accepted', 'Angenommen'), declined: t('Declined'
 const group = (name, label, items, value) => `<div class="choice" role="radiogroup" aria-label="${label}" data-set="${name}">${items.map(([v, text]) => `<button role="radio" data-value="${v}" aria-checked="${v === value}">${text}</button>`).join('')}</div>`;
 const controls = () => `<div class="controls design page ${dark ? 'dark' : ''}">${group('show', t('State', 'Stand'), [['current', t('In force', 'Gilt')], ['proposal', t('Proposal', 'Vorschlag')]], show)}${group('lang', t('Language', 'Sprache'), [['de', 'Deutsch'], ['en', 'English']], lang)}${group('theme', t('Appearance', 'Darstellung'), [['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')]], dark ? 'dark' : 'light')}</div>`;
 
-// Which extension, and what its proposal changes.
+// Which extension, and what its proposal changes. On a phone the list starts
+// closed, so that the page itself is near.
+let unfold = innerWidth > 1000;
+document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.proposal')) unfold = e.target.open; }, true);
 const picker = () => `<div class="pick chips" role="group" aria-label="${t('Extension', 'Erweiterung')}">${Object.entries(PAGES).map(([k, p]) => `<button class="chip" data-page="${k}" aria-pressed="${k === page}">${icon(p.icon)}<span>${p.name}</span>${p.proposal ? flag() : ''}</button>`).join('')}</div>`;
 const about = () => {
   if (show !== 'proposal') return '';
   const p = PAGES[page], x = p.proposal;
   if (!x) return `<p class="lead">${t(`No proposal is open for ${p.name}. You see what is in force.`, `Für ${p.name} ist kein Vorschlag offen. Du siehst, was gilt.`)}</p>`;
-  return `<section class="box proposal"><div class="top"><h2>${x.title}</h2><span class="small">${t('Proposal of', 'Vorschlag vom')} ${day(x.date)}</span></div><ul>${x.changes.map((c) => `<li>${c}</li>`).join('')}</ul></section>`;
+  return `<details class="box proposal"${unfold ? ' open' : ''}><summary class="top"><h2>${x.title}</h2><span class="small">${t('Proposal of', 'Vorschlag vom')} ${day(x.date)}</span></summary><ul>${x.changes.map((c) => `<li>${c}</li>`).join('')}</ul></details>`;
 };
 const pages = () => `<div class="design page ${dark ? 'dark' : ''} choose">${picker()}${about()}</div>${duo()}`;
 

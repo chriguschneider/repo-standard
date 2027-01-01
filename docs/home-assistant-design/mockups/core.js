@@ -25,7 +25,7 @@ const sw = (on) => `<button class="switch" role="switch" aria-checked="${on}" ar
 let plain = Q.has('plain');
 const quip = (en, de) => (plain ? '' : ` <span class="quip">· ${t(en, de)}</span>`);
 const joke = () => `<svg class="joke" data-state="${plain ? 'locked' : 'open'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5h11l5 5v14H4zM15 2.5v5h5"/><path class="grin" d="M8.5 11.2l1.3-1.4 1.3 1.4M13 11.2l1.3-1.4 1.3 1.4M8 14.2h8c-.4 2.8-2 4.3-4 4.3s-3.6-1.5-4-4.3z"/><path class="censored" d="M6.5 10.4h11M6.5 14.4h11"/><path class="straight" d="M9 18.7h6"/></svg>`;
-const humour = (en = 'Plain words only, and no dead birds.', de = 'Nur klare Worte, und keine toten Vögel.') => `<div class="row">${joke()}<span class="text">${t('I have no sense of humour', 'Ich verstehe keinen Humor')}<span class="small">${t(en, de)}</span></span><button class="switch" role="switch" data-humour aria-checked="${plain}" aria-label="${t('I have no sense of humour', 'Ich verstehe keinen Humor')}"></button></div>`;
+const humour = (en = 'Plain words only.', de = 'Nur klare Worte.') => `<div class="row">${joke()}<span class="text">${t('I have no sense of humour', 'Ich verstehe keinen Humor')}<span class="small">${t(en, de)}</span></span><button class="switch" role="switch" data-humour aria-checked="${plain}" aria-label="${t('I have no sense of humour', 'Ich verstehe keinen Humor')}"></button></div>`;
 const LAST_JOKE = { true: t('Saved. The funniest joke in the world is locked away. Nobody was hurt.', 'Gespeichert. Der tödlichste Witz der Welt ist weggesperrt. Es gab keine Verletzten.'), false: t('Saved. Careful, a deadly joke: read one word at a time.', 'Gespeichert. Vorsicht, tödlicher Witz: nur Wort für Wort lesen.') };
 const slide = (v, label) => `<input type="range" min="0" max="100" value="${v}" style="--filled:${v}%" aria-label="${label}">`;
 const answer = (text, bad) => `<p class="answer ${bad ? 'problem' : ''}" role="status">${bad ? mark('problem', 1) : s('check')}<span>${text}</span></p>`;
@@ -54,8 +54,8 @@ const room = (sym, name, st, time = '', id = '') => `<button class="room ${STATE
 const plan = () => `<div class="plan"><div class="in" style="inset:0 42% 0 0">${t('Living room', 'Wohnzimmer')}</div><div style="inset:0 0 56% 58%">${t('Kitchen', 'Küche')}</div><div class="unknown-area" style="inset:44% 0 0 58%">${t('Office', 'Büro')}</div><div class="spot in" style="left:5%;top:16%;width:26%;height:26%">Sofa</div><div class="spot" style="left:5%;bottom:7%;width:22%;height:20%">${t('Table', 'Tisch')}</div><div class="spot" style="right:5%;bottom:10%;width:20%;height:30%">${t('Desk', 'Pult')}</div><span class="dot" style="left:22%;top:32%"></span><span class="dot" style="left:42%;top:64%"></span><span class="dot lost" style="left:87%;top:78%"></span><span class="sensor" style="left:1.5%;top:55%"></span><span class="sensor" style="left:97%;top:47%"></span></div>`;
 
 /* ----- the last tab is built the same everywhere ----- */
-const setup = (rows) => box(t('Areas', 'Bereiche'), rows.map(([n, a, b]) => row(round(n), a, b, more)).join(''))
-  + box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who may change something?', 'Wer darf etwas ändern?'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + humour() + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert')));
+const setup = (rows, words = []) => box(t('Areas', 'Bereiche'), rows.map(([n, a, b]) => row(round(n), a, b, more)).join(''))
+  + box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who may change something?', 'Wer darf etwas ändern?'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + humour(...words) + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert')));
 
 /* ----- the extensions ----- */
 // In the order of the script tags, which is the order in the sidebar.

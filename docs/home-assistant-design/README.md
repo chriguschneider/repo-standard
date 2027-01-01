@@ -356,8 +356,9 @@ still sees at once what is going on.
 
 **The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
 last one in *Setup*, the same in every extension, and off from the start. Under
-it stands *Plain words only, and no dead birds.* (`Nur klare Worte, und keine
-toten Vögel.`). Switched on, every expression is gone, and so is a symbol that
+it stands *Plain words only.* (`Nur klare Worte.`), and an extension may add its
+own half of the joke: *and no dead birds* (`und keine toten Vögel`) belongs to
+Dead Parrot. Switched on, every expression is gone, and so is a symbol that
 only the joke explains: instead of the parrot that flies, sits or hangs, the
 sidebar shows `mdi:check-circle`, `mdi:alert-circle` or `mdi:close-circle`. Name
 and colour icon stay.
