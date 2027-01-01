@@ -184,6 +184,225 @@ const calEditor = (n) => {
   return pagedHead(title, 'setup') + box('', typeList(), 'wide') + `<section class="box wide layout"><div class="list-side">${calList()}</div><div class="editor two"><div><h3>${title}</h3>${calLooks()}</div><div>${calForm(n)}${formActions(n, 'setup')}</div></div></section>` + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
 };
 
+/* ===== proposal: Setup as areas, list and one thing, and step by step ===== */
+const PERSONS = ['Alex', 'Sam', 'Mia', 'Robin', 'Kim'];
+const COLOR_OF = { Alex: '#c2185b', Sam: '#00796b', Mia: '#5e4bb5', Robin: '#b26a00', Kim: '#1565c0' };
+const face = (n) => `<span class="ring frame-ring" style="--c:${COLOR_OF[n]}">${n[0]}</span>`;
+const saved = () => answer(t('Saved', 'Gespeichert'));
+const under = (to, text, sym = 'plus') => `<div class="actions"><button class="button" data-open="${to}">${s(sym)}<span>${text}</span></button></div>`;
+// What is done only in Home Assistant itself: a quiet way there.
+const outside = (text) => `<div class="actions wide"><button class="button plain">${text}</button></div>`;
+const form = (back, body) => box('', `<div class="form">${body}</div><div class="actions end">${opens(back, t('Cancel', 'Abbrechen'))}${opens(back, t('Save', 'Speichern'), 'main')}</div>`, 'wide');
+const field = (label, value, note = '') => `<label class="field"><span>${label}</span><input value="${value}">${note ? `<span class="small">${note}</span>` : ''}</label>`;
+const pick = (label, ...options) => `<label class="field"><span>${label}</span><select>${options.map((x) => `<option>${x}</option>`).join('')}</select></label>`;
+const looks = (name, sym, color) => field('Name', name) + `<div><strong>${t('Symbol', 'Symbol')}</strong>${picker(sym, color)}</div><div><strong>${t('Color', 'Farbe')}</strong>${colors(color)}</div>`;
+const heading = (text, html) => `<h3 class="sub">${text}</h3>${html}`;
+
+/* event types */
+const SPORT = t('away', 'unterwegs');
+const TYPE_LINE = [`${ROUTINE} · ${SPORT}`, `${ROUTINE} · ${t('at home', 'zuhause')}`, `${t('Teacher', 'Lehrperson')} · ${SPORT}`, SPORT, SPORT, t('No fields', 'Keine Felder')];
+const newTypes = () => wayBack('setup', t('Event types', 'Terminarten')) + box('', TYPES.map(([sym, c, name], i) => goTo(kind(sym, c), name, TYPE_LINE[i], `type-${i}`)).join('') + under('newtype', t('Add event type', 'Terminart hinzufügen')), 'wide');
+const oneType = (n, at) => {
+  const i = TYPES[+at.split('-')[1]] ? +at.split('-')[1] : 2;
+  const [sym, c, name, routine, fld] = TYPES[i];
+  return wayBack('setup-types', name)
+    + box('', goTo(kind(sym, c), t('Name, symbol and color', 'Name, Symbol und Farbe'), name, `typelook-${i}`)
+      + setting('', ROUTINE, t('Summed up in month and list, never asked about in Needs you', 'In Monat und Liste zusammengefasst, nie in «Braucht dich» nachgefragt'), sw(!!routine))
+      + setting('', t('Done when it is over', 'Erledigt, wenn es vorbei ist'), t('Nobody has to confirm it', 'Niemand muss es bestätigen'), sw(i === 0))
+      + setting('', t('Presence', 'Anwesenheit'), t('What it says about being at home', 'Was der Termin über das Zuhausesein sagt'), select(t('Presence', 'Anwesenheit'), ...(i === 1 ? [t('At home', 'Zuhause'), t('Says nothing', 'Sagt nichts'), t('Away', 'Unterwegs')] : [t('Away', 'Unterwegs'), t('Says nothing', 'Sagt nichts'), t('At home', 'Zuhause')])))
+      + saved(), 'wide')
+    + box(t('Fields', 'Felder'), (fld ? goTo('', fld, t('Text', 'Text'), 'typefield') : `<p class="small">${t('No fields yet. A field is something each event can carry, such as a teacher.', 'Noch keine Felder. Ein Feld ist etwas, das jeder Termin tragen kann, etwa eine Lehrperson.')}</p>`) + under('newfield', t('Add field', 'Feld hinzufügen')))
+    + box(t('Allowed in', 'Erlaubt in'), `<p class="small">${t('Only calendars that allow certain event types are listed.', 'Nur Kalender, die bestimmte Terminarten erlauben.')}</p>` + ['Alex', 'Sam', 'Mia'].map((p) => setting(face(p), p, '', sw(p !== 'Mia'))).join(''))
+    + outside(t('Delete this event type in Home Assistant', 'Diese Terminart in Home Assistant löschen'));
+};
+const typeLooks = (n, at) => {
+  const i = TYPES[+at.split('-')[1]] ? +at.split('-')[1] : 2;
+  const [sym, c, name] = TYPES[i];
+  return wayBack(`type-${i}`, t('Name, symbol and color', 'Name, Symbol und Farbe')) + form(`type-${i}`, looks(name, sym, c));
+};
+const newType = () => wayBack('setup-types', t('New event type', 'Neue Terminart'))
+  + form('setup-types', looks(t('Music', 'Musik'), 'music-note', '#b26a00') + `<div><strong>${t('Allowed in', 'Erlaubt in')}</strong>${['Alex', 'Sam', 'Mia'].map((p) => setting(face(p), p, '', sw(true))).join('')}</div><p class="small">${t('Fields and the rest you set after saving.', 'Felder und den Rest stellst du nach dem Speichern ein.')}</p>`);
+const KINDS = () => [t('Text', 'Text'), t('Choice', 'Auswahl'), t('Person', 'Person'), t('Area', 'Bereich')];
+// A new field is drawn as a choice, so that its options have their place.
+const options = () => `<div class="field"><span>${t('Options, one per line', 'Optionen, eine pro Zeile')}</span><span class="input lines">${t('Music school\nAt home', 'Musikschule\nZuhause')}</span></div>`;
+const typeField = (isNew) => () => wayBack('type-2', isNew ? t('New field', 'Neues Feld') : t('Teacher', 'Lehrperson'))
+  + form('type-2', field(t('Name of the field', 'Name des Feldes'), isNew ? t('Place', 'Ort') : t('Teacher', 'Lehrperson'), isNew ? '' : t('Key for automations: teacher', 'Schlüssel für Automationen: teacher'))
+    + (isNew ? pick(t('Kind', 'Art'), KINDS()[1], KINDS()[0], KINDS()[2], KINDS()[3]) + options() : pick(t('Kind', 'Art'), ...KINDS())))
+  + (isNew ? '' : box('', setting('', t('Order', 'Reihenfolge'), t('Place among the fields', 'Platz unter den Feldern'), only('chevron-up', t('Move up', 'Nach oben')) + only('chevron-down', t('Move down', 'Nach unten')))
+    + `<div class="actions">${btn(t('Remove field', 'Feld entfernen'), 'danger')}</div><p class="small">${t('Events keep their values. It asks first.', 'Termine behalten ihre Werte. Vorher wird nachgefragt.')}</p>`, 'wide'));
+
+/* calendars: own ones and those of others */
+const CALS = {
+  A: { name: 'Alex', sub: t('Person: Alex', 'Person: Alex'), own: true, person: 'Alex' },
+  S: { name: 'Sam', sub: t('Person: Sam', 'Person: Sam'), own: true, person: 'Sam' },
+  M: { name: 'Mia', sub: t('Person: Mia', 'Person: Mia'), own: true, person: 'Mia' },
+  F: { name: WHO.F[0], sub: t('Local calendar: create, change and delete', 'Lokaler Kalender: anlegen, ändern, löschen') },
+  K: { name: t('Kim work', 'Kim Arbeit'), sub: t('Google calendar: create and delete', 'Google-Kalender: anlegen, löschen'), person: 'Kim' },
+  W: { name: t('Paper collection', 'Papiersammlung'), sub: t('Waste collection: read only', 'Abfallkalender: nur lesen') },
+  H: { name: t('Holidays', 'Feiertage'), sub: t('Google calendar: read only', 'Google-Kalender: nur lesen'), hidden: true },
+};
+const calMark = (k) => (k === 'H' ? `<span class="ring frame-ring" style="--c:#546e7a">${s('calendar')}</span>` : k === 'K' ? face('Kim') : ring(k, 'frame-ring'));
+const calGo = (k) => goTo(calMark(k), CALS[k].name, CALS[k].sub, `cal-${k}`).replace('class="row"', `class="row${CALS[k].hidden ? ' pale' : ''}"`);
+const newCals = () => wayBack('setup', t('Calendars and people', 'Kalender und Personen'))
+  + box('', ['A', 'S', 'M', 'F', 'K', 'W'].map(calGo).join('') + heading(t('Not shown', 'Nicht angezeigt'), calGo('H')) + under('newcal', t('Add calendar', 'Kalender hinzufügen')), 'wide')
+  + outside(t('Import a local calendar in Home Assistant', 'Lokalen Kalender in Home Assistant importieren'));
+const persons = (first) => [first, ...PERSONS.filter((p) => p !== first), t('No person', 'Keine Person')];
+const oneCal = (n, at) => {
+  const k = CALS[at.split('-')[1]] ? at.split('-')[1] : 'A', c = CALS[k];
+  const types = TYPES.map(([, , name], i) => `<button class="chip" aria-pressed="${i < 5}">${name}</button>`).join('');
+  return wayBack('setup-calendars', c.name)
+    + box('', goTo(calMark(k), c.own ? t('Name, symbol and color', 'Name, Symbol und Farbe') : t('Name on the page, symbol and color', 'Name auf der Seite, Symbol und Farbe'), c.name, `looks-${k}`)
+      + setting('', t('Person', 'Person'), '', select(t('Person', 'Person'), ...(c.person ? persons(c.person) : [t('No person', 'Keine Person'), ...PERSONS])))
+      + setting('', t('Show on the page', 'Auf der Seite zeigen'), '', sw(!c.hidden))
+      + setting('', t('Order', 'Reihenfolge'), t('Place among the calendars', 'Platz unter den Kalendern'), only('chevron-up', t('Move up', 'Nach oben')) + only('chevron-down', t('Move down', 'Nach unten')))
+      + saved(), 'wide')
+    + (c.own ? box(t('Event types', 'Terminarten'), setting('', t('Which ones are allowed', 'Welche erlaubt sind'), '', choice([t('All', 'Alle'), t('Only certain ones', 'Nur bestimmte')], 1))
+        + `<div class="chips types-chips">${types}</div>`
+        + setting('', t('For events from Home Assistant’s own dialog', 'Für Termine aus dem Dialog von Home Assistant'), t('Which type they get', 'Welche Art sie bekommen'), select(t('Type', 'Art'), t('None', 'Keine'), t('School', 'Schule'))), 'wide')
+        : `<p class="wide small">${t('The calendar itself is not changed, only how this page shows it.', 'Der Kalender selbst wird nicht geändert, nur wie diese Seite ihn zeigt.')}</p>`)
+    + (c.own ? outside(t('Delete this calendar in Home Assistant', 'Diesen Kalender in Home Assistant löschen')) : '');
+};
+const calLooksPage = (n, at) => {
+  const k = CALS[at.split('-')[1]] ? at.split('-')[1] : 'A', c = CALS[k];
+  return wayBack(`cal-${k}`, t('Name, symbol and color', 'Name, Symbol und Farbe'))
+    + form(`cal-${k}`, (c.own ? field('Name', c.name) : field(t('Name on the page', 'Name auf der Seite'), c.name, t('Empty means the name of the calendar.', 'Leer heisst: der Name des Kalenders.')))
+      + `<div><strong>${t('Symbol', 'Symbol')}</strong><p class="small">${t('Only used without a person', 'Nur ohne Person verwendet')}</p>${picker('account', WHO[k]?.[1] || '#546e7a')}</div><div><strong>${t('Color', 'Farbe')}</strong>${colors(WHO[k]?.[1] || '#546e7a')}${btn(t('No color', 'Keine Farbe'))}</div>`);
+};
+const newCal = () => wayBack('setup-calendars', t('New calendar', 'Neuer Kalender'))
+  + form('setup-calendars', field('Name', 'Kim') + pick(t('Person', 'Person'), ...persons('Kim'))
+    + `<div><strong>${t('Symbol', 'Symbol')}</strong><p class="small">${t('Only used without a person', 'Nur ohne Person verwendet')}</p>${picker('account', '#1565c0')}</div><div><strong>${t('Color', 'Farbe')}</strong>${colors('#1565c0')}</div>`);
+
+/* linked events, daily routine, this page */
+const newLinks = () => wayBack('setup', t('Linked events', 'Verknüpfte Termine')) + box('', `<p class="small">${t('The same event in one of our calendars and in another one, looked for in the next 30 days.', 'Derselbe Termin in einem eigenen und in einem anderen Kalender, gesucht in den nächsten 30 Tagen.')}</p>` + links(), 'wide');
+const newRoutine = () => wayBack('setup', ROUTINE) + box('', `<p class="small">${t('These repeat nearly every day. Month and list sum them up in one line, and Needs you does not ask about them.', 'Das wiederholt sich fast jeden Tag. Monat und Liste fassen es in einer Zeile zusammen, und «Braucht dich» fragt nicht danach.')}</p>`
+  + TYPES.map(([sym, c, name, on]) => setting(kind(sym, c), name, '', sw(!!on))).join('') + saved(), 'wide');
+const replaceRow = () => setting('', t('Replace the standard calendar', 'Den Standardkalender ersetzen'), t('This page opens under /calendar. The standard one stays under /cunning-plan-standard.', 'Diese Seite öffnet sich unter /calendar. Der bisherige bleibt unter /cunning-plan-standard.'), sw(false));
+const newThisPage = () => thisPage({
+  who: t('All but the kitchen tablet', 'Alle ausser Küchen-Tablet'), to: 'seers',
+  extra: goTo('', t('Name in the sidebar', 'Name in der Seitenleiste'), t('Calendar', 'Kalender'), 'sidebarname')
+    + replaceRow()
+    + setting('', t('Opens with', 'Öffnet mit'), '', choice([t('Calendar', 'Kalender'), t('Today', 'Heute')]))
+    + setting('', t('Who may change the settings', 'Wer die Einstellungen ändern darf'), t('Only an administrator can change this. Everyone means all who may change events.', 'Das kann nur ein Administrator ändern. Alle heisst: wer Termine ändern darf.'), choice([t('Administrators', 'Admins'), t('Everyone', 'Alle')]))
+    + goTo('', t('More in Home Assistant', 'Mehr in Home Assistant'), t('Delete, import', 'Löschen, Import'), 'setup'),
+});
+const VIEWERS = () => [['Robin', t('administrator', 'Administrator'), null], ['Kim', '', true], ['Alex', '', true], ['Sam', '', true], ['Mia', '', true], [t('Kitchen tablet', 'Küchen-Tablet'), '', false]];
+const viewerMark = (n) => (COLOR_OF[n] ? face(n) : `<span class="ring frame-ring" style="--c:#546e7a">T</span>`);
+const viewers = () => VIEWERS().map(([n, note, on]) => (on == null ? row(viewerMark(n), n, note, val(t('always', 'immer'))) : setting(viewerMark(n), n, note, sw(on)))).join('');
+const NOT_A_LOCK = () => t('Switched off only takes the entry out of the sidebar. It does not lock anything: who knows the address can still open the page.', 'Ausschalten nimmt nur den Eintrag aus der Seitenleiste. Es sperrt nichts: Wer die Adresse kennt, kann die Seite weiter öffnen.');
+const newSeers = () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + box('', viewers() + `<p class="small sub">${NOT_A_LOCK()}</p>` + saved(), 'wide');
+const sidebarName = () => wayBack('setup', t('Name in the sidebar', 'Name in der Seitenleiste')) + form('setup', field(t('Name in the sidebar', 'Name in der Seitenleiste'), '', t('Empty means “Calendar” in the language of each user.', 'Leer heisst «Kalender», in der Sprache jedes Benutzers.')));
+
+/* the overview */
+const overview = () => ways(0, 'start-1') + `<div class="two-thirds col">${box(t('Areas', 'Bereiche'), [
+  ['shape', t('Event types', 'Terminarten'), t('6 types, 2 of them daily routine', '6 Arten, davon 2 Alltag'), 'setup-types'],
+  ['calendar-account', t('Calendars and people', 'Kalender und Personen'), t('7 calendars for 4 people, 1 not shown', '7 Kalender für 4 Personen, 1 nicht angezeigt'), 'setup-calendars'],
+  ['link-variant', t('Linked events', 'Verknüpfte Termine'), t('2 linked, 2 questions open', '2 verknüpft, 2 Fragen offen'), 'setup-links'],
+  ['repeat', ROUTINE, t('School and Sleep', 'Schule und Schlafen'), 'setup-routine'],
+].map(([sym, a, b, to]) => goTo(round(sym), a, b, to)).join(''))}</div>` + newThisPage();
+
+/* step by step */
+const STEPS = () => [t('People', 'Personen'), t('Calendars', 'Kalender'), t('Event types', 'Terminarten'), t('This page', 'Diese Seite')];
+const question = (title, why, body, buttons) => box(title, `<p class="small why">${why}</p>${body}${buttons}`, 'wide');
+const PRESETS = () => [...TYPES.map(([sym, c, name], i) => [sym, c, name, TYPE_LINE[i], i < 4]),
+  ['silverware-fork-knife', '#d84315', t('Meal', 'Essen'), t('No fields', 'Keine Felder'), false]];
+const start = (n, at) => {
+  const names = STEPS(), all = names.length, [, num, opened] = at.split('-');
+  const step = Math.min(all + 1, Math.max(1, +num || 1));
+  const top = ways(1, 'start-1', stepOf(step, all)) + steps(names, step, 'start', step > all ? [4] : []);
+  if (step === 1) {
+    const who = (p, on) => setting(`<button class="tap" data-open="${opened === p ? 'start-1' : `start-1-${p}`}" aria-label="${t(`Color of ${p}`, `Farbe von ${p}`)}">${face(p)}</button>`, p, on ? t(`gets the calendar “${p}”`, `bekommt den Kalender «${p}»`) : t('no calendar', 'kein Kalender'), sw(on))
+      + (opened === p ? colors(COLOR_OF[p]) : '');
+    return top + question(t('Who are the calendars for?', 'Für wen sind die Kalender?'),
+      t('These are the people Home Assistant knows. Each one gets a calendar of their own. Switch off who needs none. Tap the letter to change the color.', 'Das sind die Personen, die Home Assistant kennt. Jede bekommt einen eigenen Kalender. Schalte aus, wer keinen braucht. Für die Farbe tippe auf den Buchstaben.'),
+      PERSONS.map((p, i) => who(p, i < 3)).join('') + setting(`<span class="ring frame-ring" style="--c:#546e7a">${s('home')}</span>`, t('One for everybody', 'Einer für alle'), t('without a person, such as “Family”', 'ohne Person, etwa «Familie»'), sw(false)),
+      stepActs(step, all, 'start', { main: t('Create 3 calendars', '3 Kalender anlegen'), optional: true }))
+      + `<p class="wide small">${t('Every step is saved at once. You can stop at any time and go on later.', 'Jeder Schritt wird gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen.')}</p>`;
+  }
+  if (step === 2) {
+    const have = (k, name, sub, on, who) => setting(k, name, sub, select(t(`Person for ${name}`, `Person für ${name}`), ...(who ? [who] : []), t('No person', 'Keine Person'), ...PERSONS.filter((p) => p !== who)) + sw(on).replace(/aria-label="[^"]*"/, `aria-label="${name}"`));
+    return top + question(t('Which calendars you already have should show?', 'Welche vorhandenen Kalender sollen erscheinen?'),
+      t('Home Assistant already has these. Switched off only hides them on this page. Say whose one is, then it stands with that person.', 'Diese gibt es in Home Assistant schon. Ausgeschaltet heisst nur: nicht auf dieser Seite. Gehört einer zu jemandem, wähle die Person.'),
+      have(calMark('F'), CALS.F.name, CALS.F.sub, true) + have(calMark('W'), CALS.W.name, CALS.W.sub, true)
+      + have(calMark('K'), CALS.K.name, CALS.K.sub, true, 'Kim')
+      + have(calMark('H'), CALS.H.name, CALS.H.sub, false),
+      stepActs(step, all, 'start', { main: t('Show 3 calendars', '3 Kalender zeigen'), optional: true }));
+  }
+  if (step === 3) {
+    return top + question(t('What happens in your week?', 'Was steht bei euch an?'),
+      t('An event type gives events a symbol and a color. Tick what fits. You can change everything later and add your own.', 'Eine Terminart gibt Terminen Symbol und Farbe. Wähle, was passt. Ändern und eigene anlegen kannst du später.'),
+      PRESETS().map(([sym, c, name, note, on]) => setting(kind(sym, c), name, note, sw(on))).join(''),
+      stepActs(step, all, 'start', { main: t('Create 4 event types', '4 Terminarten anlegen'), optional: true }));
+  }
+  if (step === 4) {
+    return top + question(t('How should the page show up?', 'Wie soll die Seite erscheinen?'),
+      t('It is in the sidebar already. The standard calendar is only replaced when you finish.', 'In der Seitenleiste steht sie schon. Der Standardkalender wird erst am Schluss ersetzt.'),
+      `<label class="field"><span>${t('Name in the sidebar', 'Name in der Seitenleiste')}</span><input value="${t('Calendar', 'Kalender')}"></label>` + replaceRow()
+      + heading(t('Who sees the entry?', 'Wer sieht den Eintrag?'), viewers() + `<p class="small">${NOT_A_LOCK()}</p>`),
+      stepActs(step, all, 'start', { optional: true }));
+  }
+  const done = (sym, a, b, to) => row(round(sym), a, b, opens(to, t('Change', 'Ändern')));
+  return top + status('ok', t('Cunning Plan is set up', 'Cunning Plan ist eingerichtet'), t('One step was left out', 'Ein Schritt wurde ausgelassen'))
+    + box(t('What is set', 'Was eingestellt ist'), done('account', names[0], t('3 calendars: Alex, Sam, Mia', '3 Kalender: Alex, Sam, Mia'), 'start-1')
+      + done('calendar-account', t('Other calendars', 'Andere Kalender'), t(`3 shown: Family, Paper collection, Kim work`, '3 gezeigt: Familie, Papiersammlung, Kim Arbeit'), 'start-2')
+      + done('shape', names[2], t('4 types: School, Sleep, Piano, Football', '4 Arten: Schule, Schlafen, Klavier, Fussball'), 'start-3')
+      + row(mark('unknown'), names[3], t('left out, everybody sees it', 'ausgelassen, alle sehen sie'), opens('start-4', t('Catch up', 'Nachholen')))
+      + `<div class="actions">${opens('new', t('Enter the first event', 'Ersten Termin eintragen'), 'main')}${opens('today', t('Go to Today', 'Zu Heute'))}</div>`, 'wide');
+};
+
+/* the first time: nothing to show yet */
+const firstTime = () => `<section class="box wide empty">${icon('hass-cunning-plan')}<h2>${t('No calendar yet', 'Noch kein Kalender')}</h2><p>${t('Four steps. You can stop at any time and go on later.', 'Vier Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions">${opens('start-1', t('Step by step', 'Schritt für Schritt'), 'main')}${opens('setup', t('Do it myself', 'Selber einrichten'))}</div></section>`;
+
+const see = (to, text) => `<button class="button plain" data-open="${to}">${text}</button>`;
+const NEW_ACTION = {
+  // "New event" in the head or floating opens the quick form on Calendar.
+  click(e) {
+    if (!e.target.closest('.frame > .action')) return false;
+    tab = 'new';
+    return true;
+  },
+};
+const proposal = {
+  date: '2027-01-01',
+  title: t('Setup: areas and step by step', 'Einrichten: Bereiche und Schritt für Schritt'),
+  changes: [
+    t('Setup shows the areas as rows, then the list, then the single thing. One row per setting, each works at once. Only something new, and name, symbol and color, have Save and Cancel.', 'Einrichten zeigt die Bereiche als Zeilen, dann die Liste, dann das einzelne Ding. Eine Zeile pro Einstellung, jede gilt sofort. Nur Neues sowie Name, Symbol und Farbe haben Speichern und Abbrechen.'),
+    `${t('New: step by step, in four steps: people, existing calendars, event types, this page.', 'Neu: Schritt für Schritt in vier Schritten: Personen, vorhandene Kalender, Terminarten, diese Seite.')} ${see('start-1', t('Look at it', 'Ansehen'))}`,
+    `${t('New: the first time, Calendar and Today offer the steps. It shows as long as there is no calendar to show.', 'Neu: Beim ersten Start bieten Kalender und Heute die Schritte an, solange es keinen Kalender zu zeigen gibt.')} ${see('empty', t('Look at it', 'Ansehen'))}`,
+    t('“Show in the sidebar” and “Replace the standard calendar” are on the page. Today they are only under Configure on the integration page.', '«In der Seitenleiste zeigen» und «Den Standardkalender ersetzen» stehen auf der Seite. Heute gibt es sie nur unter Konfigurieren auf der Seite der Integration.'),
+    t('Technical note: hiding the entry per person has not been tried yet. It uses a list of Home Assistant that is no public interface. It tidies the sidebar and is no protection.', 'Technischer Hinweis: Das Ausblenden pro Person ist noch nicht getestet. Es nutzt eine Liste von Home Assistant, die keine öffentliche Schnittstelle ist. Es räumt die Seitenleiste auf und ist kein Schutz.'),
+    t('Not there today and needed for the steps: ready-made event types, remembering the step and whether setup is finished.', 'Gibt es heute noch nicht und braucht es für die Schritte: fertige Terminarten zum Ankreuzen, das Merken des Schritts und ob die Einrichtung fertig ist.'),
+    t('Deleting and importing stay in Home Assistant, as today.', 'Löschen und Importieren bleiben wie heute in Home Assistant.'),
+  ],
+  tabs: [
+    { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
+    { id: 'today', sym: 'calendar-check', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
+    { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: overview },
+    { id: 'event', of: 'calendar', body: (n) => sheet(n, details) },
+    { id: 'new', of: 'calendar', body: (n) => sheet(n, quick) },
+    { id: 'list', of: 'calendar', body: listPage },
+    { id: 'empty', of: 'calendar', body: firstTime },
+    { id: 'today-answered', of: 'today', body: answeredBody },
+    { id: 'today-free', of: 'today', body: freeBody },
+    { id: 'today-empty', of: 'today', body: firstTime },
+    { id: 'setup-types', of: 'setup', body: newTypes },
+    { id: 'type', of: 'setup', body: oneType },
+    { id: 'typelook', of: 'setup', body: typeLooks },
+    { id: 'newtype', of: 'setup', body: newType },
+    { id: 'typefield', of: 'setup', body: typeField(false) },
+    { id: 'newfield', of: 'setup', body: typeField(true) },
+    { id: 'setup-calendars', of: 'setup', body: newCals },
+    { id: 'cal', of: 'setup', body: oneCal },
+    { id: 'looks', of: 'setup', body: calLooksPage },
+    { id: 'newcal', of: 'setup', body: newCal },
+    { id: 'setup-links', of: 'setup', body: newLinks },
+    { id: 'setup-routine', of: 'setup', body: newRoutine },
+    { id: 'seers', of: 'setup', body: newSeers },
+    { id: 'sidebarname', of: 'setup', body: sidebarName },
+    { id: 'start', of: 'setup', body: start },
+  ],
+  on: NEW_ACTION,
+};
+
 extension('cunning-plan', {
   name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', sideName: t('Calendar', 'Kalender'), action: t('New event', 'Neuer Termin'), tabs: [
     { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
@@ -202,13 +421,7 @@ extension('cunning-plan', {
     { id: 'type', of: 'setup', body: typeEditor },
     { id: 'calendar-edit', of: 'setup', body: calEditor },
   ],
-  on: {
-    // "New event" in the head or floating opens the quick form on Calendar.
-    click(e) {
-      if (!e.target.closest('.frame > .action')) return false;
-      tab = 'new';
-      return true;
-    },
-  },
+  on: NEW_ACTION,
+  proposal,
 });
 }
