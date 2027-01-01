@@ -58,4 +58,7 @@
   /* Proposal: room between the fields of a form and its list. */
   &.is-proposal .box :is(.field + .field, .field + .small) { margin-top: var(--s2); }
   &.is-proposal .box .picklist { margin-block: var(--s2) 0; }
+  &.is-proposal .box p.small:has(+ .row) { margin-bottom: var(--s2); }
+  /* What is not checked is pale; its button stays as it is. */
+  &.is-proposal .row.pale > :not(.button) { opacity: .6; }
 }

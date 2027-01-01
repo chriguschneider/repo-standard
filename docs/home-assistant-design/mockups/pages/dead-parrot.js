@@ -301,9 +301,10 @@ const proposal = (() => {
     ['weather', DEVICE.weather[0], DEVICE.weather[1]],
     ['motion', DEVICE.motion[0], DEVICE.motion[1]],
   ];
-  const outRows = () => OUT.filter(([id]) => pr.out.has(id)).map(([id, name, where]) => row(mark('unknown', 1), name, where, withData(btn(t('Check again', 'Wieder prüfen')), `data-p="back:${id}"`))).join('')
-    || mini(t('Nothing is left out.', 'Nichts ist ausgelassen.'));
-  const leftOut = () => `<h3 class="sub">${t('Left out', 'Ausgelassen')}</h3>${outRows()}${add('leaveout', t('Leave a device out', 'Gerät auslassen'))}`
+  const pale = (html) => html.replace('class="row"', 'class="row pale"');
+  const outRows = () => OUT.filter(([id]) => pr.out.has(id)).map(([id, name, where]) => pale(row(mark('unknown', 1), name, where, withData(btn(t('Check again', 'Wieder prüfen')), `data-p="back:${id}"`)))).join('')
+    || mini(t('Nothing is left out. A device you do not want checked stands here.', 'Nichts ist ausgelassen. Hier steht, was Dead Parrot nicht prüfen soll.'));
+  const leftOut = () => `<h3 class="sub">${t('Not checked', 'Nicht geprüft')}</h3>${outRows()}${add('leaveout', t('Leave a device out', 'Gerät auslassen'))}`
     + mini(t('Phones, network clients and services are not watched anyway, and neither are devices that are often switched off, such as speakers and televisions.', 'Telefone, Netzwerkgeräte und Dienste werden sowieso nicht überwacht, auch nicht Geräte, die oft ausgeschaltet sind, wie Lautsprecher und Fernseher.'));
   const radioRows = () => RADIOS.map(([id, name, sym]) => setting(round(sym), name, '', flip(`radio:${id}`, pr.radios[id]))).join('')
     + mini(t('Switched off means: only the signal of these devices is not compared. Offline, battery and messages stay.', 'Ausgeschaltet heisst: Nur der Empfang dieser Geräte wird nicht verglichen. Nicht erreichbar, Batterie und Meldungen bleiben.'));
@@ -322,10 +323,33 @@ const proposal = (() => {
     const levels = [...(isOwn(g[0]) ? [] : [['default', `${t('Default', 'Standard')}: ${lower(levelName(g[2]))}`]]), ...LEVELS];
     return list(`level:${g[0]}`, `${g[1]}: ${t('When offline', 'Wenn offline')}`, levels, setOf(g));
   };
-  const groupsPage = () => wayBack('setup', t('Groups', 'Gruppen'))
-    + box('', mini(t('For all devices in it. A single device can differ on its own page.', 'Gilt für alle Geräte darin. Ein einzelnes Gerät kann auf seiner Seite abweichen.'))
-      + groupList().map((g) => goTo('', g[1], groupLine(g), `group-${g[0]}`)).join('')
-      + add('newgroup', t('Add a group of your own', 'Eigene Gruppe hinzufügen')), 'wide');
+  const ownCount = () => (pr.own ? 1 : 0) + pr.added.length;
+  const groupsPage = () => {
+    const link = (g) => goTo('', g[1], groupLine(g), `group-${g[0]}`);
+    const off = groupList().filter((g) => applied(g) === 'off');
+    return wayBack('setup', t('Groups', 'Gruppen'))
+      + box('', mini(t('For all devices in it. A single device can differ on its own page.', 'Gilt für alle Geräte darin. Ein einzelnes Gerät kann auf seiner Seite abweichen.'))
+        + groupList().filter((g) => applied(g) !== 'off').map(link).join('')
+        + (off.length ? `<h3 class="sub">${t('Not checked', 'Nicht geprüft')}</h3>${off.map((g) => pale(link(g))).join('')}` : '')
+        + (ownCount() ? '' : mini(t('A group of your own gathers devices that belong together, such as garden tools, under one rule.', 'Eine eigene Gruppe fasst Geräte, die zusammengehören, etwa die Gartengeräte, unter einer Regel zusammen.')))
+        + add('newgroup', t('Add a group of your own', 'Eigene Gruppe hinzufügen')), 'wide');
+  };
+  // The devices of a group: those picked for one of one's own, some names and the rest as a number for the others.
+  const MEMBERS = {
+    network: [['Router', t('Utility room', 'Technikraum')], DEVICE.ap, [t('Upstairs access point', 'Access Point oben'), t('Upstairs hall', 'Gang oben')]],
+    locks: [DEVICE.lock],
+    zigbee: [DEVICE.motion, DEVICE.valve, DEVICE.window],
+    wifi: [DEVICE.dryer, DEVICE.washer, DEVICE.weather],
+    other: [DEVICE.remote, DEVICE.freezer],
+  };
+  const picksOf = (id) => (id === 'own' ? pr.own.picks : pr.added.find((g) => g[0] === id)[5]);
+  const members = ([id, , , , count]) => {
+    const named = isOwn(id) ? PICK.filter(([d]) => picksOf(id).has(d)).map(([, name, where]) => [name, where]) : MEMBERS[id];
+    const rest = count - named.length;
+    return named.map(([name, where]) => row('', name, where)).join('')
+      + (rest ? row('', small(t(`and ${rest} more`, `und ${rest} weitere`))) : '')
+      || mini(t('No device yet. Here stands what this group applies to.', 'Noch kein Gerät. Hier steht, wofür diese Gruppe gilt.'));
+  };
   const groupPage = (narrow, at) => {
     const g = groupList().find(([id]) => id === at.split('-')[1]) || groupList()[0];
     const [id, name] = g, own = isOwn(id);
@@ -333,16 +357,20 @@ const proposal = (() => {
     if (own && pr.deleting) end = ask(t(`Delete “${name}”?`, `«${name}» löschen?`), t(`Its ${devices(g[4])} go back to their automatic groups, and what is set here is gone. This cannot be undone.`, `Ihre ${devices(g[4])} gehen zurück in ihre automatischen Gruppen, und was hier eingestellt ist, ist weg. Das lässt sich nicht rückgängig machen.`), withData(btn(t('Keep', 'Behalten')), 'data-p="keep"'), withData(btn(t('Delete group', 'Gruppe löschen'), 'danger'), `data-p="delete:${id}"`));
     else if (own) end = acts(withData(btn(t('Delete group', 'Gruppe löschen'), 'plain'), 'data-p="askdelete"'));
     return wayBack('groups', name)
-      + `<div class="wide">${box('', setting('', t('When offline', 'Wenn offline'), devices(g[4]), levelList(g))
-        + (applied(g) === 'off' ? '' : setting('', t('Waiting time', 'Wartezeit'), t('how long it may be gone before it counts', 'wie lange es weg sein darf, bis es zählt'), list(`after:${id}`, t('Waiting time', 'Wartezeit'), AFTERS.map((m) => [m, duration(m)]), waitOf(g))))
-        + (id === 'own' ? goTo('', t('Name and devices', 'Name und Geräte'), `${name}, ${devices(g[4])}`, 'editgroup') : ''))}${savedBelow(`group:${id}`)}${end}</div>`;
+      + `<div class="wide">${box('', (own ? goTo('', t('Name and devices', 'Name und Geräte'), `${name}, ${devices(g[4])}`, `editgroup-${id}`) : '')
+        + setting('', t('When offline', 'Wenn offline'), devices(g[4]), levelList(g))
+        + (applied(g) === 'off' ? '' : setting('', t('Waiting time', 'Wartezeit'), t('how long it may be gone before it counts', 'wie lange es weg sein darf, bis es zählt'), list(`after:${id}`, t('Waiting time', 'Wartezeit'), AFTERS.map((m) => [m, duration(m)]), waitOf(g)))))}${savedBelow(`group:${id}`)}</div>`
+      + box(t('Devices', 'Geräte'), members(g), 'wide')
+      + (end && `<div class="wide">${end}</div>`);
   };
-  const groupForm = (own) => {
-    const draft = pr.draft || { name: own ? pr.own.name : '', picks: new Set(own ? pr.own.picks : []) };
+  const groupForm = (id) => {
+    const own = Boolean(id);
+    const name = !own ? '' : id === 'own' ? pr.own.name : pr.added.find((g) => g[0] === id)[1];
+    const draft = pr.draft || { name, picks: new Set(own ? picksOf(id) : []) };
     const shown = PICK.filter(([, a, b]) => `${a}\n${b}`.toLowerCase().includes(pr.query.toLowerCase()));
-    const to = own ? 'group-own' : 'groups';
+    const to = own ? `group-${id}` : 'groups';
     return wayBack(to, own ? t('Name and devices', 'Name und Geräte') : t('New group', 'Neue Gruppe'))
-      + box('', form(`<label class="field"><span>Name</span><input data-p="name" value="${draft.name}"></label><label class="field mt"><span>${t('Search', 'Suchen')}</span><input type="search" data-p="query" value="${pr.query}"></label>${mini(t(`${draft.picks.size} chosen`, `${draft.picks.size} ausgewählt`))}<div class="picklist" role="group" aria-label="${t('Devices', 'Geräte')}">${shown.length ? shown.map(([id, name, where]) => checkbox(`pick:${id}`, name, draft.picks.has(id), where)).join('') : `<p class="say">${t('Nothing found.', 'Nichts gefunden.')}</p>`}</div>`, own ? 'savegroup' : 'addgroup', to), 'wide');
+      + box('', form(`<label class="field"><span>Name</span><input data-p="name" value="${draft.name}"></label><label class="field mt"><span>${t('Search', 'Suchen')}</span><input type="search" data-p="query" value="${pr.query}"></label>${mini(t(`${draft.picks.size} chosen`, `${draft.picks.size} ausgewählt`))}<div class="picklist" role="group" aria-label="${t('Devices', 'Geräte')}">${shown.length ? shown.map(([id, name, where]) => checkbox(`pick:${id}`, name, draft.picks.has(id), where)).join('') : `<p class="say">${t('Nothing found.', 'Nichts gefunden.')}</p>`}</div>`, own ? `savegroup:${id}` : 'addgroup', to), 'wide');
   };
 
   /* ----- batteries: the type of every device with one ----- */
@@ -371,7 +399,7 @@ const proposal = (() => {
   /* ----- the overview ----- */
   const areaRow = (to, sym, name, line) => `<button class="row" data-open="${to}">${round(sym)}<span class="text">${name}${small(line)}</span>${more}</button>`;
   const groupsLine = () => {
-    const own = (pr.own ? 1 : 0) + pr.added.length;
+    const own = ownCount();
     return t(`${groupList().length} groups, ${own} of your own`, `${groupList().length} Gruppen, ${own} eigene`);
   };
   const devicesLine = () => t(`${checked()} checked, ${pr.out.size} left out`, `${checked()} geprüft, ${pr.out.size} ausgelassen`);
@@ -442,6 +470,8 @@ const proposal = (() => {
   };
 
   /* ----- pages behind Setup ----- */
+  const mutedPage = () => wayBack('setup', t('Muted', 'Stumm'))
+    + box('', mutedRows() + (mutedCount() ? '' : mini(t('Nothing is muted. Here stands what you have muted: it stays quiet until you let it report again.', 'Nichts ist stumm. Hier steht, was du stumm geschaltet hast: Es meldet sich erst wieder, wenn du es zulässt.'))), 'wide');
   const devicesPage = () => wayBack('setup', t('Devices', 'Geräte'))
     + `<div>${box(t('Checked', 'Geprüft'), `<p>${t(`${checked()} of ${FOUND} devices are checked.`, `${checked()} von ${FOUND} Geräten werden geprüft.`)}</p>${leftOut()}`)}${savedBelow('out')}</div>`
     + `<div>${box(t('Radios whose signal is compared', 'Funkbereiche, deren Empfang verglichen wird'), radioRows())}${savedBelow('radio')}</div>`;
@@ -507,11 +537,15 @@ const proposal = (() => {
         pr.draft = null; pr.saved = 'out'; tab = pr.from;
       } else if (k === 'savegroup' || k === 'addgroup') {
         const own = k === 'savegroup';
-        const draft = pr.draft || { name: own ? pr.own.name : '', picks: own ? pr.own.picks : new Set() };
+        const old = own && groupList().find((g) => g[0] === v);
+        const draft = pr.draft || { name: own ? old[1] : '', picks: own ? picksOf(v) : new Set() };
         const name = draft.name.trim();
         if (!name) { document.querySelector(':focus')?.blur(); return true; }
-        if (own) { pr.own = { name, picks: draft.picks }; tab = 'group-own'; pr.saved = 'group:own'; }
-        else { pr.added.push([`new${pr.added.length}`, name, 'daily', 720, draft.picks.size]); tab = 'groups'; }
+        if (own) {
+          if (v === 'own') pr.own = { name, picks: draft.picks };
+          else pr.added = pr.added.map((g) => (g[0] === v ? [v, name, g[2], g[3], draft.picks.size, draft.picks] : g));
+          tab = `group-${v}`; pr.saved = `group:${v}`;
+        } else { pr.added.push([`new${pr.added.length}`, name, 'daily', 720, draft.picks.size, draft.picks]); tab = 'groups'; }
         pr.draft = null; pr.query = '';
       } else return;
       return true;
@@ -520,7 +554,8 @@ const proposal = (() => {
       if (e.target.dataset.dp) return actions.change(e);
       const [k, v] = (e.target.dataset.p || '').split(':');
       const value = e.target.value;
-      const draft = () => (pr.draft = pr.draft || (tab === 'editgroup' ? { name: pr.own.name, picks: new Set(pr.own.picks) } : { name: '', picks: new Set() }));
+      const edited = tab.startsWith('editgroup') && (tab.split('-')[1] || 'own');
+      const draft = () => (pr.draft = pr.draft || (edited ? { name: groupList().find((g) => g[0] === edited)[1], picks: new Set(picksOf(edited)) } : { name: '', picks: new Set() }));
       if (k === 'level') { pr.levels[v] = value; return set(`group:${v}`); }
       if (k === 'after') { pr.afters[v] = +value; return set(`group:${v}`); }
       if (k === 'type') { pr.types[v] = value; return set('type'); }
@@ -539,7 +574,8 @@ const proposal = (() => {
     title: t('Setup: a page per thing, step by step, and a name that shows the state', 'Einrichten: eine Seite pro Sache, Schritt für Schritt, und ein Name, der den Zustand zeigt'),
     changes: [
       t('Sidebar: “Dead Parrot” when all is well, “Just stunned (6)” for a notice, “Ex-parrot (1)” for a problem. Without humour, at an alarm such as smoke or water and while nothing is known it stays “Dead Parrot” with the number.', 'Seitenleiste: «Dead Parrot», wenn alles gut ist, «Nur betäubt (6)» bei Hinweisen, «Ex-Papagei (1)» bei einem Problem. Ohne Humor, bei einem Alarm wie Rauch oder Wasser und solange nichts bekannt ist, bleibt «Dead Parrot» mit Zahl.'),
-      t('Groups: no form in the list any more. Every group has its own page, each setting works at once, delete is the last button.', 'Gruppen: kein Formular mehr in der Liste. Jede Gruppe hat ihre Seite, jede Einstellung gilt sofort, Löschen ist der letzte Knopf.'),
+      t('Groups: no form in the list any more. Every group has its own page, each setting works at once. A group of your own starts with name and devices, below stand the devices of the group, delete is the last button.', 'Gruppen: kein Formular mehr in der Liste. Jede Gruppe hat ihre Seite, jede Einstellung gilt sofort. Eine eigene Gruppe beginnt mit Name und Geräten, darunter stehen die Geräte der Gruppe, Löschen ist der letzte Knopf.'),
+      t('What is not checked, groups and left out devices, stays in the list, pale and at its end. An empty list says what it is for.', 'Was nicht geprüft wird, Gruppen und ausgelassene Geräte, bleibt blass am Schluss der Liste. Eine leere Liste sagt, wofür sie ist.'),
       t('Setup as an overview or step by step, in five steps: devices, groups, battery types, messages, this page. At the end a summary.', '«Einrichten» als Übersicht oder Schritt für Schritt, in fünf Schritten: Geräte, Gruppen, Batterien, Meldungen, diese Seite. Am Schluss eine Zusammenfassung.'),
       t('New on the page: devices left out and radios (today in the options of the integration) and battery types (today on the page of each device). Messages switch from boxes with Save to switches.', 'Neu auf der Seite: ausgelassene Geräte und Funkbereiche (heute in den Optionen der Integration) und Batterietypen (heute auf der Seite jedes Geräts). Bei «Senden an» Schalter statt Kästchen mit Speichern.'),
       t('Dropouts per hour with the shared bars: touching a bar or the arrow keys show its value.', 'Aussetzer pro Stunde mit dem gemeinsamen Balkendiagramm: Berühren oder Pfeiltasten zeigen den Wert.'),
@@ -556,11 +592,11 @@ const proposal = (() => {
       { id: 'leaveout', of: 'setup', body: leaveOutPage },
       { id: 'groups', of: 'setup', body: groupsPage },
       { id: 'group', of: 'setup', body: groupPage },
-      { id: 'editgroup', of: 'setup', body: () => groupForm(true) },
-      { id: 'newgroup', of: 'setup', body: () => groupForm(false) },
+      { id: 'editgroup', of: 'setup', body: (narrow, at) => groupForm(at.split('-')[1] || 'own') },
+      { id: 'newgroup', of: 'setup', body: () => groupForm() },
       { id: 'batteries', of: 'setup', body: batteriesPage },
       { id: 'messages', of: 'setup', body: messagesPage },
-      { id: 'muted', of: 'setup', body: muted },
+      { id: 'muted', of: 'setup', body: mutedPage },
       { id: 'seers', of: 'setup', body: () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + seers(...users()) },
     ],
     on,
