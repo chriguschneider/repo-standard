@@ -21,7 +21,7 @@ Assistant only, not for websites or other apps.
 | [`../icons.md`](../icons.md) | rules for the colour icons |
 
 The address holds everything chosen in the document, so a link shows the same
-to the next one: `?page=lares&tab=setup&show=proposal&lang=de&theme=dark&plain`.
+to the next one: `?page=lares&tab=setup&show=current&lang=de&theme=dark&plain`.
 `show` is `current` (*In force*) or `proposal`, `plain` switches humour off.
 
 The pictures are mockups. Names, times and values in them are invented, and
@@ -220,7 +220,7 @@ its own.
   wide. The main button then floats at the lower right, 54 px, above the bar.
 - Where the page is tight beside the open sidebar of Home Assistant, the tabs
   leave out the symbols. The words stay whole.
-- Every tab has an address (`/lares/rules`), so that Back, a reload and a
+- Every tab has an address (`/lares/stats`), so that Back, a reload and a
   bookmark work. They are either buttons in a `tablist`, with arrow keys, Home
   and End, or links in a `nav`, the active one with `aria-current="page"`. Both
   look the same, also in a group to choose from (`.choice`).
@@ -427,7 +427,7 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
 | Silly Walks | Today · Plan · People · Setup |
 | Dead Parrot | Today · House · Setup |
 | Bright Side | Today · Solar · Energy · Weather · Setup |
-| Lares | Today · Activity · Rules · Setup |
+| Lares | Today · Statistics · Setup |
 
 ![Today page of Cunning Plan](images/cunning-plan-today.png)
 ![Today page of Silly Walks: a heading per floor and a card per room, rooms with somebody in them are tinted](images/silly-walks-today.png)
@@ -436,7 +436,6 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
 ![House page of Dead Parrot: one square per device](images/dead-parrot-house.png)
 ![Energy page of Bright Side: where the power comes from, consumption and battery](images/bright-side-energy.png)
 ![Today page of Lares](images/lares-today.png)
-![Activity page of Lares](images/lares-activity.png)
 
 ## Cards on a dashboard
 

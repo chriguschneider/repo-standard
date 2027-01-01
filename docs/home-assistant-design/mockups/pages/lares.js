@@ -1,25 +1,7 @@
-// Lares
+// Lares as approved on 2027-01-02, not built yet. All names, times and values are
+// invented.
 {
-const lineOf = (sym, text) => `<p class="note" style="margin:12px 0 6px">${s(sym)}${text}</p>`;
-const kid = (k, n, left, pct, screen, bed, cls = '') => box('', `<div class="top"><h2 class="line">${person(k)}${PEOPLE[k][0]}</h2></div><div class="line" style="align-items:end;justify-content:space-between"><span><span class="number">${n}</span> Nuces</span><span class="line" style="gap:8px">${only('minus', t('One less', 'Eine weniger'))}${only('plus', t('One more', 'Eine mehr'))}</span></div>${lineOf('tablet', left)}${bar(pct)}<p class="small" style="margin-top:8px">${t('Screen time today', 'Bildschirmzeit heute')}: ${screen}</p><p class="small">${t('Bedtime', 'Schlafenszeit')}: ${bed}</p>${acts(btn(t('Use', 'Einsetzen'), 'main'), btn(t('Lock', 'Sperren'), '', 'lock'))}`, `third ${cls}`);
 const field = (label, value, hint = '') => `<label class="field"><span>${label}</span><input value="${value}">${hint ? `<span class="small">${hint}</span>` : ''}</label>`;
-const perDay = (k, sum) => row(person(k), PEOPLE[k][0], t(`Saving everything: CHF ${sum} in 30 days`, `Alles gespart: CHF ${sum} in 30 Tagen`), '<span class="field" style="width:72px"><input value="6" aria-label="Nuces"></span>');
-const weekSum = (k, used, got) => row(person(k), `${PEOPLE[k][0]}<span style="display:block;margin-top:6px">${bar((used / got) * 100)}</span>`, t(`Received ${got} Nuces`, `${got} Nuces erhalten`), val(used));
-const current = {
-  name: 'Lares', icon: 'hass-lares', side: 'lares', tabs: [
-    { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), body: () => status('ok', t('All is well', 'Alles in Ordnung'), t('One tablet is on, 20 minutes left', 'Ein Tablet läuft, noch 20 Minuten')) + kid('A', 9, t('20 of 30 min left', 'noch 20 von 30 min'), 67, '1 h 10 min', '20:30', 'chosen') + kid('S', 12, t('No time released', 'Keine Zeit freigegeben'), 0, '0 min', '20:00') + kid('M', 7, t('No time released', 'Keine Zeit freigegeben'), 0, '45 min', '19:30')
-      + box(t('Use for Alex', 'Einsetzen für Alex'), `<strong>${t('Nuces to use', 'Nuces einsetzen')}</strong><div class="line" style="flex-wrap:nowrap"><input type="range" min="1" max="9" value="3" style="--filled:25%" aria-label="${t('Nuces to use', 'Nuces einsetzen')}"><span style="white-space:nowrap">3 Nuces</span></div>${acts(btn('Tablet: 15 min', 'main'), btn(t('Pocket money: CHF 0.75', 'Sackgeld: CHF 0.75')))}`)
-      + box(t('This week', 'Diese Woche'), row('', t('Received', 'Erhalten'), '', val('90 Nuces')) + row('', t('For the tablet', 'Fürs Tablet'), '', val('52 Nuces')) + row('', t('As pocket money', 'Als Sackgeld'), '', val('20 Nuces'))) },
-    { id: 'activity', sym: 'history', name: t('Activity', 'Aktivität'), body: () => `<div class="wide">${chips([t('All', 'Alle'), 'Alex', 'Sam', 'Mia'], [0])}</div>` + box(t('Today', 'Heute'), row(person('A'), 'Tablet, 30 min', '14:02 · Robin', val('−6')) + row(person('M'), t('Given', 'Geschenkt'), '12:10 · Kim', val('+1')) + row(person('S'), t('Pocket money, CHF 1.00', 'Sackgeld, CHF 1.00'), '11:30 · Kim', val('−4')) + row(person('A'), t('Daily Nuces', 'Nuces des Tages'), '00:00', val('+6')) + acts(btn(t('Show older bookings', 'Ältere Buchungen zeigen'), 'plain')), 'two-thirds')
-      + `<div class="third stack">${box(t('This week', 'Diese Woche'), weekSum('A', 28, 30) + weekSum('S', 20, 30) + weekSum('M', 24, 30))}${box(t('Apps today', 'Apps heute'), row(person('A'), 'Alex', t('Always allowed apps, together 40 min', 'Immer erlaubte Apps, zusammen 40 min'), more) + row(person('M'), 'Mia', t('Always allowed apps, together 45 min', 'Immer erlaubte Apps, zusammen 45 min'), more))}</div>` },
-    { id: 'rules', sym: 'tune-variant', name: t('Rules', 'Regeln'), body: () => `<div class="stack">${box(t('What a Nux is worth', 'Was eine Nux wert ist'), field(t('Tablet minutes', 'Tablet-Minuten'), '5') + '<br>' + field(t('Pocket money', 'Sackgeld'), '0.25', 'CHF'))}${box(t('Uses', 'Verwendungen'), row('', t('Tablet time', 'Tablet-Zeit'), '', sw(true)) + row('', t('Pocket money', 'Sackgeld'), '', sw(true)))}</div>`
-      + `<div class="stack">${box(t('Most tablet time a day', 'Höchstens Tablet pro Tag'), field(t('Minutes per child and day', 'Minuten pro Kind und Tag'), '60', t('Empty for no limit.', 'Leer heisst keine Grenze.')))}${box(t('Nuces per day', 'Nuces pro Tag'), perDay('A', '47.25') + perDay('S', '48.00') + perDay('M', '46.75'))}</div><div class="wide">${btn(t('Save', 'Speichern'), 'main')}</div>` },
-    { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: () => box(t('Areas', 'Bereiche'), row(round('account-group'), t('Children', 'Kinder'), t('3 children', '3 Kinder'), more) + row(round('tablet'), 'Tablets', t('3 tablets connected', '3 Tablets verbunden'), more) + row(round('lock'), t('Who may book?', 'Wer darf buchen?'), t('Robin and Kim', 'Robin und Kim'), more))
-      + box('Family Link', `<p>${t('Last value 14:59', 'Letzter Wert 14:59')}</p><p class="small">${t('Reads the tablets. Lares has no other connection.', 'Liest die Tablets. Eine andere Verbindung hat Lares nicht.')}</p>`) },
-  ],
-};
-
-/* ----- proposal ----- */
 const KIDS = {
   A: { n: 9, max: 9, use: 3, where: ['home', t('at home', 'zu Hause')], left: [20, 30], bed: '20:30', used: '1 h 10', next: ['soccer', t('Football', 'Fussball'), '16:30'], music: t('Audio play, episode 12', 'Hörspiel, Folge 12') },
   S: { n: 12, max: 12, use: 1, where: ['school', t('school', 'Schule')], left: null, bed: '20:00', used: '0 min', next: ['piano', t('Piano', 'Klavier'), '17:00'] },
@@ -59,15 +41,122 @@ const childPage = () => back('today', `${person('A')}<h2 class="grow">Alex</h2>`
   + box(t('Music', 'Musik'), row(round('music-note'), t('Audio play, episode 12', 'Hörspiel, Folge 12'), t('in the room', 'im Zimmer'), only('pause', t('Pause', 'Anhalten'))) + vol(35) + row(round('speaker'), t('Kitchen', 'Küche'), t('cut in twice, once more is fine', 'zweimal dazwischengefunkt, einmal geht noch')))
   + box(t('Message', 'Nachricht'), `<div class="field"><span>${t('To Alex', 'An Alex')}</span><span class="input small">${t('Dinner is ready', 'Essen ist fertig')}</span></div><div class="actions">${btn(t('To the tablet', 'Aufs Tablet'), 'main', 'tablet')}${btn(t('To the room', 'Ins Zimmer'), '', 'account-voice')}</div>`)
   + box(t('Latest', 'Zuletzt'), row(round('tablet'), t('30 min of tablet', '30 min Tablet'), '14:02 · Robin', val('−6')) + row(round('hazelnut'), t('Given', 'Geschenkt'), '12:10 · Kim', val('+1')) + row(round('calendar-today'), t('Daily ration', 'Tagesration'), '00:00', val('+6')));
-const FREE = [35, 50, 20, 40, 60, 45], PAID = [20, 30, 45, 15, 50, 70]; // minutes, Monday to Saturday
-const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, spent = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
-const weekChart = () => bars({ label: t('Screen time per day', 'Bildschirmzeit pro Tag'), n: 7, stack: [{ v: PAID, c: 'var(--accent)' }, { v: FREE, c: 'var(--present)' }], values: FREE.map((v, i) => clock(v + PAID[i])), labels: DAYS.map((d, i) => [i, d]), current: 5, read: (i) => (FREE[i] ? [spent(FREE[i] + PAID[i]), `${WEEKDAY[i]}, ${t(`${clock(PAID[i])} of it with Nuces`, `davon ${clock(PAID[i])} mit Nuces`)}`] : ['', '']) });
-const nutRow = (k, got, tab, cash) => `<div class="row">${person(k)}<span class="text">${PEOPLE[k][0]}${shares([(tab / got) * 100, 'var(--accent)'], [(cash / got) * 100, 'var(--present)'])}</span><span class="value">${tab + cash} / ${got}</span></div>`;
-const stats = () => period(1, t('21–27 Sep', '21.–27. Sept.'), chips([t('All', 'Alle'), 'Alex', 'Sam', 'Mia'], [1]), { next: false })
-  + box(t('Screen time', 'Bildschirmzeit'), `${stat('1&nbsp;h&nbsp;20', t('a day on average, 12 min less than last week', 'im Schnitt pro Tag, 12 min weniger als letzte Woche'))}${weekChart()}${legend(['var(--accent)', t('with Nuces', 'mit Nuces')], ['var(--present)', t('free apps', 'freie Apps')])}`, 'two-thirds')
-  + box('Apps', [[t('Learning app', 'Lern-App'), 50, 'star'], [t('Audiobooks', 'Hörbücher'), 40, 'music-note'], ['Videos', 30, 'play'], [t('Building game', 'Bauspiel'), 25, 'apps']].map(([n, v, y]) => row(round(y), `${n}${shares([v * 2, 'var(--accent)'])}`, '', val(spent(v * 3)))).join(''), 'third')
-  + box('Nuces', nutRow('A', 42, 24, 8) + nutRow('S', 44, 12, 20) + nutRow('M', 40, 38, 2) + legend(['var(--accent)', 'Tablet'], ['var(--present)', t('Pocket money', 'Sackgeld')], ['var(--soft-strong)', t('saved', 'gespart')]), '', `<span class="small">${t('used / received', 'gebraucht / erhalten')}</span>`)
-  + box(t('Bookings', 'Buchungen'), row(person('A'), t('30 min of tablet', '30 min Tablet'), t('today 14:02 · Robin', 'heute 14:02 · Robin'), val('−6')) + row(person('M'), t('Given', 'Geschenkt'), t('today 12:10 · Kim', 'heute 12:10 · Kim'), val('+1')) + row(person('S'), t('Pocket money 2.00', 'Sackgeld 2.00'), t('yesterday 18:30 · Kim', 'gestern 18:30 · Kim'), val('−8')) + acts(btn(t('Show all', 'Alle zeigen'), 'plain')));
+/* Statistics. Today is Thursday, 23 September 2027, 15:00; everything is counted
+   from one list of days, so that the sums, the comparison and the apps agree. */
+const TODAY = Date.UTC(2027, 8, 23), DAY = 86400000;
+const dayAt = (i) => new Date(TODAY + i * DAY);
+const indexOf = (y, m, d) => Math.round((Date.UTC(y, m, d) - TODAY) / DAY);
+const FIRST = indexOf(2025, 0, 1); // Lares has no older data
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k);
+const add = (list, get) => list.reduce((x, i) => x + get(i), 0);
+const weekday = (i) => (dayAt(i).getUTCDay() + 6) % 7; // 0 is Monday
+const MONTH = t('January February March April May June July August September October November December', 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember').split(' ');
+const MON = t('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.').split(' ');
+const dateOf = (i) => { const d = dayAt(i); return t(`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`, `${d.getUTCDate()}. ${MON[d.getUTCMonth()]}`); };
+const dayName = (i) => `${WEEKDAY[weekday(i)]}, ${dateOf(i)}`;
+const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const spent = (m) => `${Math.floor(m / 60)}&nbsp;h&nbsp;${String(m % 60).padStart(2, '0')}`;
+const hm = (m) => spent(m).replace(/&nbsp;/g, ' ');
+const mix = (i, k, n) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return Math.floor((x - Math.floor(x)) * n); };
+/* A child on one day: Nuces received and spent (tab: tablet, cash: pocket money). */
+const nuces = (k, i) => {
+  if (i === 0) return { A: { got: 6, tab: 6, cash: 0 }, S: { got: 6, tab: 0, cash: 0 }, M: { got: 7, tab: 7, cash: 0 } }[k];
+  if (i === -1 && k === 'S') return { got: 6, tab: 0, cash: 8 };
+  const got = 6 + (mix(i, 1, 9) ? 0 : 1), end = weekday(i) > 4 ? 1 : 0;
+  if (k === 'A') return { got, tab: 2 + mix(i, 2, 3) + end, cash: mix(i, 3, 3) };
+  if (k === 'S') return { got, tab: mix(i, 4, 3), cash: mix(i, 5, 8) ? 0 : 8 };
+  return { got, tab: 4 + mix(i, 6, 3), cash: mix(i, 7, 6) ? 0 : 2 };
+};
+/* Alex: minutes with Nuces and in free apps. Today 10 of the 30 bought ones are used. */
+const minutes = (i) => (i === 0 ? { paid: 10, free: 60 } : { paid: nuces('A', i).tab * 5, free: 30 + mix(i, 8, 9) * 5 + (weekday(i) > 4 ? 25 : 0) + (i < -30 ? 5 : 0) + (i < -365 ? 5 : 0) });
+const total = (i) => minutes(i).paid + minutes(i).free;
+// Minutes of a day by the hour, from 06 to 21.
+const HOURS = range(6, 21);
+const hourly = (i) => {
+  const { paid, free } = minutes(i), early = Math.min(15, free), noon = Math.min(20, free - early);
+  const at = (list) => HOURS.map((h) => list[h] || 0);
+  return { paid: at(i === 0 ? { 14: paid } : { 15: Math.min(30, paid), 18: paid - Math.min(30, paid) }), free: at({ 7: early, 12: noon, [i === 0 ? 13 : 17]: free - early - noon }) };
+};
+
+const st = { period: 1, off: 0 };
+const monthOf = (y, m) => range(indexOf(y, m, 1), Math.min(0, indexOf(y, m + 1, 0)));
+// The chosen time: its title, its days, and the days before to compare with.
+function stretch() {
+  const { period: p, off } = st, known = (days) => (days.length && days[0] >= FIRST ? days : null);
+  if (p === 0) return { title: dayName(off), days: [off], before: known([off - 1]), than: off ? t('the day before', 'am Tag davor') : t('all of yesterday', 'gestern den ganzen Tag'), back: off > FIRST };
+  if (p === 1) {
+    const mon = 7 * off - weekday(0), days = range(mon, Math.min(0, mon + 6)), same = dayAt(mon).getUTCMonth() === dayAt(mon + 6).getUTCMonth();
+    return { title: same ? t(`${dayAt(mon).getUTCDate()}–${dateOf(mon + 6)}`, `${dayAt(mon).getUTCDate()}.–${dateOf(mon + 6)}`) : `${dateOf(mon)} – ${dateOf(mon + 6)}`, mon, days, before: known(days.map((i) => i - 7)), than: off ? t('the week before', 'in der Woche davor') : t('last week by Thursday', 'letzte Woche bis Donnerstag'), back: mon - 7 >= FIRST };
+  }
+  // Month and year open with the last 30 days and 12 months, a step back is a whole one of the calendar.
+  if (p === 2 && !off) return { title: t('Last 30 days', 'Letzte 30 Tage'), rolling: true, days: range(-29, 0), before: range(-59, -30), than: t('in the 30 days before', 'in den 30 Tagen davor'), back: true };
+  if (p === 2) {
+    const a = new Date(Date.UTC(2027, 8 + off, 1)), y = a.getUTCFullYear(), m = a.getUTCMonth(), days = monthOf(y, m);
+    const b = new Date(Date.UTC(y, m - 1, 1));
+    return { title: `${MONTH[m]} ${y}`, days, before: known(monthOf(b.getUTCFullYear(), b.getUTCMonth())), than: t(`in ${MONTH[b.getUTCMonth()]}`, `im ${MONTH[b.getUTCMonth()]}`), back: days[0] > FIRST };
+  }
+  if (!off) {
+    const cols = range(-3, 8).map((k) => { const a = new Date(Date.UTC(2027, k, 1)); return { y: a.getUTCFullYear(), m: a.getUTCMonth() }; });
+    const days = range(indexOf(cols[0].y, cols[0].m, 1), 0);
+    return { title: t('Last 12 months', 'Letzte 12 Monate'), rolling: true, cols, days, before: known(days.map((i) => i - 365)), than: t('in the 12 months before', 'in den 12 Monaten davor'), back: true };
+  }
+  const y = 2027 + off, cols = range(0, 11).map((m) => ({ y, m }));
+  return { title: String(y), cols, days: range(indexOf(y, 0, 1), indexOf(y, 11, 31)), before: known(range(indexOf(y - 1, 0, 1), indexOf(y - 1, 11, 31))), than: t(`in ${y - 1}`, `${y - 1}`), back: y > dayAt(FIRST).getUTCFullYear() };
+}
+const average = (days) => Math.round(add(days, total) / days.length);
+function screenTime(x) {
+  const label = `${t('Screen time', 'Bildschirmzeit')}: ${x.title}`;
+  const chart = (paid, free, more) => bars({ label, n: paid.length, stack: [{ v: paid, c: 'var(--accent)' }, { v: free, c: 'var(--present)' }], ...more });
+  const said = (name, paid, free) => (paid + free ? [hm(paid + free), `${name}, ${t(`${clock(paid)} of it with Nuces`, `davon ${clock(paid)} mit Nuces`)}`] : ['', '']);
+  const now = average(x.days), diff = x.before ? now - average(x.before) : null;
+  const compared = diff == null ? '' : diff === 0 ? t(`, as much as ${x.than}`, `, gleich viel wie ${x.than}`) : t(`, ${Math.abs(diff)} min ${diff < 0 ? 'less' : 'more'} than ${x.than}`, `, ${Math.abs(diff)} min ${diff < 0 ? 'weniger' : 'mehr'} als ${x.than}`);
+  const lead = st.period ? t('a day on average', 'im Schnitt pro Tag') : st.off ? t('on this day', 'an diesem Tag') : t('so far today', 'heute bis jetzt');
+  const head = stat(spent(now), lead + compared);
+  if (st.period === 0) {
+    const h = hourly(st.off);
+    return head + chart(h.paid, h.free, { labels: [0, 3, 6, 9, 12, 15].map((k) => [k, String(HOURS[k]).padStart(2, '0')]), now: st.off ? undefined : 9, at: 0, read: (k) => said(t(`${HOURS[k]} to ${HOURS[k] + 1}`, `${HOURS[k]} bis ${HOURS[k] + 1} Uhr`), h.paid[k], h.free[k]) });
+  }
+  if (x.cols) {
+    const get = (key) => x.cols.map(({ y, m }) => { const d = monthOf(y, m); return Math.round(add(d, (i) => minutes(i)[key]) / d.length); });
+    const paid = get('paid'), free = get('free');
+    return head + chart(paid, free, { labels: x.cols.map(({ m }, k) => [k, MON[m]]), current: x.rolling ? 11 : undefined, read: (k) => said(`${MONTH[x.cols[k].m]} ${x.cols[k].y}, ${t('a day', 'pro Tag')}`, paid[k], free[k]) });
+  }
+  const week = st.period === 1, days = week ? range(x.mon, x.mon + 6) : x.days;
+  const get = (key) => days.map((i) => (i > 0 ? 0 : minutes(i)[key]));
+  const paid = get('paid'), free = get('free');
+  return head + chart(paid, free, { values: week ? days.map((i) => (i > 0 ? '' : clock(total(i)))) : null, labels: week ? DAYS.map((d, k) => [k, d]) : (x.rolling ? [2, 15, 27] : [0, 7, 14, 21, 28].filter((k) => k < days.length)).map((k) => [k, x.rolling ? dateOf(days[k]) : t(`${k + 1}`, `${k + 1}.`)]), current: week && !st.off ? weekday(0) : undefined, read: (k) => said(week ? WEEKDAY[k] : dayName(days[k]), paid[k], free[k]) });
+}
+// The four most used apps and the rest add up to the screen time.
+function apps(x) {
+  const all = add(x.days, total);
+  const list = [[t('Learning app', 'Lern-App'), 0.31, 'star'], [t('Audiobooks', 'Hörbücher'), 0.24, 'music-note'], ['Videos', 0.19, 'play'], [t('Building game', 'Bauspiel'), 0.15, 'apps']].map(([n, share, y]) => [n, Math.round(all * share), y]);
+  list.push([t('Other apps', 'Übrige Apps'), all - list.reduce((a, q) => a + q[1], 0), 'dots-horizontal']);
+  return list.map(([n, m, y]) => row(round(y), `${n}${shares([(m / list[0][1]) * 100, 'var(--accent)'])}`, '', val(spent(m)))).join('');
+}
+const nutRow = (k, days) => {
+  const [got, tab, cash] = ['got', 'tab', 'cash'].map((key) => add(days, (i) => nuces(k, i)[key])), of = Math.max(got, tab + cash);
+  return `<div class="row">${person(k)}<span class="text">${PEOPLE[k][0]}${shares([(tab / of) * 100, 'var(--accent)'], [(cash / of) * 100, 'var(--present)'])}</span><span class="value">${tab + cash} / ${got}</span></div>`;
+};
+// The latest bookings of the chosen time.
+function bookings(x) {
+  const end = x.days[x.days.length - 1];
+  const at = (i, time, who) => `${i === 0 ? t('today', 'heute') : i === -1 ? t('yesterday', 'gestern') : dateOf(i)} ${time} · ${who}`;
+  const tablet = (k, i, time, who) => { const n = nuces(k, i).tab; return row(person(k), t(`${n * 5} min of tablet`, `${n * 5} min Tablet`), at(i, time, who), val(`−${n}`)); };
+  const given = (i) => row(person('M'), t('Given', 'Geschenkt'), at(i, '12:10', 'Kim'), val('+1'));
+  const cash = (i) => row(person('S'), t('Pocket money, CHF 2.00', 'Sackgeld, CHF 2.00'), at(i, '18:30', 'Kim'), val('−8'));
+  if (end === 0) return tablet('A', 0, '14:02', 'Robin') + tablet('M', 0, '13:05', 'Robin') + given(0) + (st.period ? cash(-1) : '');
+  if (st.period === 0) return tablet('A', end, '17:40', 'Robin') + tablet('M', end, '15:15', 'Kim') + (end === -1 ? cash(end) : '');
+  return tablet('A', end, '17:40', 'Robin') + given(end - 1) + cash(end - 2);
+}
+const stats = () => {
+  const x = stretch();
+  const go = (what) => `data-per="${what === 'back' ? 'step:-1' : what === 'next' ? 'step:1' : `period:${what}`}"`;
+  return period(st.period, x.title, chips([t('All', 'Alle'), 'Alex', 'Sam', 'Mia'], [1]), { go, back: x.back, next: st.off < 0 })
+    + box(t('Screen time', 'Bildschirmzeit'), screenTime(x) + legend(['var(--accent)', t('with Nuces', 'mit Nuces')], ['var(--present)', t('free apps', 'freie Apps')]), 'two-thirds')
+    + box('Apps', apps(x), 'third')
+    + box('Nuces', ['A', 'S', 'M'].map((k) => nutRow(k, x.days)).join('') + legend(['var(--accent)', 'Tablet'], ['var(--present)', t('Pocket money', 'Sackgeld')], ['var(--soft-strong)', t('saved', 'gespart')]), '', `<span class="small">${t('used / received', 'gebraucht / erhalten')}</span>`)
+    + box(t('Bookings', 'Buchungen'), bookings(x) + acts(btn(t('Show all', 'Alle zeigen'), 'plain')));
+};
 const two = '<span class="pairs"><span class="person" style="--person:#b26a00">R</span><span class="person" style="--person:#1565c0">K</span></span>';
 const saved = () => answer(t('Saved', 'Gespeichert'));
 const branch = (...x) => `<div class="branch">${x.join('')}</div>`;
@@ -183,26 +272,8 @@ const adding = (n, at) => {
   ][step - 1]();
 };
 const firstTime = () => box('', `<div class="empty">${icon('hass-lares')}<h2>${t('Lares does not know your family yet', 'Lares kennt deine Familie noch nicht')}</h2><p>${t('Five steps. You can stop at any time and go on later.', 'Fünf Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions" style="justify-content:center">${opens('start-1', t('Step by step', 'Schritt für Schritt'), 'main')}${opens('setup-empty', t('Do it myself', 'Selber einrichten'))}</div></div>`, 'wide');
-const proposal = {
-  date: '2027-01-01',
-  title: t('Everything about a child in one place', 'Alles zu einem Kind an einem Ort'),
-  changes: [
-    t('Today: one card per child with everything about that child, spending Nuces included.', 'Heute: eine Karte pro Kind mit allem zu diesem Kind, auch dem Einsetzen.'),
-    t('Less text, more symbols.', 'Weniger Text, mehr Symbole.'),
-    t('A page per child: devices, the day, music, messages and the latest bookings.', 'Eine Seite pro Kind: Geräte, Tag, Musik, Nachrichten und die letzten Buchungen.'),
-    t('A child can have several devices.', 'Ein Kind kann mehrere Geräte haben.'),
-    t('Statistics instead of Activity: screen time, apps, Nuces received and used.', 'Statistik statt Aktivität: Bildschirmzeit, Apps, erhaltene und gebrauchte Nuces.'),
-    t('The rules move into Setup; the tab Rules is gone.', 'Die Regeln wandern ins Einrichten; der Reiter Regeln fällt weg.'),
-    t('Parents and children are chosen on the page from the users of Home Assistant. Only parents can book.', 'Eltern und Kinder wählt man auf der Seite aus den Benutzern von Home Assistant. Buchen dürfen nur die Eltern.'),
-    t('Setup shows what belongs to whom.', 'Das Einrichten zeigt, was zu wem gehört.'),
-    t('Calendar, room, assistant, music and protection of each child come into Lares.', 'Kalender, Zimmer, Assistant, Musik und Schutz jedes Kindes kommen in Lares zusammen.'),
-    t('Setup as an overview or step by step: five questions from the parents to the rules, with a summary at the end. What is not needed can be left out.', 'Einrichten als Übersicht oder Schritt für Schritt: fünf Fragen von den Eltern bis zu den Regeln, am Schluss eine Zusammenfassung. Was nicht nötig ist, kann man auslassen.'),
-    t('Add a child leads through the same way: child, devices, calendar, room, rules.', '«Kind hinzufügen» führt genauso durch: Kind, Geräte, Kalender, Zimmer, Regeln.'),
-    t('Every setting is one row and works at once, without a button to save.', 'Jede Einstellung ist eine Zeile und gilt sofort, ohne Speichern-Knopf.'),
-    t('A child is set up like every thing in the other extensions: name and colour first, then its settings, below what belongs to it, removing last. What is switched off stands pale at the end.', 'Ein Kind ist aufgebaut wie jedes Ding in den anderen Erweiterungen: zuerst Name und Farbe, dann seine Einstellungen, darunter, was dazugehört, Entfernen zuletzt. Ausgeschaltetes steht blass am Schluss.'),
-    t('Statistics by day, week, month and year. Lares notes the apps itself from the first day on, because Family Link only gives those of today.', 'Statistik nach Tag, Woche, Monat und Jahr. Die Apps schreibt Lares ab dem ersten Tag selbst auf, weil Family Link nur die von heute liefert.'),
-    t('A little black humour, and the switch I have no sense of humour.', 'Etwas schwarzer Humor und der Schalter «Ich verstehe keinen Humor».'),
-  ],
+const lares = {
+  name: 'Lares', icon: 'hass-lares', side: 'lares',
   tabs: [
     { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), body: () => status('ok', plain ? t('All is well', 'Alles in Ordnung') : t('Bread and circuses', 'Brot und Spiele'), t('One tablet is on, 20 minutes left', 'Ein Tablet läuft, noch 20 Minuten')) + kidCard('A') + kidCard('S') + kidCard('M') },
     { id: 'stats', sym: 'chart-bar', name: t('Statistics', 'Statistik'), body: stats },
@@ -218,7 +289,16 @@ const proposal = {
   ],
 };
 
-proposal.on = {
+lares.on = {
+  // The statistics: another period, or a step back or on. A tab opens with this week.
+  click(e) {
+    const b = e.target.closest('button');
+    if (b?.dataset.tab) { st.period = 1; st.off = 0; }
+    if (!b?.dataset.per) return;
+    const [what, v] = b.dataset.per.split(':');
+    if (what === 'period') { st.period = +v; st.off = 0; } else st.off += +v;
+    return true;
+  },
   // The slider for spending says what it would buy.
   input(e) {
     const use = e.target.closest('[data-use]');
@@ -231,5 +311,5 @@ proposal.on = {
   },
 };
 
-extension('lares', { ...current, proposal });
+extension('lares', lares);
 }

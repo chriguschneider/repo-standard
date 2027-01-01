@@ -2,6 +2,20 @@
 // after the `=` is plain JSON.
 const ARCHIVE = [
   {
+    "date": "2027-01-02",
+    "extension": "lares",
+    "file": "2027-01-02-lares-everything-about-a-child.html",
+    "decision": "accepted",
+    "title": {
+      "en": "Everything about a child in one place",
+      "de": "Alles zu einem Kind an einem Ort"
+    },
+    "note": {
+      "en": "Accepted as proposed: one card per child with everything about it, statistics instead of activity, the rules in Setup, the sayings, and other users see nothing of the children.",
+      "de": "Angenommen wie vorgeschlagen: eine Karte pro Kind mit allem dazu, Statistik statt Aktivität, die Regeln im Einrichten, die Sprüche, und andere Benutzer sehen nichts von den Kindern."
+    }
+  },
+  {
     "date": "2027-01-01",
     "extension": "bright-side",
     "file": "2027-01-01-bright-side-energy-centre.html",
