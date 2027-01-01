@@ -253,6 +253,11 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
   anybody. Who is at home stands above the floors.
 - **Tapping opens a page of the room** with a way back: state and reason, the
   last 24 hours, what counts now. The tab it came from stays active.
+- **Who was there, over time** (a room, a person, the house) is one bar, `.bar`
+  with `present`, `asleep`, `away` or `unknown-area`: light blue `--present` for
+  somebody there, dark blue `--asleep` for asleep, the grey of the bar for empty
+  or away, hatched for unknown. Light and dark also tell apart without colour.
+  The legend is below it and names only what the bar shows.
 
 ### All five
 

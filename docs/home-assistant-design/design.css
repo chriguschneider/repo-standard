@@ -38,6 +38,10 @@
   --sun: #ffd700;
   --now: #db4437;
 
+  /* Who was there, over time. */
+  --present: #84d1fd;
+  --asleep: #44739e;
+
   /* Sizes. */
   --s1: 4px;
   --s2: 8px;
@@ -242,6 +246,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
 .bar { display: flex; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
 .bar i { background: var(--bar, var(--accent)); }
 .bar i.expected { opacity: 0.35; }
+/* Who was there, over time: empty or away is the bar itself. */
+.bar i.present { background: var(--present); }
+.bar i.asleep { background: var(--asleep); }
+.bar i.away { background: none; }
 .unknown-area.unknown-area { background: repeating-linear-gradient(135deg, var(--soft-strong) 0 2px, transparent 2px 8px); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--secondary-text-color); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
