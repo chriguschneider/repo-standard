@@ -322,6 +322,17 @@ German says *du* and writes *ss* instead of *ß*. That
 also goes for option dialogs, messages and names of entities of the extensions
 without a card. The joke stays in the name: none in states, errors or buttons.
 
+**Only Dead Parrot** may put a short expression for its parrot next to a state,
+such as *Ex-parrot* next to *Not reachable*:
+
+- The plain statement is always there too. In a row the expression stands behind
+  the title, on the same line, in `--secondary-text-color`. In the status field
+  it may be the title, with the plain sentence right below.
+- Never in buttons, errors or messages to the phone, and never at an alarm such
+  as smoke or water.
+- Short expressions only, no whole lines of the sketch.
+- On from the start, with a switch in *Setup*.
+
 ## Entry in the sidebar of Home Assistant
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/entries-dark.png"><img src="images/entries.png" alt="The one-colour symbols of the five extensions"></picture>
