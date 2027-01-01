@@ -9,7 +9,7 @@ const st = {
 const quips = (key) => {
   // The seven expressions of `QUIPS` in texts.py, and no others.
   const all = {
-    exParrot: ['Ex-parrot', 'Ex-Papagei'], stunned: ['Only stunned', 'Nur betäubt'], fjords: ['Pining for the fjords', 'Sehnt sich nach den Fjorden'],
+    exParrot: ['Ex-parrot', 'Ex-Papagei'], stunned: ['Just stunned', 'Nur betäubt'], fjords: ['Pining for the fjords', 'Sehnt sich nach den Fjorden'],
     squawking: ['Tired from squawking', 'Müde vom Krächzen'], resting: ['Only resting', 'Ruht sich nur aus'], perch: ['Nailed to the perch', 'An die Stange genagelt'],
   };
   return key ? quip(...all[key]) : '';
@@ -180,6 +180,7 @@ const messages = () => {
 const LEVELS = [['critical', t('Report at once', 'Sofort melden')], ['daily', t('Once a day', 'Einmal am Tag melden')], ['info', t('Only show', 'Nur anzeigen')], ['off', t('Do not check', 'Nicht prüfen')]];
 const levelName = (k) => LEVELS.find((x) => x[0] === k)[1];
 const duration = (m) => (m % 1440 === 0 ? n(m / 1440, t('1 day', '1 Tag'), t('# days', '# Tage')) : m % 60 === 0 ? n(m / 60, t('1 hour', '1 Stunde'), t('# hours', '# Stunden')) : t(`${m} minutes`, `${m} Minuten`));
+const afterFor = (m) => t(`after ${duration(m)}`, `nach ${duration(m).replace(/Tage$/, 'Tagen')}`);
 const AFTERS = [5, 15, 30, 60, 240, 720, 1200, 1440, 2880, 10080];
 // Automatic groups in the order of the table, then those of one's own.
 const GROUPS = [
@@ -201,7 +202,7 @@ const groupForm = (own) => {
 const group = ([id, name, level, after, count], view) => {
   const own = id === 'own';
   const set = st.levels[id] || (own ? level : 'default'), applied = set === 'default' ? level : set, wait = st.afters[id] || after;
-  const line = applied === 'off' ? `${levelName(applied)} · ${devices(count)}` : `${levelName(applied)}, ${t('after', 'nach')} ${duration(wait)} · ${devices(count)}`;
+  const line = applied === 'off' ? `${levelName(applied)} · ${devices(count)}` : `${levelName(applied)}, ${afterFor(wait)} · ${devices(count)}`;
   const open = view === `group${id}` || (own && view === 'owngroup');
   let below = '';
   if (open) {
@@ -315,7 +316,7 @@ const proposal = (() => {
   const applied = (g) => (setOf(g) === 'default' ? g[2] : setOf(g));
   // `critical` set without a waiting time of its own waits 15 minutes at most.
   const waitOf = (g) => pr.afters[g[0]] || (applied(g) === 'critical' ? Math.min(g[3], 15) : g[3]);
-  const groupLine = (g) => (applied(g) === 'off' ? `${levelName('off')} · ${devices(g[4])}` : `${levelName(applied(g))}, ${t('after', 'nach')} ${duration(waitOf(g))} · ${devices(g[4])}`);
+  const groupLine = (g) => (applied(g) === 'off' ? `${levelName('off')} · ${devices(g[4])}` : `${levelName(applied(g))}, ${afterFor(waitOf(g))} · ${devices(g[4])}`);
   const levelList = (g) => {
     const lower = (x) => x.replace(/^./, (c) => c.toLowerCase());
     const levels = [...(isOwn(g[0]) ? [] : [['default', `${t('Default', 'Standard')}: ${lower(levelName(g[2]))}`]]), ...LEVELS];
@@ -333,7 +334,7 @@ const proposal = (() => {
     else if (own) end = acts(withData(btn(t('Delete group', 'Gruppe löschen'), 'plain'), 'data-p="askdelete"'));
     return wayBack('groups', name)
       + `<div class="wide">${box('', setting('', t('When offline', 'Wenn offline'), devices(g[4]), levelList(g))
-        + (applied(g) === 'off' ? '' : setting('', t('After', 'Nach'), t('how long it may be gone before it counts', 'wie lange es weg sein darf, bis es zählt'), list(`after:${id}`, t('After', 'Nach'), AFTERS.map((m) => [m, duration(m)]), waitOf(g))))
+        + (applied(g) === 'off' ? '' : setting('', t('Waiting time', 'Wartezeit'), t('how long it may be gone before it counts', 'wie lange es weg sein darf, bis es zählt'), list(`after:${id}`, t('Waiting time', 'Wartezeit'), AFTERS.map((m) => [m, duration(m)]), waitOf(g))))
         + (id === 'own' ? goTo('', t('Name and devices', 'Name und Geräte'), `${name}, ${devices(g[4])}`, 'editgroup') : ''))}${savedBelow(`group:${id}`)}${end}</div>`;
   };
   const groupForm = (own) => {
@@ -407,7 +408,7 @@ const proposal = (() => {
     if (step === 2) {
       return top + box(t('What is urgent, what can wait?', 'Was ist dringend, was hat Zeit?'),
         mini(t('“Report at once” is for what cannot wait: by default the network and the locks.', '«Sofort melden» ist für das, was nicht warten kann: standardmässig Netzwerk und Schlösser.'))
-        + groupList().map((g) => setting('', g[1], `${devices(g[4])}${applied(g) === 'off' ? '' : ` · ${t('after', 'nach')} ${duration(waitOf(g))}`}`, levelList(g))).join('')
+        + groupList().map((g) => setting('', g[1], `${devices(g[4])}${applied(g) === 'off' ? '' : ` · ${afterFor(waitOf(g))}`}`, levelList(g))).join('')
         + mini(t('Waiting times and groups of your own are in the overview.', 'Wartezeiten und eigene Gruppen findest du in der Übersicht.'))
         + act(), 'wide');
     }
