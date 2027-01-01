@@ -215,14 +215,14 @@ function toggleHumour() {
 // Touching bars over time shows one value in place of the number of the box.
 // With the keyboard the arrows go from bar to bar, Escape ends it.
 function readBars(el, i) {
-  const list = JSON.parse(el.dataset.read), place = el.closest('.box').querySelector('.stat');
+  const list = JSON.parse(el.dataset.read), line = el.previousElementSibling?.matches('.readout'), place = line ? el.previousElementSibling : el.closest('.box').querySelector('.stat');
   if (!place) return;
   place.dataset.before ??= place.innerHTML;
   const ok = list[i] && list[i][0];
   el.dataset.at = ok ? i : '';
   el.classList.toggle('reading', !!ok);
   el.querySelectorAll('.column').forEach((c, k) => c.classList.toggle('read', !!ok && k === i));
-  place.innerHTML = ok ? `<span class="number">${list[i][0]}</span><span class="small">${list[i][1]}</span>` : place.dataset.before;
+  place.innerHTML = ok ? line ? `<strong>${list[i][0]}</strong> ${list[i][1]}` : `<span class="number">${list[i][0]}</span><span class="small">${list[i][1]}</span>` : place.dataset.before;
 }
 const barAt = (el, e) => { const r = el.querySelector('.area').getBoundingClientRect(); return Math.floor(((e.clientX - r.left) / r.width) * el.querySelectorAll('.column').length); };
 document.addEventListener('pointermove', (e) => {

@@ -39,21 +39,29 @@ const users = () => [[ADULT('R', '#b26a00'), 'Robin', t('administrator', 'Admini
 // Statistics: the line on top, the one number of a box, bars over time.
 const DAYS = t('Mo Tu We Th Fr Sa Su', 'Mo Di Mi Do Fr Sa So').split(' ');
 const WEEKDAY = t('Monday Tuesday Wednesday Thursday Friday Saturday Sunday', 'Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag').split(' ');
-const period = (on, when, left = '') => `<div class="period wide">${left}<div class="choice" role="radiogroup" aria-label="${t('Period', 'Zeitraum')}">${[t('Day', 'Tag'), t('Week', 'Woche'), t('Month', 'Monat'), t('Year', 'Jahr')].map((x, i) => `<button role="radio" aria-checked="${i === on}">${x}</button>`).join('')}</div><span class="pager">${only('chevron-left', t('Earlier', 'Früher'))}<strong>${when}</strong>${only('chevron-right', t('Later', 'Später'))}</span></div>`;
+const attr = (x) => (x ? ` ${x}` : '');
+/* `go(what)`: attributes of a button, `what` is 0 to 3 for a period, 'back' or 'next'
+   for the arrows. `back`, `next`: false where there is nothing to page to. */
+const period = (on, when, left = '', { go = () => '', back = true, next = true } = {}) => `<div class="period wide">${left}<div class="choice" role="radiogroup" aria-label="${t('Period', 'Zeitraum')}">${[t('Day', 'Tag'), t('Week', 'Woche'), t('Month', 'Monat'), t('Year', 'Jahr')].map((x, i) => `<button role="radio" aria-checked="${i === on}"${attr(go(i))}>${x}</button>`).join('')}</div><span class="pager">${[['back', 'chevron-left', t('Earlier', 'Früher'), back], ['next', 'chevron-right', t('Later', 'Später'), next]].map(([k, sym, name, can]) => only(sym, name).replace('<button', () => `<button${can ? '' : ' disabled'}${attr(go(k))}`)).join(`<strong>${when}</strong>`)}</span></div>`;
 const stat = (value, text = '') => `<p class="stat" aria-live="polite"><span class="number">${value}</span><span class="small">${text}</span></p>`;
 /* `side`: bars beside each other, `stack`: one on the other, `lines`: to compare
-   with, all as { v: [...], c: colour }; `o` or `dash`: expected. `now`: index of
+   with, all as { v: [...], c: colour }; `o` or `dash`: expected, `o: [5, 6]` only
+   these columns. `now`: index of
    the column the time is in, `at` how far in it. `labels`: [[index, text]].
-   `values`: text over the bars. `read(i)`: [number, sentence] when column i is touched. */
-function bars({ label, n, side = [], stack = [], lines = [], limit, now, at = 0.85, labels = [], top, values, read, small, current, missing = [] }) {
+   `values`: text over the bars. `read(i)`: [number, sentence] when column i is touched;
+   it takes the place of the `stat` of the box, or of the line `rest` above the bars. */
+function bars({ label, n, side = [], stack = [], lines = [], limit, now, at = 0.85, labels = [], top, values, read, small, current, missing = [], rest }) {
   const sum = (i) => stack.reduce((a, q) => a + (q.v[i] || 0), 0);
   const all = [...side, ...lines].flatMap((q) => q.v).concat(Array.from({ length: n }, (_, i) => sum(i)), limit?.v || 0);
   const max = (top || Math.max(...all.filter((x) => x != null))) * (values ? 1.14 : 1.06), p = (v) => `${((v / max) * 100).toFixed(2)}%`;
-  const one = (q, i) => (q.v[i] ? `<i class="${q.o || (stack.length && now != null && i > now) ? 'expected' : ''}" style="--v:${p(q.v[i])};--c:${q.c}"></i>` : side.length > 1 ? '<i style="--v:0"></i>' : '');
+  const pale = (q, i) => (Array.isArray(q.o) ? q.o.includes(i) : q.o);
+  const one = (q, i) => (q.v[i] ? `<i class="${pale(q, i) || (stack.length && now != null && i > now) ? 'expected' : ''}" style="--v:${p(q.v[i])};--c:${q.c}"></i>` : side.length > 1 ? '<i style="--v:0"></i>' : '');
   const columns = Array.from({ length: n }, (_, i) => `<span class="column${stack.length ? ' pile' : ''}${missing.includes(i) ? ' unknown-area' : ''}">${(stack.length ? stack : side).map((q) => one(q, i)).join('')}${values?.[i] ? `<b style="--v:${p(stack.length ? sum(i) : Math.max(...side.map((q) => q.v[i] || 0)))}">${values[i]}</b>` : ''}</span>`).join('');
   const path = (l) => l.v.map((v, i) => (v == null ? null : `${(((i + 0.5) / n) * 100).toFixed(2)},${(100 - (v / max) * 100).toFixed(2)}`)).filter(Boolean).join(' ');
   const x = (i) => `--x:${((i / n) * 100).toFixed(2)}%`;
-  return `<div class="bars${small ? ' small-bars' : ''}"${read ? ` tabindex="0" data-read="${JSON.stringify(Array.from({ length: n }, (_, i) => read(i))).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''} role="img" aria-label="${label}"><div class="area">${columns}${lines.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines.map((l) => `<polyline points="${path(l)}" vector-effect="non-scaling-stroke" style="stroke:${l.c}${l.dash ? ';stroke-dasharray:7 5' : ''}"/>`).join('')}</svg>` : ''}${limit ? `<span class="limit" style="--v:${p(limit.v)}"><span>${limit.t || ''}</span></span>` : ''}${now != null ? `<span class="at-now" style="${x(now + at)}"></span>` : ''}</div>${labels?.length ? `<div class="scale">${labels.map(([i, text]) => `<span${i === current ? ' class="current"' : ''} style="${x(i + 0.5)}">${text}</span>`).join('')}</div>` : ''}</div>`;
+  // More than seven names: in a narrow box every second one goes, never the current.
+  const spare = (k) => labels.length > 7 && (k - Math.max(0, labels.findIndex(([i]) => i === current))) % 2 !== 0;
+  return `${rest ? `<p class="small readout" aria-live="polite">${rest}</p>` : ''}<div class="bars${small ? ' small-bars' : ''}"${read ? ` tabindex="0" data-read="${JSON.stringify(Array.from({ length: n }, (_, i) => read(i))).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''} role="img" aria-label="${label}"><div class="area">${columns}${lines.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines.map((l) => `<polyline points="${path(l)}" vector-effect="non-scaling-stroke" style="stroke:${l.c}${l.dash ? ';stroke-dasharray:7 5' : ''}"/>`).join('')}</svg>` : ''}${limit ? `<span class="limit" style="--v:${p(limit.v)}"><span>${limit.t || ''}</span></span>` : ''}${now != null ? `<span class="at-now" style="${x(now + at)}"></span>` : ''}</div>${labels?.length ? `<div class="scale">${labels.map(([i, text], k) => `<span${i === current ? ' class="current"' : spare(k) ? ' class="spare"' : ''} style="${x(i + 0.5)}">${text}</span>`).join('')}</div>` : ''}</div>`;
 }
 // A share of a whole in several colours.
 const shares = (...x) => `<div class="bar" style="margin-top:6px">${x.map(([w, c]) => `<i style="width:${w}%;background:${c}"></i>`).join('')}</div>`;

@@ -334,7 +334,8 @@ Whatever shows values over time looks the same, whether screen time or yield.
 - **On top one line** (`.period`): what or who, at most one choice; then *Day*, *Week*,
   *Month*, *Year* (`Tag`, `Woche`, `Monat`, `Jahr`); at the end paging with the date. An extension leaves
   out a period it has no data for, but has no others. They are those of the calendar,
-  a week starts on Monday, so that they can be paged and compared. It applies to all boxes
+  a week starts on Monday, so that they can be paged and compared. Where there is nothing
+  to page to, the arrow is disabled. It applies to all boxes
   below; a box about another time says so in its title.
 - **A box** has a title, then one big number with a sentence that puts it in
   place (`.stat`): *so far, 8 more than last week*. Then the chart, the legend, at most one note.
@@ -345,8 +346,11 @@ Whatever shows values over time looks the same, whether screen time or yield.
 - **The axis is text, 12 px, never part of a drawing that is scaled.** Up to seven bars
   have their value above, unless a line crosses them. The current day is bold, the time
   within a day is the red line. What is still to come is pale, missing data hatched.
+  With more than seven names, such as twelve months, a narrow box shows every second one,
+  the current one always.
 - **Touching a bar** puts its value and time in the place of the big number, and the
   other bars turn pale. Arrow keys do the same. So every value can be read on a phone.
+  A chart in a box without a big number has a line above it for this (`.readout`).
 - **Colours:** what is measured has [its colour](#colours). All else takes `--accent`,
   then `--present`, then grey, in this order.
 - **Ranking and shares:** rows with a bar (`.bar`) under the name and the value at the right. In a

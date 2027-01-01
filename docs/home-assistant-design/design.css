@@ -223,8 +223,12 @@ button, .button { font: inherit; color: inherit; border: 0; background: none; ma
 .bars .at-now::before { content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--now); }
 .bars .scale { position: relative; height: 22px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
 .bars .scale span { position: absolute; top: 4px; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
+.bars .scale { container-type: inline-size; }
+@container (max-width: 400px) { .bars .scale .spare { display: none; } }
 .bars .scale .current { font-weight: 600; color: var(--primary-text-color); }
 .bars.reading .column:not(.read) > i { opacity: 0.35; }
+.readout { margin: var(--s2) 0 0; }
+.readout strong { color: var(--primary-text-color); }
 .bars + .legend { margin-top: 6px; }
 
 /* ---------- Status ---------- */
