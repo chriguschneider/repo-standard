@@ -11,8 +11,18 @@ Assistant only, not for websites or other apps.
 |---|---|
 | this page | the rules. They decide. |
 | [`design.css`](design.css) | the same as style: colours, sizes, building blocks |
-| [`mockups/`](mockups/) | all pictures as a page to click through: open `index.html` in a browser, `?lang=de` for German, `?theme=dark` for dark |
+| [`mockups/`](mockups/) | one document to click through: open `index.html` in a browser. Pages of all extensions, what is in force and what is proposed, then the rules |
+| `mockups/pages/<id>.js`, `<id>.css` | the pages of one extension: in force and, if one is open, its proposal |
+| `mockups/core.js` | what the pages are built from, and the frame around a page |
+| `mockups/book.js` | the document: the bar, the choice of the extension, the rules, the archive |
+| `mockups/symbols.js` | the symbols |
+| [`mockups/render.py`](mockups/render.py) | draws the pictures, checks the document, files decided proposals away |
+| [`archive/`](archive/) | decided proposals, one frozen file each, and `list.js` |
 | [`../icons.md`](../icons.md) | rules for the colour icons |
+
+The address holds everything chosen in the document, so a link shows the same
+to the next one: `?page=lares&tab=setup&show=proposal&lang=de&theme=dark&plain`.
+`show` is `current` (*In force*) or `proposal`, `plain` switches humour off.
 
 The pictures are mockups. Names, times and values in them are invented, and
 what an extension can do is decided in its own repo. Where a rule is missing,
@@ -346,8 +356,9 @@ still sees at once what is going on.
 
 **The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
 last one in *Setup*, the same in every extension, and off from the start. Under
-it stands *Plain words only, and no dead birds.* (`Nur klare Worte, und keine
-toten Vögel.`). Switched on, every expression is gone, and so is a symbol that
+it stands *Plain words only.* (`Nur klare Worte.`), and an extension may add its
+own half of the joke: *and no dead birds* (`und keine toten Vögel`) belongs to
+Dead Parrot. Switched on, every expression is gone, and so is a symbol that
 only the joke explains: instead of the parrot that flies, sits or hangs, the
 sidebar shows `mdi:check-circle`, `mdi:alert-circle` or `mdi:close-circle`. Name
 and colour icon stay.
@@ -416,4 +427,66 @@ brought in line before its first release.
 ## Changing it
 
 Change the rule, `design.css` and the mockup together, then draw the pictures
-again: `uv run --with playwright --with pillow python mockups/render.py`.
+again: `uv run --with playwright --with pillow python mockups/render.py`. The
+pictures always show what is in force.
+
+## Proposals
+
+A new look of a page is first a proposal in the document, beside what is in
+force.
+
+1. **Write it into the file of the extension**, `mockups/pages/<id>.js`, in both
+   languages from the start (`t(en, de)`). It is not in force, it is a proposal.
+2. **Check it** with `render.py --check` and open a pull request. The owner
+   looks at it in the document.
+3. **After the yes**, archive it, then make it what is in force: its tabs
+   replace the tabs of the extension, `proposal` goes. A declined one is
+   archived and removed.
+4. **Only then** open the issues to build it.
+
+```js
+extension('lares', {
+  name: 'Lares', icon: 'hass-lares', side: 'lares', tabs: [/* in force */],
+  proposal: {
+    date: '2027-01-01',
+    title: t('Everything about a child in one place', 'Alles zu einem Kind an einem Ort'),
+    changes: [t('Today: one card per child.', 'Heute: eine Karte pro Kind.')],
+    tabs: [/* every tab as proposed, not only the changed ones */],
+  },
+});
+```
+
+- **One open proposal per extension**, with the full list of its tabs. A tab is
+  `{ id, sym, name, body }`, a page behind a tab `{ id, of, body }`. A proposal
+  can have its own `action`, the main button.
+- **Every extension changes only its own files.** Shared building blocks,
+  `design.css` and `core.js` are changed by the owner of this document only.
+  A symbol that is missing is added to `symbols.js` with its path from Material
+  Design Icons; none twice.
+- **Own style** goes into `pages/<id>.css`, all nested in `.ext-<id>`, the class
+  of the `.frame`; what is only for the proposal in `.ext-<id>.is-proposal`, so
+  that what is in force does not change. No rule that redefines a building block
+  of `design.css`.
+- **Own behaviour** is optional: `on: { click(e), input(e), change(e) }` for what
+  is in force, `proposal.on` for the proposal. It is only called for events
+  inside the page, before anything else. `true` draws the page again and nothing
+  else happens with the event. The script may set `tab`, the address follows.
+- **What is pressed but is no button**, such as a shape in a drawing, gets
+  `role="button"` and `tabindex="0"`; Enter and space then work. With
+  `data-open` both are added by themselves.
+- **The line under the humour switch** can be its own: `humour(en, de)`.
+- The file is one block `{ … }`, so its names do not collide with others. What
+  several extensions or the cards need is in `core.js`.
+- **Nothing real.** This repo is public: no names of a family, addresses,
+  measures, values or times of a house. The people are Alex, Sam and Mia
+  (children), Robin and Kim (parents).
+
+| Command, in `mockups/` | Does |
+|---|---|
+| `render.py --check` | draws every extension, in force and proposed, every tab and page behind it, in both languages and themes, wide and on a phone. Fails on a script error, sideways scrolling, `undefined` or `NaN` in a text, or an unknown symbol. Lists texts that are the same in both languages |
+| `render.py --proposals --out DIR` | pictures of the open proposals |
+| `render.py --single FILE` | the whole document as one HTML file, `--lang` for the language it opens with |
+| `render.py --archive <id> --slug <word> --decision accepted\|declined --note-en "…" --note-de "…"` | freezes the document with this proposal in `../archive/` and enters it in `list.js`. The change of `pages/<id>.js` is made by hand afterwards |
+
+Run it with `uv run --with playwright --with pillow python render.py …`. It needs
+Chromium and the font Roboto. A frozen file is never changed again.

@@ -1,4 +1,5 @@
-// The building blocks, the cards and the book around them.
+// The building blocks, the cards and the document around them: the pages with
+// their proposals first, then the rules, at the end the archive.
 const swatch = (c, name, sub, tc = '#fff', txt = '') => `<div class="swatch"><i style="--c:${c};--tc:${tc}">${txt}</i><b>${name}</b><span class="small">${sub}</span></div>`;
 const cap = (x) => `<div class="cap">${x}</div>`;
 
@@ -52,38 +53,117 @@ const editor = () => `<div class="cols"><div>${fold('crosshairs-gps', t('What it
 
 const entries = () => `<div class="entries">${[['dead-parrot-ok', 'Dead Parrot', t('flies: in order', 'fliegt: in Ordnung')], ['dead-parrot-notice', 'Dead Parrot (1)', t('sits: notice', 'sitzt: Hinweis')], ['dead-parrot-problem', 'Dead Parrot (3)', t('hangs: problem', 'hängt: Problem')], ['cunning-plan', 'Cunning Plan', ''], ['silly-walks', 'Silly Walks', ''], ['bright-side', 'Bright Side', ''], ['lares', 'Lares', '']].map(([n, a, b]) => `<div>${s(n)}<strong>${a}</strong><div class="small">${b}</div></div>`).join('')}</div>`;
 
-/* ----- the book ----- */
+/* ----- the document ----- */
 const PARTS = [
+  ['pages', null, 'page', t('The pages', 'Die Seiten'), t('Pick an extension, then click through the tabs. Compare what is in force with what is proposed.', 'Wähle eine Erweiterung und klicke dich durch die Reiter. Vergleiche, was gilt, mit dem, was vorgeschlagen ist.')],
   ['colours', colours, 'page', t('Colours', 'Farben'), t('A colour always says something, and never says it alone: a symbol or a word goes with it. There is no green. “In order” is light blue.', 'Eine Farbe sagt immer etwas, und nie allein: Ein Symbol oder ein Wort steht dabei. Grün gibt es nicht. «In Ordnung» ist hellblau.')],
   ['certain', certain, 'page', t('What is certain and what is not', 'Was sicher ist und was nicht'), t('The same everywhere, whether event, yield, weather or room.', 'Überall gleich, ob Termin, Ertrag, Wetter oder Zimmer.')],
   ['sizes', sizes, 'page', t('Type, space, corners', 'Schrift, Abstand, Ecken'), ''],
   ['blocks', blocks, 'page', t('Building blocks', 'Bausteine'), t('Everything you press is round and at least 44 px high. One filled button per box at most.', 'Was man drückt, ist rund und mindestens 44 px hoch. Pro Feld höchstens ein gefüllter Knopf.')],
-  ['pages', null, 'page', t('The pages', 'Die Seiten'), t('Click through the sidebar and the tabs.', 'Klicke dich durch die Seitenleiste und die Reiter.')],
   ['cards', cards, '', t('Cards on a dashboard', 'Karten auf dem Dashboard'), t('Same shapes and colours, but what you press keeps the blue of Home Assistant, because other cards stand beside them.', 'Gleiche Formen und Farben, aber was man drückt, behält das Blau von Home Assistant, weil fremde Karten daneben stehen.')],
   ['editor', editor, '', t('Setting up a card', 'Eine Karte einstellen'), t('Always in this order. The first area is open, the others say in one line what is set.', 'Immer in dieser Reihenfolge. Der erste Bereich ist offen, die anderen sagen in einer Zeile, was eingestellt ist.')],
   ['entries', entries, 'page', t('Entry in the sidebar', 'Eintrag in der Seitenleiste'), t('One colour, same motif as the icon. Only Dead Parrot changes.', 'Einfarbig, gleiches Motiv wie das Icon. Nur Dead Parrot ändert sich.')],
 ];
-let dark = Q.get('theme') === 'dark', page = Q.get('page') || 'bright-side', tab = Q.get('tab') || 'today';
+const PART = Q.get('part'); // one part alone, for the pictures
+const OPEN = Object.values(PAGES).some((p) => p.proposal);
+let dark = Q.get('theme') === 'dark';
+let page = [Q.get('page'), PRESET.page, 'bright-side'].find((x) => x && PAGES[x]);
+let tab = Q.get('tab') || 'today';
+show = Q.get('show') || PRESET.show || (OPEN && !PART ? 'proposal' : 'current');
+if (show !== 'proposal') show = 'current';
+marks = !PART;
+
 const plate = (fn, cls) => `<div class="plate design ${cls} ${dark ? 'dark' : ''}">${fn()}</div>`;
 const duo = (d2 = dark) => `<div class="duo">${computer(page, tab, dark)}${phone(page, tab, d2)}</div>`;
+const day = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(lang === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const DECISION = { accepted: t('Accepted', 'Angenommen'), declined: t('Declined', 'Abgelehnt') };
+
+// The bar that stays at the top.
+const group = (name, label, items, value) => `<div class="choice" role="radiogroup" aria-label="${label}" data-set="${name}">${items.map(([v, text]) => `<button role="radio" data-value="${v}" aria-checked="${v === value}">${text}</button>`).join('')}</div>`;
+const controls = () => `<div class="controls design page ${dark ? 'dark' : ''}">${group('show', t('State', 'Stand'), [['current', t('In force', 'Gilt')], ['proposal', t('Proposal', 'Vorschlag')]], show)}${group('lang', t('Language', 'Sprache'), [['de', 'Deutsch'], ['en', 'English']], lang)}${group('theme', t('Appearance', 'Darstellung'), [['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')]], dark ? 'dark' : 'light')}</div>`;
+
+// Which extension, and what its proposal changes. On a phone the list starts
+// closed, so that the page itself is near.
+let unfold = innerWidth > 1000;
+document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.proposal')) unfold = e.target.open; }, true);
+const picker = () => `<div class="pick chips" role="group" aria-label="${t('Extension', 'Erweiterung')}">${Object.entries(PAGES).map(([k, p]) => `<button class="chip" data-page="${k}" aria-pressed="${k === page}">${icon(p.icon)}<span>${p.name}</span>${p.proposal ? flag() : ''}</button>`).join('')}</div>`;
+const about = () => {
+  if (show !== 'proposal') return '';
+  const p = PAGES[page], x = p.proposal;
+  if (!x) return `<p class="lead">${t(`No proposal is open for ${p.name}. You see what is in force.`, `Für ${p.name} ist kein Vorschlag offen. Du siehst, was gilt.`)}</p>`;
+  return `<details class="box proposal"${unfold ? ' open' : ''}><summary class="top"><h2>${x.title}</h2><span class="small">${t('Proposal of', 'Vorschlag vom')} ${day(x.date)}</span></summary><ul>${x.changes.map((c) => `<li>${c}</li>`).join('')}</ul></details>`;
+};
+const pages = () => `<div class="design page ${dark ? 'dark' : ''} choose">${picker()}${about()}</div>${duo()}`;
+
+// What has been decided, each as a file of its own.
+const archive = () => `<div class="plate design page ${dark ? 'dark' : ''}">${ARCHIVE.length ? box('', ARCHIVE.map((a) => row('', `<a href="../archive/${a.file}">${PAGES[a.extension] ? PAGES[a.extension].name : a.extension}: ${a.title[lang]}</a>`, `${day(a.date)} · ${a.note[lang]}`, val(DECISION[a.decision]))).join(''), 'wide') : `<p>${t('Nothing has been decided yet.', 'Noch nichts entschieden.')}</p>`}</div>`;
+const band = (f) => `<div class="band design page ${dark ? 'dark' : ''}"><div class="status ${f.decision === 'accepted' ? 'ok' : 'problem'}" role="status">${mark(f.decision === 'accepted' ? 'ok' : 'problem')}<span><strong>${DECISION[f.decision]}, ${day(f.date)}</strong>${f.note[lang]} ${t('This file is a frozen copy.', 'Diese Datei ist eine eingefrorene Kopie.')}</span></div></div>`;
+
 function draw() {
-  const only1 = Q.get('part'); // one part alone, for the pictures
   document.documentElement.lang = lang;
   document.body.className = dark ? 'night' : '';
-  if (only1) {
-    const p = PARTS.find((x) => x[0] === only1);
+  if (PART) {
+    const p = PARTS.find((x) => x[0] === PART);
     document.body.innerHTML = `<div style="padding:24px;${Q.get('h') ? `--h:${Q.get('h')}px` : ''}">${p[1] ? plate(p[1], p[2]) : duo(true)}</div>`;
-    return;
+    return reachable();
   }
-  document.body.innerHTML = `<div class="book"><div class="family">${['hass-cunning-plan', 'hass-silly-walks', 'hass-dead-parrot', 'hass-bright-side', 'hass-lares', 'weather-station-card', 'hass-meteoswiss-radar', 'hass-meteoswiss-weather', 'hass-bora-dryer', 'hoval-ultrasource-ha'].map(icon).join('')}</div><h1>${t('One family', 'Eine Familie')}</h1><p class="lead">${t('How the Home Assistant extensions look and work. All content is invented.', 'Wie die Erweiterungen für Home Assistant aussehen und sich bedienen lassen. Alle Inhalte sind erfunden.')}</p>
-  <div class="controls design page ${dark ? 'dark' : ''}" style="background:${dark ? '#26292c' : '#e3e7eb'}">${choice([t('Light', 'Hell'), t('Dark', 'Dunkel')], +dark).replace('class="choice"', 'class="choice" data-set="theme"')}</div>
-  ${PARTS.map(([id, fn, cls, h, p]) => `<h2 id="${id}">${h}</h2><p class="lead">${p}</p>${fn ? plate(fn, cls) : duo()}`).join('')}</div>`;
+  const family = ['hass-cunning-plan', 'hass-silly-walks', 'hass-dead-parrot', 'hass-bright-side', 'hass-lares', 'weather-station-card', 'hass-meteoswiss-radar', 'hass-meteoswiss-weather', 'hass-bora-dryer', 'hoval-ultrasource-ha'];
+  document.body.innerHTML = `<div class="book">${PRESET.frozen ? band(PRESET.frozen) : ''}<div class="family">${family.map(icon).join('')}</div><h1>${t('One family', 'Eine Familie')}</h1><p class="lead">${t('How the Home Assistant extensions look and work. All content is invented.', 'Wie die Erweiterungen für Home Assistant aussehen und sich bedienen lassen. Alle Inhalte sind erfunden.')}</p>
+  ${controls()}
+  ${PARTS.map(([id, fn, cls, h, p]) => `<h2 id="${id}">${h}</h2><p class="lead">${p}</p>${fn ? plate(fn, cls) : pages()}`).join('')}
+  ${PRESET.frozen ? '' : `<h2 id="archive">${t('Archive', 'Archiv')}</h2><p class="lead">${t('Proposals that have been decided.', 'Vorschläge, über die entschieden ist.')}</p>${archive()}`}</div>`;
+  reachable();
 }
-document.addEventListener('input', (e) => { if (e.target.type === 'range') e.target.style.setProperty('--filled', `${e.target.value}%`); });
+// What opens something without being a button can be reached with the keyboard.
+function reachable() {
+  document.querySelectorAll('.frame [data-open]:not(button, a)').forEach((e) => {
+    if (!e.hasAttribute('role')) e.setAttribute('role', 'button');
+    if (!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0');
+  });
+}
+
+// Everything chosen is in the address, so that a link or a reload shows the same.
+function address() {
+  const q = new URLSearchParams(location.search);
+  q.delete('plain');
+  Object.entries({ page, tab, show, lang, theme: dark ? 'dark' : 'light' }).forEach(([k, v]) => q.set(k, v));
+  return `?${q}${plain ? '&plain' : ''}`;
+}
+const remember = () => history.replaceState(null, '', address());
+
+// Where the reader is: scrolling and the button that has the focus.
+const tops = () => [...document.querySelectorAll('.content')].map((c) => c.scrollTop);
+function focused() {
+  const b = document.activeElement, set = b && b.closest('[data-set]');
+  if (set) return `[data-set="${set.dataset.set}"] [data-value="${b.dataset.value}"]`;
+  const where = b && ['pick', 'computer', 'phone'].find((c) => b.closest(`.${c}`));
+  const data = where ? [...b.attributes].filter((a) => a.name.startsWith('data-')) : [];
+  return data.length ? `.${where} ${data.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('')}` : '';
+}
+function restore(at) {
+  document.querySelectorAll('.content').forEach((c, i) => { c.scrollTop = at.tops[i] || 0; });
+  scrollTo(0, at.y);
+  if (at.focus) document.querySelector(at.focus)?.focus({ preventScroll: true });
+}
+// `keep`: the same page and tab as before, so what is scrolled stays.
+function redraw(keep = true) {
+  const at = { y: scrollY, tops: keep ? tops() : [], focus: focused() };
+  draw();
+  restore(at);
+}
+// The words of the pages are made when the page loads, so a language needs a new load.
+function speak(next) {
+  if (next === lang) return;
+  try { sessionStorage.setItem('book', JSON.stringify({ y: scrollY, tops: tops(), focus: focused() })); } catch { /* not allowed for this file */ }
+  lang = next;
+  location.replace(location.pathname + address());
+}
+
 function toggleHumour() {
   const on = !plain, all = (q, fn) => document.querySelectorAll(q).forEach(fn);
   const state = (x) => all('.joke', (j) => { j.dataset.state = x; });
   plain = on;
+  remember();
   all('[data-humour]', (b) => b.setAttribute('aria-checked', on));
   const done = () => {
     state(on ? 'locked' : 'open');
@@ -94,19 +174,64 @@ function toggleHumour() {
   state('laughing');
   setTimeout(done, 800);
 }
+
+// An extension hears what happens inside its own page: `on: { click, input, change }`,
+// a proposal has its own in `proposal.on`, so that what is in force stays apart.
+function heard(type, e) {
+  const frame = e.target.closest?.('.frame[data-ext]');
+  if (!frame) return false;
+  const id = frame.dataset.ext;
+  return (proposed(id) ? PAGES[id].proposal : PAGES[id]).on?.[type]?.(e) === true;
+}
+document.addEventListener('input', (e) => {
+  if (e.target.type === 'range') e.target.style.setProperty('--filled', `${e.target.value}%`);
+  if (heard('input', e)) redraw();
+});
+document.addEventListener('change', (e) => { if (heard('change', e)) redraw(); });
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
+  const before = tab;
+  if (heard('click', e)) { // the script of the page may have set `tab`
+    remember();
+    return redraw(tab === before);
+  }
+  const b = e.target.closest('button, .frame [data-open]');
   if (!b) return;
-  const y = scrollY, set = b.closest('[data-set]');
-  if (set) dark = b === set.lastElementChild;
-  else if (b.dataset.page) { page = b.dataset.page; tab = 'today'; }
-  else if (b.dataset.tab || b.dataset.open) tab = b.dataset.tab || b.dataset.open;
+  const set = b.closest('[data-set]');
+  let keep = true;
+  if (set) {
+    const v = b.dataset.value;
+    if (set.dataset.set === 'lang') return speak(v);
+    if (set.dataset.set === 'theme') dark = v === 'dark';
+    else show = v;
+  } else if (b.dataset.page) { page = b.dataset.page; tab = 'today'; keep = false; }
+  else if (b.dataset.tab || b.dataset.open) { tab = b.dataset.tab || b.dataset.open; keep = false; }
   else if ('humour' in b.dataset) return toggleHumour();
   else if (b.getAttribute('role') === 'switch') return b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
   else if (b.getAttribute('role') === 'radio') return [...b.parentElement.children].forEach((x) => x.setAttribute('aria-checked', x === b));
   else if (b.hasAttribute('aria-pressed')) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
   else return;
-  draw();
-  scrollTo(0, y);
+  remember();
+  redraw(keep);
+});
+document.addEventListener('keydown', (e) => {
+  // Enter and space press what has the role of a button, such as a shape in a drawing.
+  const shape = e.target.closest?.('.frame [role="button"], .frame [data-open]');
+  if (shape && (e.key === 'Enter' || e.key === ' ') && !shape.matches('button, a, input')) {
+    e.preventDefault();
+    shape.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return;
+  }
+  // Arrow keys in the bar.
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key], set = e.target.closest?.('[data-set]');
+  if (!step || !set) return;
+  e.preventDefault();
+  const all = [...set.children], next = all[(all.indexOf(e.target) + step + all.length) % all.length];
+  next.focus();
+  next.click();
 });
 draw();
+try {
+  const at = JSON.parse(sessionStorage.getItem('book'));
+  sessionStorage.removeItem('book');
+  if (at) restore(at);
+} catch { /* not allowed for this file */ }
