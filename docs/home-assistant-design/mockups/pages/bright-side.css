@@ -113,4 +113,5 @@
   .narrow & .two .choice button { padding: 0 9px; } /* three German words fit at 320 px */
   .narrow & .number { font-size: 28px; }
   .narrow & .three .number { font-size: 22px; }
+  .setting .value { white-space: nowrap; } /* 380 W/m² stays on one line */
 }
