@@ -459,7 +459,8 @@ extension('lares', {
 - **One open proposal per extension**, with the full list of its tabs. A tab is
   `{ id, sym, name, body }`, a page behind a tab `{ id, of, body }`. A proposal
   can have its own `action`, the main button.
-- **Every extension changes only its own files.** Shared building blocks,
+- **Every extension changes only its own files**, and adds symbols to
+  `symbols.js`. Shared building blocks,
   `design.css` and `core.js` are changed by the owner of this document only.
   A symbol that is missing is added to `symbols.js` with its path from Material
   Design Icons; none twice.
@@ -475,6 +476,8 @@ extension('lares', {
   `role="button"` and `tabindex="0"`; Enter and space then work. With
   `data-open` both are added by themselves.
 - **The line under the humour switch** can be its own: `humour(en, de)`.
+- **An entry in the sidebar with another name** than the extension:
+  `sideName: t(en, de)`.
 - The file is one block `{ … }`, so its names do not collide with others. What
   several extensions or the cards need is in `core.js`.
 - **Nothing real.** This repo is public: no names of a family, addresses,
