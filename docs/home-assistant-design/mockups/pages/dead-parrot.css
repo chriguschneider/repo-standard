@@ -54,4 +54,8 @@
   .picklist { max-height: 280px; overflow: auto; padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
   .time { font: inherit; color: inherit; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
   .more-in .field { padding: var(--s2) 0; }
+
+  /* Proposal: room between the fields of a form and its list. */
+  &.is-proposal .box :is(.field + .field, .field + .small) { margin-top: var(--s2); }
+  &.is-proposal .box .picklist { margin-block: var(--s2) 0; }
 }
