@@ -31,7 +31,6 @@ PAGES = [
     ("dead-parrot", "setup", 480, 1420),
     ("bright-side", "today", 800, 1420), ("bright-side", "forecast", 620, 1420),
     ("lares", "today", 680, 1510), ("lares", "activity", 560, 1510),
-    ("lares", "setup", 560, 1420),
 ]
 PARTS = ["colours", "certain", "sizes", "blocks", "cards", "editor", "entries"]
 

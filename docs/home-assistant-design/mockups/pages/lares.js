@@ -50,7 +50,7 @@ const kidCard = (k) => {
 const hours = () => `<div class="axis"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>`;
 // [from, to, class or colour, symbol, expected]
 const dayBand = (parts, now) => `<div class="day">${parts.map(([a, b, c, sym, exp]) => `<i class="${exp ? 'exp' : ''}" style="left:${((a - 6) / 16) * 100}%;width:${((b - a) / 16) * 100}%;--c:${c}">${sym ? s(sym) : ''}</i>`).join('')}<span class="nowline" style="left:${((now - 6) / 16) * 100}%"></span></div>`;
-const back = (to, title, right = '') => `<div class="wide backline"><button class="button round-only" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button>${title}${right}</div>`;
+const back = wayBack;
 const vol = (v) => `<div class="line1">${s('volume-high')}<input type="range" min="0" max="100" value="${v}" style="--filled:${v}%" aria-label="${t('Volume', 'Lautstärke')}"><span class="value">${v}&nbsp;%</span></div>`;
 const childPage = () => back('today', `${person('A')}<h2 class="grow">Alex</h2>`, fact('home', t('at home since 13:10', 'zu Hause seit 13:10'), t('Where', 'Wo')))
   + box('Nuces', `<div class="line1"><span class="grow"><span class="number">9</span></span>${minus()}${plus()}</div><div style="margin:8px 0">${choice([`${s('tablet')}Tablet`, `${s('laptop')}Laptop`])}</div>${useBlock('A')}`)
