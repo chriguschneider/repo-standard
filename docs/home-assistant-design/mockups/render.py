@@ -32,7 +32,7 @@ PAGES = [
     ("bright-side", "today", 800, 1420), ("bright-side", "forecast", 620, 1420),
     ("lares", "today", 680, 1510), ("lares", "activity", 560, 1510),
 ]
-PARTS = ["colours", "certain", "sizes", "blocks", "cards", "editor", "entries"]
+PARTS = ["colours", "certain", "sizes", "blocks", "settings", "wizard", "statistics", "cards", "editor", "entries"]
 
 
 @contextmanager

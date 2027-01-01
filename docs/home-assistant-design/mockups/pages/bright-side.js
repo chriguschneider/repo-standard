@@ -11,9 +11,7 @@
   const wrap = (...a) => row(...a).replace('class="row"', 'class="row wrap"');
   const words = (key, list) => `<div class="choice" role="radiogroup">${list.map(([id, label]) => `<button role="radio" data-bs="${key}:${id}" aria-checked="${st[key] === id}">${label}</button>`).join('')}</div>`;
   const views = (cur, list) => `<div class="choice" role="radiogroup">${list.map(([id, label]) => `<button role="radio" data-open="${id}" aria-checked="${cur === id}">${label}</button>`).join('')}</div>`;
-  const spans = (list) => words('span', list);
-  const day = () => spans([['day', t('Day', 'Tag')], ['30', t('30 days', '30 Tage')], ['year', t('Year', 'Jahr')]]);
-  const pager = () => `<span class="pager">${only('chevron-left', t('Day back', 'Tag zurück'))}<strong>${t('Thu, 23 September', 'Do, 23. September')}</strong>${only('chevron-right', t('Day forward', 'Tag vor'))}</span>`;
+  const today23 = () => t('Thu, 23 Sep', 'Do, 23. Sept.');
   const pct = (v) => Math.round(v);
   const S = (a) => a.reduce((x, y) => x + y, 0);
   const num = (n) => `<span class="number">${n}</span>`;
@@ -21,7 +19,7 @@
   const chf = (v) => t(`CHF ${v}`, `${v} Fr.`);
 
   /* groups side by side in `side`, one on the other in `stack` */
-  function chart({ label, n, side = [], stack = [], lines = [], limit, now, labels, h = 150, w = 560, top, peak, pad = 0.18 }) {
+  function drawing({ label, n, side = [], stack = [], lines = [], limit, now, labels, h = 150, w = 560, top, peak, pad = 0.18 }) {
     const all = [...side.flatMap((q) => q.v), ...lines.flatMap((l) => l.v), ...Array.from({ length: n }, (_, i) => stack.reduce((a, q) => a + (q.v[i] || 0), 0)), limit?.v || 0];
     const max = (top || Math.max(...all.filter((x) => x != null))) * 1.1, W = w / n, y = (v) => h - (v / max) * h;
     let g = '';
@@ -38,6 +36,9 @@
     const lab = labels ? labels.map(([i, x]) => `<text x="${(i + 0.5) * W}" y="${h + 17}" text-anchor="middle" class="tx">${x}</text>`).join('') : '';
     return `<svg class="plot" viewBox="0 -14 ${w} ${h + (labels ? 36 : 14)}" role="img" aria-label="${label}">${g}<path d="M0 ${h}H${w}" style="stroke:var(--divider-color)"/>${lab}</svg>`;
   }
+
+  // The proposal draws with the shared bars, small in the tiles of Today.
+  const chart = ({ h, w, peak, ...o }) => bars({ ...o, small: h < 100 });
 
   /* ----- the sun, 07 to 19 h, kW. Now is 15:20 (index 8). ----- */
   const HL = [[1, '08'], [3, '10'], [5, '12'], [7, '14'], [9, '16'], [11, '18']];
@@ -157,7 +158,7 @@
     + other('ok', 'I’ll be back', 'Ich komme wieder', 'The sun has set', 'Die Sonne ist untergegangen', 'Tomorrow about 29.0 kWh.', 'Morgen etwa 29.0 kWh.');
 
   /* ----- Solar: panels, shade, forecast ----- */
-  const head = (cur) => `<div class="wide bar2">${views(cur === 'forecast' ? 'forecast' : 'solar', [['solar', 'Panels'], ['forecast', t('Forecast', 'Prognose')]])}`;
+  const head = (cur) => period(0, today23(), views(cur, [['solar', t('Yield', 'Ertrag')], ['shade', t('Shade', 'Schatten')], ['forecast', t('Forecast', 'Prognose')]]));
 
   function sky(l) {
     const sh = SHADE[l] || 0, mid = l[0] === 'G' ? 3 : 10;
@@ -188,7 +189,7 @@
 
   const panelView = (shade) => (n) => {
     const cur = shade ? 'shade' : 'solar';
-    return `${head(cur)}${spans([['day', t('Today', 'Heute')], ['yesterday', t('Yesterday', 'Gestern')], ['7', t('7 days', '7 Tage')], ['30', t('30 days', '30 Tage')]])}<span class="grow"></span>${views(cur, [['solar', t('Yield', 'Ertrag')], ['shade', t('Shade', 'Schatten')]])}</div>`
+    return head(cur)
       + box(shade ? t('How much sun is missing', 'Wie viel Sonne fehlt') : t(`Every panel, in ${unit()}`, `Jedes Panel, in ${unit()}`), house({ panels: true, shade }), 'two-thirds', val(shade ? t(`${SHADE_AVG} % on average`, `im Schnitt ${SHADE_AVG} %`) : '19.0 kWh'))
       + `<div class="third col">${panelBox(st.cell)}</div>`
       + `<p class="wide small muted">${shade ? t('Learned from past hours, which is coarse. That has to be tried with real data first.', 'Aus vergangenen Stunden gelernt, das ist grob. Das muss zuerst mit echten Daten erprobt werden.') : t('Wh as long as the best panel is below 1 kWh, then kWh. All panels in the same unit.', 'Wh, solange das beste Panel unter 1 kWh liegt, danach kWh. Alle Panels in derselben Einheit.')}</p>`;
@@ -198,11 +199,11 @@
     const d30 = Array.from({ length: 30 }, (_, i) => Math.max(3, 23 + 7 * Math.sin(i * 2.3) * Math.cos(i * 0.4) - i * 0.12));
     const f30 = d30.map((v, i) => Math.max(2, v + 2.6 * Math.sin(i * 3.7)));
     const year = [7, 12, 18, 24, 27, 29, 28, 25, 21, 14, 8, 5];
-    return `${head('forecast')}${day()}<span class="grow"></span>${pager()}</div>`
-      + box(t('Today', 'Heute'), sunToday({ w: n ? 360 : 560 }) + sunLegend(), '', val(t('about 24.2 kWh', 'etwa 24.2 kWh')))
-      + box(t('Tomorrow', 'Morgen'), chart({ label: t('Forecast for tomorrow', 'Prognose für morgen'), n: 13, side: [{ v: tomorrow, c: ORANGE, o: 0.35 }, { v: [], c: ORANGE }], lines: [{ v: tomorrow, c: 'var(--accent-text)', dash: 1 }], labels: HL, top: 4.4, w: n ? 360 : 560 }) + sunLegend(), '', val(t('about 29.0 kWh', 'etwa 29.0 kWh')))
+    return head('forecast')
+      + box(t('Today', 'Heute'), stat(t('about 24.2 kWh', 'etwa 24.2 kWh'), t('19.0 of it so far', '19.0 davon bis jetzt')) + sunToday() + sunLegend())
+      + box(t('Tomorrow', 'Morgen'), stat(t('about 29.0 kWh', 'etwa 29.0 kWh'), t('sunny', 'sonnig')) + chart({ label: t('Forecast for tomorrow', 'Prognose für morgen'), n: 13, side: [{ v: tomorrow, c: ORANGE, o: 0.35 }, { v: [], c: ORANGE }], lines: [{ v: tomorrow, c: 'var(--accent-text)', dash: 1 }], labels: HL, top: 4.4 }) + sunLegend())
       + box(t('30 days', '30 Tage'), chart({ label: t('Last 30 days: measured and forecast', 'Letzte 30 Tage: gemessen und vorausgesagt'), n: 30, side: [{ v: f30, c: ORANGE, o: 0.35 }, { v: d30, c: ORANGE }], labels: [[1, t('25 Aug', '25. Aug.')], [10, t('3 Sep', '3. Sept.')], [20, t('13 Sep', '13. Sept.')], [28, t('yesterday', 'gestern')]], w: n ? 360 : 760, h: 160 }) + legend([ORANGE, t('measured', 'gemessen')], [ORANGE, t('forecast the evening before', 'am Vorabend vorausgesagt'), '', 'opacity:.35']) + `<p class="small muted mt">${t('Up to 4 September recalculated from old weather forecasts, not saved at the time.', 'Bis 4. September aus alten Wettervoraussagen nachgerechnet, nicht damals gespeichert.')}</p>`, 'two-thirds')
-      + box(t('Was the forecast right?', 'Traf die Prognose?') + quip('Nobody expects the fog', 'Niemand erwartet den Nebel'), `${num('±11 %')}<p class="small">${t('per day, over 30 days', 'pro Tag, über 30 Tage')}</p>`
+      + box(t('Was the forecast right?', 'Traf die Prognose?') + quip('Nobody expects the fog', 'Niemand erwartet den Nebel'), stat('±11 %', t('per day, over 30 days', 'pro Tag, über 30 Tage'))
         + row('', t('Close enough', 'Gut getroffen'), '', val(t('23 days', '23 Tage')))
         + row('', t('More than 25 % off', 'Mehr als 25 % daneben'), t('mostly morning fog', 'meistens Nebel am Morgen'), val(t('4 days', '4 Tage')))
         + row('', t('Not counted', 'Nicht gezählt'), t('values were missing', 'Werte fehlten'), val(t('3 days', '3 Tage'))), 'third')
@@ -210,15 +211,15 @@
   };
 
   /* ----- Energy ----- */
-  const energy = (n) => `<div class="wide bar2">${day()}<span class="grow"></span>${pager()}</div>`
-    + box(t('Where the power comes from', 'Woher der Strom kommt'), supply({ w: n ? 360 : 760, h: 180 }) + supplyLegend(), 'two-thirds', val(t(`${OWN} % home-made`, `${OWN} % selbst gemacht`)))
-    + box(t('Consumption', 'Verbrauch'), `${num(`${USED} kWh`)}<p class="small">${t(`so far, ${MORE} more than on a usual Thursday`, `bis jetzt, ${MORE} mehr als an einem üblichen Donnerstag`)}</p>${usage({ labels: DL, w: 360, h: 120 })}${legend([TEXT, t('measured', 'gemessen'), '', 'opacity:.55'], [TEXT, t('usual Thursday', 'üblicher Donnerstag'), 'line dashed'])}<p class="small mt">${t('Expected: the shape from the same weekday over 5 weeks, the height from the last 7 days.', 'Erwartet: die Form vom gleichen Wochentag über 5 Wochen, die Höhe von den letzten 7 Tagen.')}</p>`, 'third')
+  const energy = (n) => period(0, today23())
+    + box(t('Where the power comes from', 'Woher der Strom kommt'), stat(`${OWN} %`, t('home-made', 'selbst gemacht')) + supply({ read: (i) => [`${load[i].toFixed(1)} kWh`, `${i}:00${i > 15 ? t(', expected', ', erwartet') : ''}`] }) + supplyLegend(), 'two-thirds')
+    + box(t('Consumption', 'Verbrauch'), `${stat(`${USED} kWh`, t(`so far, ${MORE} more than on a usual Thursday`, `bis jetzt, ${MORE} mehr als an einem üblichen Donnerstag`))}${usage({ labels: DL, read: (i) => (used[i] ? [`${used[i]} kWh`, `${i}:00, ${t('usually', 'üblich')} ${usual[i]}`] : [`${usual[i]} kWh`, `${i}:00, ${t('usual', 'üblich')}`]) })}${legend([TEXT, t('measured', 'gemessen'), '', 'opacity:.55'], [TEXT, t('usual Thursday', 'üblicher Donnerstag'), 'line dashed'])}<p class="small mt">${t('Expected: the shape from the same weekday over 5 weeks, the height from the last 7 days.', 'Erwartet: die Form vom gleichen Wochentag über 5 Wochen, die Höhe von den letzten 7 Tagen.')}</p>`, 'third')
     + box(t('Battery', 'Batterie') + quip("I'm not dead yet", 'Ich bin noch nicht tot'), `<div class="two"><div>${num('64 %')}<p class="small">${t('full at 17:20, lasts until 06:00 tomorrow', 'voll um 17:20, reicht bis morgen 06:00')}</p></div><div class="right"><span class="small">${t('What Bright Side may do', 'Was Bright Side darf')}</span>${words('mode', [['show', t('Show', 'Zeigen')], ['suggest', t('Suggest', 'Vorschlagen')], ['control', t('Control', 'Steuern')]])}</div></div>
       ${battery({ labels: DL, w: n ? 360 : 760, h: 130, limit: { v: 15, t: t('Reserve 15 %', 'Reserve 15 %') } })}
       ${st.mode === 'show' ? '' : wrap(s('swap-horizontal'), `<strong>${st.mode === 'suggest' ? t('Suggestion: store now, use it tonight.', 'Vorschlag: jetzt speichern, am Abend brauchen.') : t('Storing now, for tonight.', 'Speichert jetzt, für den Abend.')}</strong>`, t('Selling brings 7 cts. Tonight the same kWh saves 31.', 'Verkaufen bringt 7 Rappen, am Abend spart die gleiche kWh 31.'))}
       <p class="small muted">${st.mode === 'control' ? t('Only one thing may control the battery: switch off your own automation for it.', 'Nur eine Steuerung darf aktiv sein: Schalte deine eigene Automation dafür aus.') : t('Bright Side does not touch the battery. Compare for a while before you let it control.', 'Bright Side fasst die Batterie nicht an. Vergleiche eine Weile, bevor du es steuern lässt.')}</p>
       <div class="row wrap"><span class="text">${t('Reserve for a power cut', 'Reserve für Stromausfall')}</span><span class="rng"><input type="range" min="0" max="60" value="15" style="--filled:25%" aria-label="${t('Reserve for a power cut', 'Reserve für Stromausfall')}"></span><span class="value">15 %</span></div>`, 'two-thirds')
-    + box(t('Prices', 'Preise'), `${num(t('7 cts', '7 Rp.'))}<p class="small">${t('is what a kWh earns now. Buying one costs 31.', 'bekommst du jetzt pro kWh, kaufen kostet 31')}</p>${priceChart({ limit: { v: 22, t: t('sell from 22', 'verkaufen ab 22') }, labels: DL, w: 360, h: 120 })}`, 'third')
+    + box(t('Prices', 'Preise'), `${stat(t('7 cts', '7 Rp.'), t('is what a kWh earns now. Buying one costs 31.', 'bekommst du jetzt pro kWh, kaufen kostet 31'))}${priceChart({ limit: { v: 22, t: t('sell from 22', 'verkaufen ab 22') }, labels: DL, w: 360, h: 120 })}`, 'third')
     + box(t('Money', 'Geld') + quip('In the long run we are all dead', 'Langfristig sind wir alle tot'), figures([chf('118'), t('earned and saved in September', 'im September verdient und gespart')], [chf(t('1,300', '1300')), t('in a usual year', 'in einem üblichen Jahr')], ['2041', t('the system is paid off', 'ist die Anlage abbezahlt')])
       + chart({ label: t('Money by month, this year and last year', 'Geld pro Monat, dieses und letztes Jahr'), n: 12, side: [{ v: moneyLast, c: ORANGE, o: 0.35 }, { v: money, c: ORANGE }], labels: monthLabels(n), w: n ? 360 : 1180, h: 120 }) + legend([ORANGE, t('this year', 'dieses Jahr')], [ORANGE, t('last year', 'letztes Jahr'), '', 'opacity:.35']), 'wide');
 
@@ -288,11 +289,8 @@
     history: ['history', t('History', 'Vergangenheit'), t('fetched from 2 May 2026', 'geholt ab 2. Mai 2026')],
   });
 
-  const setupView = () => `<div class="two-thirds col">${box('', Object.entries(AREA()).map(([id, [i, a, b]]) => `<button class="row" data-open="area-${id}">${round(i)}<span class="text">${a}<span class="small">${b}</span></span>${more}</button>`).join(''))}</div>`
-    + `<div class="third col">${box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), t('Cards work without it too.', 'Karten gehen auch ohne.'), sw(true))
-      + `<button class="row" data-open="start"><span class="text">${t('Set up step by step', 'Schritt für Schritt einrichten')}<span class="small">${t('from the start, nothing is lost', 'von vorne, nichts geht verloren')}</span></span>${more}</button>`
-      + humour("Plain words only. I don’t want to look on the bright side.", 'Nur klare Worte. Ich möchte nicht auf die helle Seite schauen.')
-      + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert')))}</div>`;
+  const setupView = () => ways(0, 'start-1') + `<div class="two-thirds col">${box(t('Areas', 'Bereiche'), Object.entries(AREA()).map(([id, [i, a, b]]) => `<button class="row" data-open="area-${id}">${round(i)}<span class="text">${a}<span class="small">${b}</span></span>${more}</button>`).join(''))}</div>`
+    + thisPage({ to: 'seers', words: ["Plain words only. I don’t want to look on the bright side.", 'Nur klare Worte. Ich möchte nicht auf die helle Seite schauen.'] });
 
   /* What an area holds, on its page and in its step. */
   const onOff = (sym, a, b, on = true) => row(round(sym), a, b, sw(on).replace(/aria-label="[^"]*"/, `aria-label="${a}"`));
@@ -311,26 +309,29 @@
 
   const areaView = (n, at) => {
     const id = PART[at.split('-')[1]] ? at.split('-')[1] : 'roofs';
-    return `<div class="wide bar2">${add(btn(t('Setup', 'Einrichten'), 'plain', 'arrow-left'), 'data-open="setup"')}<h2>${AREA()[id][1]}</h2></div>` + box('', PART[id](), 'wide');
+    return wayBack('setup', AREA()[id][1]) + box('', PART[id](), 'wide');
   };
 
   const onboarding = (n, at) => {
     const STEPS = [[t('Roofs', 'Dächer'), ['roofs']], ['Panels', []], [t('House', 'Haus'), ['house']], [t('Facades', 'Fassaden'), ['facades']], [t('Weather', 'Wetter'), ['weather', 'station']], [t('Energy', 'Energie'), ['energy', 'battery', 'prices']], [t('History', 'Vergangenheit'), ['history']]];
-    const step = Math.min(7, Math.max(1, +at.split('-')[1] || 1));
+    const names = STEPS.map(([name]) => name), all = names.length;
+    const step = Math.min(all + 1, Math.max(1, +at.split('-')[1] || 1));
     const roof = t('West roof', 'Westdach');
-    const go2 = (to, text, cls = '') => add(btn(text, cls), `data-open="${to}"`);
-    const nav = (main) => acts(go2(step < 7 ? `start-${step + 1}` : 'setup', main, 'main'), ...(step > 1 ? [go2(`start-${step - 1}`, t('Back', 'Zurück'))] : []), go2('setup', t('Continue later', 'Später weiter')));
-    const count = `<span class="small">${t(`Step ${step} of 7`, `Schritt ${step} von 7`)}</span>`;
-    const bar7 = `<div class="wide steps">${STEPS.map(([x], i) => `<span class="${i < step - 1 ? 'done' : i === step - 1 ? 'on' : ''}"><i>${i < step - 1 ? s('check') : i + 1}</i>${x}</span>`).join('')}</div>`;
+    const top = ways(1, 'start-1', stepOf(step, all)) + steps(names, step, 'start');
+    if (step > all) {
+      const change = { roofs: 1, house: 3, facades: 4, weather: 5, energy: 6, battery: 6, history: 7 };
+      return top + status('ok', t('Bright Side is set up', 'Bright Side ist eingerichtet'), t('The first forecast is there in about a minute.', 'Die erste Prognose ist in etwa einer Minute da.'))
+        + box(t('What is set', 'Was eingestellt ist'), Object.entries(change).map(([id, n]) => row(round(AREA()[id][0]), AREA()[id][1], AREA()[id][2], opens(`start-${n}`, t('Change', 'Ändern')))).join('') + acts(opens('today', t('Go to Today', 'Zu Heute'), 'main')), 'wide');
+    }
     const model = (k) => box(t('Your house so far', 'So sieht dein Haus bis jetzt aus') + quip("It's only a model", 'Es ist nur ein Modell'), k, 'wide');
     if (step === 2) {
-      return bar7 + box(t(`Which sensors belong to “${roof}”?`, `Welche Sensoren gehören zu «${roof}»?`), `<p class="small">${t('These look like panels. Switch off what does not belong.', 'Diese sehen nach Panels aus. Nimm weg, was nicht passt.')}</p>`
+      return top + box(t(`Which sensors belong to “${roof}”?`, `Welche Sensoren gehören zu «${roof}»?`), `<p class="small">${t('These look like panels. Switch off what does not belong.', 'Diese sehen nach Panels aus. Nimm weg, was nicht passt.')}</p>`
         + [262, 270, 266, 259, 148].map((w, i) => onOff('solar-power', `Panel W${i + 1}`, t(`delivering ${w} W`, `liefert gerade ${w} W`))).join('')
-        + `<p class="small">${t('and 3 more', 'und 3 weitere')}</p>` + nav(t('Use 8 panels', '8 Panels übernehmen')), '', count)
+        + `<p class="small">${t('and 3 more', 'und 3 weitere')}</p>` + stepActs(step, all, 'start', { main: t('Use 8 panels', '8 Panels übernehmen') }))
         + box(t('Your house so far', 'So sieht dein Haus bis jetzt aus') + quip("It's only a model", 'Es ist nur ein Modell'), `<svg class="plot house" viewBox="0 0 400 330" role="img" aria-label="${roof}, 8 Panels"><rect x="120" y="14" width="160" height="272" rx="10" class="ar"/><text x="200" y="34" text-anchor="middle" class="an">${roof}</text>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const x = 142 + (i % 2) * 60, y = 44 + Math.floor(i / 2) * 60; return `<rect x="${x}" y="${y}" width="56" height="56" rx="8" style="fill:#44739e"/><text x="${x + 28}" y="${y + 33}" text-anchor="middle" class="pv" style="fill:#fff">W${i + 1}</text>`; }).join('')}<text x="200" y="312" text-anchor="middle" class="tx">${t('The tree comes in step 3', 'Der Baum kommt in Schritt 3')}</text></svg>`);
     }
     const parts = STEPS[step - 1][1];
-    return bar7 + parts.map((id, i) => box(AREA()[id][1], PART[id]() + (i === parts.length - 1 ? nav(step < 7 ? t('Next', 'Weiter') : t('Finish', 'Fertig')) : ''), 'wide', i === 0 ? count : '')).join('');
+    return top + (step === 1 ? `<p class="wide small">${t('Every step is saved at once. You can stop at any time and go on later.', 'Jeder Schritt wird gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen.')}</p>` : '') + parts.map((id, i) => box(AREA()[id][1], PART[id]() + (i === parts.length - 1 ? stepActs(step, all, 'start', { optional: step > 3 }) : ''), 'wide')).join('');
   };
 
   /* ===== in force: the page as it is built ===== */
@@ -382,7 +383,7 @@
   }
 
   /* The course of the day: measured, expected pale, the latest forecast dashed. */
-  const course = (o = {}) => chart({ label: t('Power over the day, measured and expected', 'Leistung im Lauf des Tages, gemessen und erwartet'), n: 13, stack: [{ v: latest, c: ORANGE }], lines: [{ v: eve.slice(0, 9), c: 'var(--accent-text)', dash: 1 }], now: 8, labels: HL, top: 4.4, peak: { i: 7, v: 3.7, t: watts(3700) }, ...o });
+  const course = (o = {}) => drawing({ label: t('Power over the day, measured and expected', 'Leistung im Lauf des Tages, gemessen und erwartet'), n: 13, stack: [{ v: latest, c: ORANGE }], lines: [{ v: eve.slice(0, 9), c: 'var(--accent-text)', dash: 1 }], now: 8, labels: HL, top: 4.4, peak: { i: 7, v: 3.7, t: watts(3700) }, ...o });
   const courseLegend = () => legend([ORANGE, t('Measured', 'Gemessen')], [ORANGE, t('Expected', 'Erwartet'), '', 'opacity:.4'], ['var(--accent-text)', t('Latest forecast', 'Neuste Prognose'), 'line dashed']);
   const facts = (list) => `<dl class="pairs">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   const stateText = (k, text) => `<span class="state">${mark(k, 1)}${text}</span>`;
@@ -435,7 +436,7 @@
     const shade = st2 === 'weak' ? t('not known yet', 'noch nicht bekannt') : st2 === 'known' ? `${t(`known, ${SHADE[l]} % of the sun`, `bekannt, ${SHADE[l]} % der Sonne`)}${said('The dark side', 'Die dunkle Seite')}` : t('none', 'keiner');
     const part = latest.map((x) => x * ((v || 0) / 3.5));
     return `<div class="wide over-page"><div class="dialog" role="dialog" aria-label="${panelName(l)}"><div class="top"><h2>${panelName(l)}</h2>${add(only('close', t('Close', 'Schliessen')), `data-open="${back}"`)}</div>`
-      + (v == null ? `<p class="muted">${t('Nothing recorded today yet', 'Heute noch nichts aufgezeichnet')}</p>` : chart({ label: t('Course of the day of this panel', 'Tagesverlauf dieses Panels'), n: 13, stack: [{ v: part, c: ORANGE }], now: 8, labels: HL, w: 420, h: 100 }) + legend([ORANGE, t('Measured', 'Gemessen')], [ORANGE, t('Expected', 'Erwartet'), '', 'opacity:.4']))
+      + (v == null ? `<p class="muted">${t('Nothing recorded today yet', 'Heute noch nichts aufgezeichnet')}</p>` : drawing({ label: t('Course of the day of this panel', 'Tagesverlauf dieses Panels'), n: 13, stack: [{ v: part, c: ORANGE }], now: 8, labels: HL, w: 420, h: 100 }) + legend([ORANGE, t('Measured', 'Gemessen')], [ORANGE, t('Expected', 'Erwartet'), '', 'opacity:.4']))
       + facts([[t('Now', 'Jetzt'), v == null ? '–' : `${v} W`], [t('Today', 'Heute'), kwhToday(l) == null ? '–' : `${kwhToday(l).toFixed(2)} kWh`], [t('Best panel of this surface', 'Bestes Panel dieser Fläche'), `${NOW_W[best]} W (${best})`], [t('Shade', 'Schatten'), shade]])
       + (st2 === 'weak' ? `<div class="status sm notice">${mark('notice', 1)}<span>${t('Delivers clearly less than the best panel of its surface, and no known shade explains it.', 'Liefert deutlich weniger als das beste Panel der Fläche, und kein bekannter Schatten erklärt es.')}</span></div>` : '')
       + (l === 'E4' && now.accepted ? answer(t('Stored. This shade is known from now on.', 'Gespeichert. Dieser Schatten ist ab jetzt bekannt.')) : '')
@@ -480,7 +481,7 @@
         + fact(t('Off by', 'Daneben um'), '11 %', t('of the energy, on average', 'der Energie, im Mittel'))
         + fact(t('Tendency', 'Tendenz'), '+3 %', t('neither too much nor too little', 'weder zu viel noch zu wenig'))
         + fact(t('Days left out', 'Ausgelassene Tage'), '3', t('1: the plant was throttled<br>2: no forecast, or values missing', '1: Anlage gedrosselt<br>2: keine Prognose, oder Werte fehlen'))
-        + `</dl>${chart({ label: t('Energy per day, measured and expected', 'Energie pro Tag, gemessen und erwartet'), n: 30, side: [{ v: before, c: ORANGE, o: 0.4 }, { v: days, c: ORANGE }], labels: [[1, t('25 Aug', '25. Aug.')], [10, t('3 Sep', '3. Sept.')], [20, t('13 Sep', '13. Sept.')], [28, t('22 Sep', '22. Sept.')]], w: n ? 340 : 1180, h: 140 })}${legend([ORANGE, t('Measured', 'Gemessen')], [ORANGE, t('Expected', 'Erwartet'), '', 'opacity:.4'])}`, 'wide');
+        + `</dl>${drawing({ label: t('Energy per day, measured and expected', 'Energie pro Tag, gemessen und erwartet'), n: 30, side: [{ v: before, c: ORANGE, o: 0.4 }, { v: days, c: ORANGE }], labels: [[1, t('25 Aug', '25. Aug.')], [10, t('3 Sep', '3. Sept.')], [20, t('13 Sep', '13. Sept.')], [28, t('22 Sep', '22. Sept.')]], w: n ? 340 : 1180, h: 140 })}${legend([ORANGE, t('Measured', 'Gemessen')], [ORANGE, t('Expected', 'Erwartet'), '', 'opacity:.4'])}`, 'wide');
   };
 
   /* One map of the sky per panel: stripes where nothing is learned, a square as large as the shade. */
@@ -578,7 +579,7 @@
       t('History is fetched when you set up. For old weather forecasts the page asks first, as the rounded location is sent out. Learning shade from past hours has to be tried first.', 'Die Vergangenheit wird beim Einrichten geholt. Für alte Wettervoraussagen fragt die Seite zuerst, weil der gerundete Standort hinausgeht. Schatten aus vergangenen Stunden zu lernen, muss zuerst erprobt werden.'),
       t('Consumption, battery, prices and money. The battery is first only shown, then suggested for, then controlled, with only one controller at a time.', 'Verbrauch, Batterie, Preise und Geld. Die Batterie wird erst nur gezeigt, dann wird vorgeschlagen, dann gesteuert, und nur eine Steuerung ist aktiv.'),
       t('Weather: four facades, shading thresholds for summer and winter, hours of sun.', 'Wetter: vier Fassaden, Schwellen zum Beschatten für Sommer und Winter, Sonnenstunden.'),
-      t('Setup by areas, changed on the page, with onboarding in seven steps. The check against a station takes W/m², not lux.', 'Einrichten nach Bereichen, direkt auf der Seite, mit Onboarding in sieben Schritten. Die Kontrolle mit einer Station braucht W/m², nicht Lux.'),
+      t('Setup by areas, changed on the page, as an overview or step by step. The check against a station takes W/m², not lux.', 'Einrichten nach Bereichen, direkt auf der Seite, als Übersicht oder Schritt für Schritt. Die Kontrolle mit einer Station braucht W/m², nicht Lux.'),
       t('Fourteen expressions, more than the three to seven the rules allow. One switch removes them all.', 'Vierzehn Sprüche, mehr als die drei bis sieben, die die Regeln erlauben. Ein Schalter nimmt alle weg.'),
     ],
     tabs: [
@@ -589,6 +590,7 @@
       { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupView },
       { id: 'shade', of: 'solar', name: t('Shade', 'Schatten'), body: panelView(true) },
       { id: 'forecast', of: 'solar', name: t('Forecast', 'Prognose'), body: forecast },
+      { id: 'seers', of: 'setup', name: t('Who sees the page', 'Wer die Seite sieht'), body: () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + seers(...users()) },
       { id: 'start', of: 'setup', name: t('Step by step', 'Schritt für Schritt'), body: onboarding },
       { id: 'area', of: 'setup', body: areaView },
       { id: 'moments', of: 'today', body: momentsView },

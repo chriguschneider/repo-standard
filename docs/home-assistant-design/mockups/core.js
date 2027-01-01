@@ -21,6 +21,53 @@ const btn = (text, cls = '', sym = '') => `<button class="button ${cls}">${sym ?
 const only = (sym, label, cls = '') => `<button class="button round-only ${cls}" aria-label="${label}">${s(sym)}</button>`;
 // A page behind a tab: the way back, a title, and at the end what is beside it.
 const wayBack = (to, title, end = '') => `<div class="way-back wide"><button class="button round-only" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button>${title.includes('<h2') ? title : `<h2>${title}</h2>`}${end}</div>`;
+// Settings: one row per setting, and the controls that stand in it.
+const setting = (lead, name, note, control) => `<div class="row setting">${lead}<span class="text">${name}${note ? `<span class="small">${note}</span>` : ''}</span><span class="control">${control.replace(/aria-label="[^"]*" *(?=><\/button>$)/, `aria-label="${name}"`)}</span></div>`;
+const stepper = (v) => `<span class="stepper">${only('minus', t('Less', 'Weniger'))}<span class="value">${v}</span>${only('plus', t('More', 'Mehr'))}</span>`;
+const select = (label, ...options) => `<span class="select"><select aria-label="${label}">${options.map((x) => `<option>${x}</option>`).join('')}</select>${s('chevron-down')}</span>`;
+const goTo = (lead, name, note, to) => `<button class="row" data-open="${to}">${lead}<span class="text">${name}<span class="small">${note}</span></span>${more}</button>`;
+// The box about the page itself, the same everywhere. What an extension does
+// not have is left out, the order stays.
+const thisPage = ({ shown = true, who = 'Robin, Kim', to = '', extra = '', words = [], cls = 'third' } = {}) => box(t('This page', 'Diese Seite'), (shown == null ? '' : setting('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(shown)))
+  + (who == null ? '' : goTo('', t('Who sees the page', 'Wer die Seite sieht'), who, to)) + extra + humour(...words) + (plain ? answer(LAST_JOKE.true) : answer('').replace('<p', '<p hidden')), cls);
+
+// Who sees the page: every user of Home Assistant with a switch.
+const seers = (...rows) => box('', rows.map(([lead, name, note, on]) => (on == null ? row(lead, name, note, val(t('always', 'immer'))) : setting(lead, name, note, sw(on)))).join('') + `<p class="small" style="margin-top:12px">${t('Who is switched off has no entry in the sidebar and cannot open the page by its address either.', 'Wer ausgeschaltet ist, hat keinen Eintrag in der Seitenleiste und kann die Seite auch über die Adresse nicht öffnen.')}</p>`);
+const ADULT = (l, c) => `<span class="person" style="--person:${c}">${l}</span>`;
+const users = () => [[ADULT('R', '#b26a00'), 'Robin', t('administrator', 'Administrator'), null], [ADULT('K', '#1565c0'), 'Kim', '', true], [person('A'), 'Alex', '', false], [person('S'), 'Sam', '', false], [ADULT('T', '#546e7a'), t('Kitchen tablet', 'Küchen-Tablet'), '', false]];
+
+// Statistics: the line on top, the one number of a box, bars over time.
+const DAYS = t('Mo Tu We Th Fr Sa Su', 'Mo Di Mi Do Fr Sa So').split(' ');
+const WEEKDAY = t('Monday Tuesday Wednesday Thursday Friday Saturday Sunday', 'Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag').split(' ');
+const period = (on, when, left = '') => `<div class="period wide">${left}<div class="choice" role="radiogroup" aria-label="${t('Period', 'Zeitraum')}">${[t('Day', 'Tag'), t('Week', 'Woche'), t('Month', 'Monat'), t('Year', 'Jahr')].map((x, i) => `<button role="radio" aria-checked="${i === on}">${x}</button>`).join('')}</div><span class="pager">${only('chevron-left', t('Earlier', 'Früher'))}<strong>${when}</strong>${only('chevron-right', t('Later', 'Später'))}</span></div>`;
+const stat = (value, text = '') => `<p class="stat" aria-live="polite"><span class="number">${value}</span><span class="small">${text}</span></p>`;
+/* `side`: bars beside each other, `stack`: one on the other, `lines`: to compare
+   with, all as { v: [...], c: colour }; `o` or `dash`: expected. `now`: index of
+   the column the time is in, `at` how far in it. `labels`: [[index, text]].
+   `values`: text over the bars. `read(i)`: [number, sentence] when column i is touched. */
+function bars({ label, n, side = [], stack = [], lines = [], limit, now, at = 0.85, labels = [], top, values, read, small, current, missing = [] }) {
+  const sum = (i) => stack.reduce((a, q) => a + (q.v[i] || 0), 0);
+  const all = [...side, ...lines].flatMap((q) => q.v).concat(Array.from({ length: n }, (_, i) => sum(i)), limit?.v || 0);
+  const max = (top || Math.max(...all.filter((x) => x != null))) * (values ? 1.14 : 1.06), p = (v) => `${((v / max) * 100).toFixed(2)}%`;
+  const one = (q, i) => (q.v[i] ? `<i class="${q.o || (stack.length && now != null && i > now) ? 'expected' : ''}" style="--v:${p(q.v[i])};--c:${q.c}"></i>` : side.length > 1 ? '<i style="--v:0"></i>' : '');
+  const columns = Array.from({ length: n }, (_, i) => `<span class="column${stack.length ? ' pile' : ''}${missing.includes(i) ? ' unknown-area' : ''}">${(stack.length ? stack : side).map((q) => one(q, i)).join('')}${values?.[i] ? `<b style="--v:${p(stack.length ? sum(i) : Math.max(...side.map((q) => q.v[i] || 0)))}">${values[i]}</b>` : ''}</span>`).join('');
+  const path = (l) => l.v.map((v, i) => (v == null ? null : `${(((i + 0.5) / n) * 100).toFixed(2)},${(100 - (v / max) * 100).toFixed(2)}`)).filter(Boolean).join(' ');
+  const x = (i) => `--x:${((i / n) * 100).toFixed(2)}%`;
+  return `<div class="bars${small ? ' small-bars' : ''}"${read ? ` tabindex="0" data-read="${JSON.stringify(Array.from({ length: n }, (_, i) => read(i))).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''} role="img" aria-label="${label}"><div class="area">${columns}${lines.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines.map((l) => `<polyline points="${path(l)}" vector-effect="non-scaling-stroke" style="stroke:${l.c}${l.dash ? ';stroke-dasharray:7 5' : ''}"/>`).join('')}</svg>` : ''}${limit ? `<span class="limit" style="--v:${p(limit.v)}"><span>${limit.t || ''}</span></span>` : ''}${now != null ? `<span class="at-now" style="${x(now + at)}"></span>` : ''}</div>${labels?.length ? `<div class="scale">${labels.map(([i, text]) => `<span${i === current ? ' class="current"' : ''} style="${x(i + 0.5)}">${text}</span>`).join('')}</div>` : ''}</div>`;
+}
+// A share of a whole in several colours.
+const shares = (...x) => `<div class="bar" style="margin-top:6px">${x.map(([w, c]) => `<i style="width:${w}%;background:${c}"></i>`).join('')}</div>`;
+
+// A wizard: the steps, its buttons, and the choice between the two views of the
+// setup. A step is the page `<to>-<n>`; the one after the last is the summary.
+const steps = (names, now, to, leftOut = []) => `<ol class="steps wide" aria-label="${t('Steps', 'Schritte')}">${names.map((x, i) => {
+  const n = i + 1, out = leftOut.includes(n) && n !== now, done = n < now && !out, text = `<i>${done ? s('check') : n}</i><b>${x}</b>`;
+  return `<li class="${done ? 'done' : out ? 'left-out' : ''}"${n === now ? ' aria-current="step"' : ''}>${n < now ? `<button data-open="${to}-${n}">${text}</button>` : `<span>${text}</span>`}</li>`;
+}).join('')}</ol>`;
+const stepOf = (now, all) => (now > all ? '' : `<span class="small">${t(`Step ${now} of ${all}`, `Schritt ${now} von ${all}`)}</span>`);
+const opens = (to, text, cls = '') => `<button class="button ${cls}" data-open="${to}"><span>${text}</span></button>`;
+const stepActs = (now, all, to, { main = now < all ? t('Next', 'Weiter') : t('Finish', 'Fertig'), optional = false } = {}) => `<div class="actions">${opens(`${to}-${now + 1}`, main, 'main')}${now > 1 ? opens(`${to}-${now - 1}`, t('Back', 'Zurück')) : ''}${optional ? opens(`${to}-${now + 1}`, t('Leave out', 'Auslassen'), 'plain') : ''}</div>`;
+const ways = (on, wizard, end = '') => `<div class="ways wide"><div class="choice" role="radiogroup" aria-label="${t('View', 'Ansicht')}">${[['setup', t('Overview', 'Übersicht')], [wizard, t('Step by step', 'Schritt für Schritt')]].map(([to, x], i) => `<button role="radio" aria-checked="${i === on}" data-open="${to}">${x}</button>`).join('')}</div>${end}</div>`;
 const acts = (...b) => `<div class="actions">${b.join('')}</div>`;
 const sw = (on) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${t('On or off', 'Ein oder aus')}"></button>`;
 // Humour: an expression behind a title, and the switch that ends it.
