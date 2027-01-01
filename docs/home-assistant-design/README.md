@@ -330,7 +330,7 @@ still sees at once what is going on.
 
 - **The plain statement is always there too.** *Ex-parrot* stands next to *Not
   reachable*, never instead of it. In a row the expression stands behind the
-  title, on the same line, in `--secondary-text-color`. In the status field it
+  title, on the same line, in `--secondary-text-color` (`.quip`). In the status field it
   may be the title, with the plain sentence right below.
 - **It fits the state.** The expression says the same as the plain statement in
   another way, and the same state always has the same one. Three to seven per
@@ -343,12 +343,27 @@ still sees at once what is going on.
 - **Never** in buttons, errors, questions before something is deleted, messages
   to the phone, names and states of entities, and never at an alarm such as
   smoke or water.
-- **The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
-  last one in *Setup* and off from the start. Switched on, every expression is
-  gone, and so is a symbol that only the joke explains: instead of the parrot
-  that flies, sits or hangs, the sidebar shows a check mark, an exclamation mark
-  or a cross. Name and colour icon stay. Under it stands what it does: *Plain
-  words only, and no dead birds.*
+
+**The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
+last one in *Setup*, the same in every extension, and off from the start. Under
+it stands *Plain words only, and no dead birds.* (`Nur klare Worte, und keine
+toten Vögel.`). Switched on, every expression is gone, and so is a symbol that
+only the joke explains: instead of the parrot that flies, sits or hangs, the
+sidebar shows `mdi:check-circle`, `mdi:alert-circle` or `mdi:close-circle`. Name
+and colour icon stay.
+
+It is a joke itself, about the one so funny that whoever reads it dies laughing:
+[`joke.svg`](joke.svg), a sheet that laughs, stands in its row.
+
+| | The sheet | The line below (`.answer`) |
+|---|---|---|
+| Switched on | laughs for 0.8 s (`data-state="laughing"`), then its text is blacked out (`locked`) | *Saved. The funniest joke in the world is locked away. Nobody was hurt.* / `Gespeichert. Der tödlichste Witz der Welt ist weggesperrt. Es gab keine Verletzten.` |
+| Switched off | open again (`open`) | *Saved. Careful, a deadly joke: read one word at a time.* / `Gespeichert. Vorsicht, tödlicher Witz: nur Wort für Wort lesen.` |
+
+It is saved at once, not after the laugh. Whoever wants less motion gets no
+laugh. When saving fails the switch goes back, with a plain sentence.
+
+![Setup page of Dead Parrot with the switch on the right](images/dead-parrot-setup.png)
 
 ## Entry in the sidebar of Home Assistant
 
@@ -362,7 +377,7 @@ there. Every extension has a one-colour symbol with the motif of its icon, in
   is Dead Parrot: it flies when all is in order, sits for a notice and hangs for
   a problem. It also puts the number of entries under *Needs you* behind its
   name, *Dead Parrot (1)*, because a pose alone explains nothing to somebody
-  new.
+  new. Without humour there are plain symbols, see [Humour](#humour).
 - **No script that changes the structure of the sidebar.** It would break with
   an update of Home Assistant.
 

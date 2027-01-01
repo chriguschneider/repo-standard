@@ -80,6 +80,20 @@ function draw() {
   ${PARTS.map(([id, fn, cls, h, p]) => `<h2 id="${id}">${h}</h2><p class="lead">${p}</p>${fn ? plate(fn, cls) : duo()}`).join('')}</div>`;
 }
 document.addEventListener('input', (e) => { if (e.target.type === 'range') e.target.style.setProperty('--filled', `${e.target.value}%`); });
+function toggleHumour() {
+  const on = !plain, all = (q, fn) => document.querySelectorAll(q).forEach(fn);
+  const state = (x) => all('.joke', (j) => { j.dataset.state = x; });
+  plain = on;
+  all('[data-humour]', (b) => b.setAttribute('aria-checked', on));
+  const done = () => {
+    state(on ? 'locked' : 'open');
+    all('.row:has([data-humour]) + .answer span', (a) => { a.textContent = LAST_JOKE[on]; });
+    all('.side', (n) => { n.outerHTML = sidebar(page); });
+  };
+  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  state('laughing');
+  setTimeout(done, 800);
+}
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -87,6 +101,7 @@ document.addEventListener('click', (e) => {
   if (set) dark = b === set.lastElementChild;
   else if (b.dataset.page) { page = b.dataset.page; tab = 'today'; }
   else if (b.dataset.tab || b.dataset.open) tab = b.dataset.tab || b.dataset.open;
+  else if ('humour' in b.dataset) return toggleHumour();
   else if (b.getAttribute('role') === 'switch') return b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
   else if (b.getAttribute('role') === 'radio') return [...b.parentElement.children].forEach((x) => x.setAttribute('aria-checked', x === b));
   else if (b.hasAttribute('aria-pressed')) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
