@@ -1,5 +1,7 @@
-// Cunning Plan: the calendar page as built (hass-cunning-plan, master 1fb8f34).
-// The texts are those of its code; people, events and times are invented.
+// Cunning Plan. Calendar and Today as built (hass-cunning-plan, master 1fb8f34),
+// with the texts of its code. Setup and the first start as approved on 2027-01-01,
+// not built yet; hiding the entry per person is not tried yet (README, Settings).
+// People, events and times are invented.
 {
 /* ----- people and calendars ----- */
 const WHO = { ...PEOPLE, W: [t('Paper collection', 'Papiersammlung'), '#6d4c41', 'calendar'] };
@@ -122,69 +124,18 @@ const answeredBody = (n) => stat('today-free', 'notice', t('Two events at the sa
 const freeBody = () => stat('today', 'ok', t('No events today', 'Heute keine Termine'), quip('Hakuna Matata', 'Hakuna Matata'), t('Tomorrow: 5 events', 'Morgen: 5 Termine')) + tomorrow();
 
 /* ----- Setup ----- */
-const head = (title, add) => `<div class="top"><h2>${title}</h2><button class="button outlined" data-open="${add[1]}">${s('plus')}<span>${add[0]}</span></button></div>`;
-const go = (lead, a, b, to, end = '') => `<button class="row"${to ? ` data-open="${to}"` : ''}>${lead}<span class="text"><strong>${a}</strong><span class="small">${b}</span></span>${end}${more}</button>`;
-const typeSummary = (routine, field) => `${routine ? `${t('Daily routine', 'Alltag')} · ` : ''}${field || t('No fields', 'Keine Felder')}`;
-const typeList = () => head(t('Event types', 'Terminarten'), [t('Add type', 'Art hinzufügen'), 'type']) + TYPES.map(([sym, c, name, routine, field]) => go(kind(sym, c), name, typeSummary(routine, field), 'type')).join('');
-const CAL_ROWS = [
-  ['A', 'Alex', t('Person: Alex', 'Person: Alex')], ['S', 'Sam', t('Person: Sam', 'Person: Sam')], ['M', 'Mia', t('Person: Mia', 'Person: Mia')],
-  ['F', WHO.F[0], t('Calendar (local_calendar), create, change and delete', 'Kalender (local_calendar), anlegen, ändern und löschen')],
-  ['W', t('Paper collection', 'Papiersammlung'), t('Calendar (waste_collection_schedule), read only', 'Kalender (waste_collection_schedule), nur lesen')],
-];
-const calRow = ([k, name, sub], pale = '') => go(ring(k, 'frame-ring'), name, sub, 'calendar-edit', `<span class="dot" style="background:${WHO[k]?.[1]}"></span>`).replace('class="row"', `class="row cut-row ${pale}"`);
-const calList = () => head(t('Calendars and people', 'Kalender und Personen'), [t('Add', 'Hinzufügen'), 'calendar-edit']) + CAL_ROWS.map((r) => calRow(r)).join('')
-  + `<h3 class="sub">${t('Not shown', 'Nicht angezeigt')}</h3>${calRow(['W', t('Holidays', 'Feiertage'), t('Google calendar, read only', 'Google-Kalender, nur lesen')], 'pale')}<p class="small sub">${t('A Local Calendar can be imported on the integration page.', 'Ein Local Calendar lässt sich auf der Seite der Integration importieren.')}</p>${btn(t('Open the integration page', 'Seite der Integration öffnen'), 'plain')}`;
 const linkRow = (who, name, other) => `<div class="row">${rings(who)}<span class="text"><strong>${name}</strong><span class="small">${t(`Same as "${other[0]}"`, `Gleich wie „${other[1]}“`)}</span></span>${only('link-variant', t('Separate', 'Trennen'))}</div>`;
 const links = () => `<div class="box notice question" role="group" aria-label="${t('Same event?', 'Derselbe Termin?')}"><div class="top"><span class="line">${mark('notice', 1)}<h3>${t('Same event?', 'Derselbe Termin?')}</h3></span><span class="small">${t('1 of 2', '1 von 2')}</span></div><p>${t('"Gymnastics" · Sam · Mon, Jan 18, 17:00 – 18:00', '„Turnen“ · Sam · Mo, 18. Jan., 17:00 – 18:00')}</p><p>${t('"Sam sport" · Family · Mon, Jan 18, 17:00 – 18:00', '„Sam Sport“ · Familie · Mo, 18. Jan., 17:00 – 18:00')}</p>${acts(btn(t('Link them', 'Verknüpfen'), 'main'), btn(t('Not the same', 'Nicht derselbe'), 'plain'))}</div>`
   + linkRow('AF', t('Swimming', 'Schwimmen'), ['Swimming Alex', 'Schwimmen Alex']) + linkRow('SF', t('Swimming', 'Schwimmen'), ['Swimming Sam', 'Schwimmen Sam']);
-const LINKS = t('Linked with other calendars', 'Mit anderen Kalendern verknüpft');
 const ROUTINE = t('Daily routine', 'Alltag');
-const routine = () => `<p class="small">${t('These repeat nearly every day. Month and list sum them up in one line, and Needs you does not ask about them.', 'Das wiederholt sich fast jeden Tag. Monat und Liste fassen es in einer Zeile zusammen, und „Braucht dich“ fragt nicht danach.')}</p>${TYPES.map(([sym, c, name, on]) => `<div class="row">${kind(sym, c)}<span class="text">${name}</span><button class="switch" role="switch" aria-checked="${!!on}" aria-label="${name}"></button></div>`).join('')}`;
-const inline = (label, control, note = '') => `<div class="inline"><span><strong>${label}</strong>${note ? `<span class="small">${note}</span>` : ''}</span>${control}</div>`;
-const pageBox = () => `<div class="fields">${inline(t('Opens with', 'Öffnet mit'), choice([t('Calendar', 'Kalender'), t('Today', 'Heute')]))}${inline(t('Who may change the settings', 'Wer die Einstellungen ändern darf'), choice([t('Only administrators', 'Nur Administratoren'), t('Everyone', 'Alle')]), t('Everyone who may change events', 'Alle, die Termine ändern dürfen'))}${inline(t('Name in the sidebar', 'Name in der Seitenleiste'), `<input class="text-input" placeholder="${t('Calendar', 'Kalender')}" aria-label="${t('Name in the sidebar', 'Name in der Seitenleiste')}">`)}</div>${btn(t('More on the integration page: sidebar, deleting, import', 'Mehr auf der Seite der Integration: Seitenleiste, Löschen, Import'), 'plain wrap')}<div class="humour-line">${humour()}<p class="answer" role="status"><span></span></p></div>`;
-const PAGE_NAME = t('Page', 'Seite');
-const sections = (n) => (n
-  ? box('', [['shape', t('Event types', 'Terminarten'), t('6 event types', '6 Arten'), 'types'], ['calendar-account', t('Calendars and people', 'Kalender und Personen'), t('6 calendars', '6 Kalender'), 'calendars'], ['link-variant', LINKS, t('Same events in several calendars', 'Gleiche Termine in mehreren Kalendern'), 'links'], ['repeat', ROUTINE, t('2 of 6 event types', '2 von 6 Arten'), 'routine'], ['page-layout-header', PAGE_NAME, t('Opens with: Calendar', 'Öffnet mit: Kalender'), 'page']].map(([sym, a, b, to]) => go(round(sym), a, b, `setup-${to}`)).join(''), 'wide')
-  : box('', typeList(), 'wide') + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide'));
-const backHead = (title, to = 'setup', end = '') => wayBack(to, title, end);
-const section = (title, body) => () => backHead(title) + box('', body(), 'wide');
-
-/* the editors of a type and of a calendar */
-// Shown instead of the list where both do not fit beside each other (cunning-plan.css).
-const pagedHead = (title, to) => wayBack('setup', title, save(to)).replace('class="way-back wide"', 'class="way-back wide paged"');
 const SYMBOLS_SHOWN = [
   ['soccer', t('Football', 'Fussball')], ['swim', t('Swimming', 'Schwimmen')], ['piano', t('Piano', 'Klavier')], ['school', t('School', 'Schule')], ['bookshelf', t('Library', 'Bibliothek')], ['music-note', t('Music', 'Musik')], ['walk', t('Walk', 'Spaziergang')], ['home', t('Home', 'Zuhause')], ['bed', t('Bed', 'Bett')], ['weather-night', t('Night', 'Nacht')], ['silverware-fork-knife', t('Meal', 'Essen')], ['account-group', t('Meeting', 'Besprechung')], ['star', t('Star', 'Stern')], ['laptop', t('Laptop computer', 'Notebook')], ['teddy-bear', t('Toy', 'Spielzeug')], ['flower', t('Flower', 'Blume')], ['washing-machine', t('Laundry', 'Wäsche')], ['account', t('Person', 'Mensch')],
 ];
 const COLORS = ['#c2185b', '#c62828', '#d84315', '#b26a00', '#2e7d32', '#00796b', '#1565c0', '#5e4bb5', '#6d4c41', '#546e7a'];
 const picker = (sym, color) => `<input class="search" placeholder="${t('Search symbols, for example ball', 'Symbole suchen, zum Beispiel Ball')}" aria-label="${t('Search symbols, for example ball', 'Symbole suchen, zum Beispiel Ball')}"><div class="symbols" role="radiogroup">${SYMBOLS_SHOWN.map(([x, label]) => `<button role="radio" aria-checked="${x === sym}" aria-label="${label}" style="--c:${color}">${s(x)}</button>`).join('')}</div>`;
 const colors = (color) => `<div class="colors" role="radiogroup">${COLORS.map((c) => `<button role="radio" aria-checked="${c === color}" aria-label="${c}"><i style="background:${c}"></i></button>`).join('')}<button role="radio" aria-checked="false" aria-label="${t('Other color', 'Andere Farbe')}"><i class="rainbow"></i></button></div>`;
-const toggle = (label, note, on, lead = '') => `<div class="row">${lead}<span class="text"><strong>${label}</strong>${note ? `<span class="small">${note}</span>` : ''}</span><button class="switch" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`;
-const part = (n, title, body) => `<div class="${n ? 'box' : 'part'}">${title ? `<h3>${title}</h3>` : ''}${body}</div>`;
-const formActions = (n, back) => `<div class="actions end"><button class="button quiet" data-open="${back}">${t('Cancel', 'Abbrechen')}</button>${n ? '' : `<button class="button main" data-open="${back}">${t('Save', 'Speichern')}</button>`}</div>`;
-const save = (to) => `<button class="button main" data-open="${to}">${t('Save', 'Speichern')}</button>`;
-const typeForm = (n) => part(n, '', `<label class="field"><span>Name</span><input value="${t('Piano', 'Klavier')}"></label>`)
-  + part(n, t('Fields', 'Felder'), `<div class="chips"><button class="chip" aria-pressed="false">${t('Teacher', 'Lehrperson')}</button><button class="chip">${s('plus')}${t('Add field', 'Feld hinzufügen')}</button></div>`)
-  + part(n, '', toggle(t('Daily routine', 'Alltag'), t('Summed up in month and list, never asked about in Needs you', 'In Monat und Liste zusammengefasst, nie in „Braucht dich“ nachgefragt'), false))
-  + part(n, '', toggle(t('Done when it is over', 'Erledigt, wenn es vorbei ist'), t('Nobody has to confirm it', 'Niemand muss es bestätigen'), false))
-  + part(n, '', `<label class="row"><span class="text"><strong>${t('Presence', 'Anwesenheit')}</strong><span class="small">${t('What it says about being at home', 'Was der Termin über das Zuhausesein sagt')}</span></span><select class="pill-select"><option>${t('Away', 'Unterwegs')}</option><option>${t('Says nothing', 'Sagt nichts')}</option><option>${t('At home', 'Zuhause')}</option></select></label>`)
-  + part(n, t('Allowed in', 'Erlaubt in'), ['A', 'S', 'M'].map((k) => toggle(WHO[k][0], '', k !== 'M', ring(k, 'frame-ring'))).join(''));
-const typeEditor = (n) => {
-  const title = t('Edit Piano', 'Klavier bearbeiten');
-  if (n) return backHead(title, 'setup-types', save('setup-types')) + `<div class="wide editor">${part(n, '', `<div class="line">${kind('piano', '#c2185b')}<h3>${t('Symbol and color', 'Symbol und Farbe')}</h3></div>${picker('piano', '#c2185b')}${colors('#c2185b')}`)}${typeForm(n)}${formActions(n, 'setup-types')}</div>`;
-  return pagedHead(title, 'setup') + `<section class="box wide layout"><div class="list-side">${typeList()}</div><div class="editor two"><div><div class="line">${kind('piano', '#c2185b')}<h3>${title}</h3></div><span class="small">${t('Symbol', 'Symbol')}</span>${picker('piano', '#c2185b')}<span class="small">${t('Color', 'Farbe')}</span>${colors('#c2185b')}</div><div>${typeForm(n)}${formActions(n, 'setup')}</div></div></section>` + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
-};
-const calForm = (n) => part(n, '', toggle(t('Show on the page', 'Auf der Seite zeigen'), '', true) + acts(btn(t('Move up', 'Nach oben'), '', 'chevron-up'), btn(t('Move down', 'Nach unten'), '', 'chevron-down')))
-  + part(n, '', '<label class="field"><span>Name</span><input value="Alex"></label>')
-  + part(n, '', `<label class="field"><span>Person</span><select><option>Alex</option><option>${t('No person', 'Keine Person')}</option></select></label>`)
-  + part(n, t('Event types', 'Terminarten'), `${choice([t('All', 'Alle'), t('Only certain ones', 'Nur bestimmte')], 1)}<div class="chips types-chips">${TYPES.map(([, , name], i) => `<button class="chip" aria-pressed="${i < 5}">${name}</button>`).join('')}</div><label class="field"><span>${t('Type for events from Home Assistant’s own dialog', 'Art für Termine aus dem Dialog von Home Assistant')}</span><select><option>${t('None', 'Keine')}</option><option>${t('School', 'Schule')}</option></select></label>`);
-const calLooks = () => `<span class="small">${t('Symbol', 'Symbol')}</span><p class="small">${t('Only used without a person', 'Nur ohne Person verwendet')}</p>${picker('account', '#c2185b')}<span class="small">${t('Color', 'Farbe')}</span>${colors('#c2185b')}${btn(t('No color', 'Keine Farbe'))}`;
-const calEditor = (n) => {
-  const title = t('Edit Alex', 'Alex bearbeiten');
-  if (n) return backHead(title, 'setup-calendars', save('setup-calendars')) + `<div class="wide editor">${part(n, '', calLooks())}${calForm(n)}${formActions(n, 'setup-calendars')}</div>`;
-  return pagedHead(title, 'setup') + box('', typeList(), 'wide') + `<section class="box wide layout"><div class="list-side">${calList()}</div><div class="editor two"><div><h3>${title}</h3>${calLooks()}</div><div>${calForm(n)}${formActions(n, 'setup')}</div></div></section>` + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
-};
 
-/* ===== proposal: Setup as areas, list and one thing, and step by step ===== */
+/* ===== Setup: areas, list and one thing, and step by step ===== */
 const PERSONS = ['Alex', 'Sam', 'Mia', 'Robin', 'Kim'];
 const COLOR_OF = { Alex: '#c2185b', Sam: '#00796b', Mia: '#5e4bb5', Robin: '#b26a00', Kim: '#1565c0' };
 const face = (n) => `<span class="ring frame-ring" style="--c:${COLOR_OF[n]}">${n[0]}</span>`;
@@ -285,11 +236,13 @@ const newThisPage = () => thisPage({
     + setting('', t('Who may change the settings', 'Wer die Einstellungen ändern darf'), t('Only an administrator can change this. Everyone means all who may change events.', 'Das kann nur ein Administrator ändern. Alle heisst: wer Termine ändern darf.'), choice([t('Administrators', 'Admins'), t('Everyone', 'Alle')]))
     + goTo('', t('More in Home Assistant', 'Mehr in Home Assistant'), t('Delete, import', 'Löschen, Import'), 'setup'),
 });
-const VIEWERS = () => [['Robin', t('administrator', 'Administrator'), null], ['Kim', '', true], ['Alex', '', true], ['Sam', '', true], ['Mia', '', true], [t('Kitchen tablet', 'Küchen-Tablet'), '', false]];
-const viewerMark = (n) => (COLOR_OF[n] ? face(n) : `<span class="ring frame-ring" style="--c:#546e7a">T</span>`);
-const viewers = () => VIEWERS().map(([n, note, on]) => (on == null ? row(viewerMark(n), n, note, val(t('always', 'immer'))) : setting(viewerMark(n), n, note, sw(on)))).join('');
-const NOT_A_LOCK = () => t('Switched off only takes the entry out of the sidebar. It does not lock anything: who knows the address can still open the page.', 'Ausschalten nimmt nur den Eintrag aus der Seitenleiste. Es sperrt nichts: Wer die Adresse kennt, kann die Seite weiter öffnen.');
-const newSeers = () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + box('', viewers() + `<p class="small sub">${NOT_A_LOCK()}</p>` + saved(), 'wide');
+// Rows for `seers()` of core.js.
+const viewers = () => seers(
+  [face('Robin'), 'Robin', t('administrator', 'Administrator'), null],
+  ...['Kim', 'Alex', 'Sam', 'Mia'].map((n) => [face(n), n, '', true]),
+  [`<span class="ring frame-ring" style="--c:#546e7a">T</span>`, t('Kitchen tablet', 'Küchen-Tablet'), '', false],
+);
+const newSeers = () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + viewers().replace('<section class="box ">', '<section class="box wide">') + saved();
 const sidebarName = () => wayBack('setup', t('Name in the sidebar', 'Name in der Seitenleiste')) + form('setup', field(t('Name in the sidebar', 'Name in der Seitenleiste'), '', t('Empty means “Calendar” in the language of each user.', 'Leer heisst «Kalender», in der Sprache jedes Benutzers.')));
 
 /* the overview */
@@ -337,7 +290,7 @@ const start = (n, at) => {
     return top + question(t('How should the page show up?', 'Wie soll die Seite erscheinen?'),
       t('It is in the sidebar already. The standard calendar is only replaced when you finish.', 'In der Seitenleiste steht sie schon. Der Standardkalender wird erst am Schluss ersetzt.'),
       `<label class="field"><span>${t('Name in the sidebar', 'Name in der Seitenleiste')}</span><input value="${t('Calendar', 'Kalender')}"></label>` + replaceRow()
-      + heading(t('Who sees the entry?', 'Wer sieht den Eintrag?'), viewers() + `<p class="small">${NOT_A_LOCK()}</p>`),
+      + heading(t('Who sees the page?', 'Wer sieht die Seite?'), viewers().replace(/^<section class="box ">|<\/section>$/g, '')),
       stepActs(step, all, 'start', { optional: true }));
   }
   const done = (sym, a, b, to) => row(round(sym), a, b, opens(to, t('Change', 'Ändern')));
@@ -352,7 +305,6 @@ const start = (n, at) => {
 /* the first time: nothing to show yet */
 const firstTime = () => `<section class="box wide empty">${icon('hass-cunning-plan')}<h2>${t('No calendar yet', 'Noch kein Kalender')}</h2><p>${t('Four steps. You can stop at any time and go on later.', 'Vier Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions">${opens('start-1', t('Step by step', 'Schritt für Schritt'), 'main')}${opens('setup', t('Do it myself', 'Selber einrichten'))}</div></section>`;
 
-const see = (to, text) => `<button class="button plain" data-open="${to}">${text}</button>`;
 const NEW_ACTION = {
   // "New event" in the head or floating opens the quick form on Calendar.
   click(e) {
@@ -361,19 +313,8 @@ const NEW_ACTION = {
     return true;
   },
 };
-const proposal = {
-  date: '2027-01-01',
-  title: t('Setup: areas and step by step', 'Einrichten: Bereiche und Schritt für Schritt'),
-  changes: [
-    t('Setup shows the areas as rows, then the list, then the single thing. One row per setting, each works at once. Only something new, and name, symbol and color, have Save and Cancel.', 'Einrichten zeigt die Bereiche als Zeilen, dann die Liste, dann das einzelne Ding. Eine Zeile pro Einstellung, jede gilt sofort. Nur Neues sowie Name, Symbol und Farbe haben Speichern und Abbrechen.'),
-    `${t('New: step by step, in four steps: people, existing calendars, event types, this page.', 'Neu: Schritt für Schritt in vier Schritten: Personen, vorhandene Kalender, Terminarten, diese Seite.')} ${see('start-1', t('Look at it', 'Ansehen'))}`,
-    `${t('New: the first time, Calendar and Today offer the steps. It shows as long as there is no calendar to show.', 'Neu: Beim ersten Start bieten Kalender und Heute die Schritte an, solange es keinen Kalender zu zeigen gibt.')} ${see('empty', t('Look at it', 'Ansehen'))}`,
-    t('“Show in the sidebar” and “Replace the standard calendar” are on the page. Today they are only under Configure on the integration page.', '«In der Seitenleiste zeigen» und «Den Standardkalender ersetzen» stehen auf der Seite. Heute gibt es sie nur unter Konfigurieren auf der Seite der Integration.'),
-    t('Technical note: hiding the entry per person has not been tried yet. It uses a list of Home Assistant that is no public interface. It tidies the sidebar and is no protection.', 'Technischer Hinweis: Das Ausblenden pro Person ist noch nicht getestet. Es nutzt eine Liste von Home Assistant, die keine öffentliche Schnittstelle ist. Es räumt die Seitenleiste auf und ist kein Schutz.'),
-    t('Not there today and needed for the steps: ready-made event types, remembering the step and whether setup is finished.', 'Gibt es heute noch nicht und braucht es für die Schritte: fertige Terminarten zum Ankreuzen, das Merken des Schritts und ob die Einrichtung fertig ist.'),
-    t('Deleting and importing stay in Home Assistant, as today.', 'Löschen und Importieren bleiben wie heute in Home Assistant.'),
-  ],
-  tabs: [
+extension('cunning-plan', {
+  name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', sideName: t('Calendar', 'Kalender'), action: t('New event', 'Neuer Termin'), tabs: [
     { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
     { id: 'today', sym: 'calendar-check', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
     { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: overview },
@@ -401,27 +342,5 @@ const proposal = {
     { id: 'start', of: 'setup', body: start },
   ],
   on: NEW_ACTION,
-};
-
-extension('cunning-plan', {
-  name: 'Cunning Plan', icon: 'hass-cunning-plan', side: 'cunning-plan', sideName: t('Calendar', 'Kalender'), action: t('New event', 'Neuer Termin'), tabs: [
-    { id: 'calendar', sym: 'calendar-month', name: t('Calendar', 'Kalender'), body: (n) => cardPage(n) },
-    { id: 'today', sym: 'calendar-check', name: t('Today', 'Heute'), count: NEEDS.length, body: todayBody },
-    { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: sections },
-    { id: 'event', of: 'calendar', body: (n) => sheet(n, details) },
-    { id: 'new', of: 'calendar', body: (n) => sheet(n, quick) },
-    { id: 'list', of: 'calendar', body: listPage },
-    { id: 'today-answered', of: 'today', body: answeredBody },
-    { id: 'today-free', of: 'today', body: freeBody },
-    { id: 'setup-types', of: 'setup', body: section(t('Event types', 'Terminarten'), typeList) },
-    { id: 'setup-calendars', of: 'setup', body: section(t('Calendars and people', 'Kalender und Personen'), calList) },
-    { id: 'setup-links', of: 'setup', body: section(LINKS, links) },
-    { id: 'setup-routine', of: 'setup', body: section(ROUTINE, routine) },
-    { id: 'setup-page', of: 'setup', body: section(PAGE_NAME, pageBox) },
-    { id: 'type', of: 'setup', body: typeEditor },
-    { id: 'calendar-edit', of: 'setup', body: calEditor },
-  ],
-  on: NEW_ACTION,
-  proposal,
 });
 }
