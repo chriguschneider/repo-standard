@@ -1,1 +1,58 @@
-/* Dead Parrot: own styles, all nested in .ext-dead-parrot. None yet. */
+/* Dead Parrot: only what the building blocks in design.css do not have. */
+.ext-dead-parrot {
+  .sub { font-size: 15px; padding-top: 8px; }
+  .sub + .row { border-top: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  /* A row with buttons and details: they go below when there is no room. */
+  .row.entry { flex-wrap: wrap; }
+  .row.entry > .text { min-width: 130px; overflow-wrap: anywhere; }
+  .row.done > :is(.text, .mark, .sym) { opacity: .6; }
+  .sym { flex: none; color: var(--secondary-text-color); }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-left: auto; }
+  .saved { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--secondary-text-color); }
+  .saved .symbol { width: 16px; height: 16px; }
+  .more-in { flex-basis: 100%; min-width: 0; padding: var(--s2) var(--s3); border-radius: var(--part); background: var(--soft); }
+  .more-in .button { white-space: normal; }
+  .devlink { display: block; width: 100%; min-height: var(--tap); padding: 4px 0; color: var(--accent-text); overflow-wrap: anywhere; }
+  .devlink .small { display: block; }
+  .ask { display: grid; gap: var(--s2); flex-basis: 100%; padding: var(--s3); border: 1px solid var(--divider-color); border-radius: var(--part); background: var(--card-background-color); }
+  .ask .actions { justify-content: flex-end; }
+  .actions.end { justify-content: flex-end; align-items: center; }
+  .say { padding: 8px 0; }
+  .muted-line { text-align: center; }
+  .muted-line button { min-height: var(--tap); padding: 0 8px; font-size: 13px; color: var(--accent-text); }
+
+  /* Dropouts per hour. */
+  .drops { display: flex; align-items: flex-end; gap: 2px; height: 84px; margin-top: 8px; border-bottom: 1px solid var(--field-line); }
+  .drops > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--secondary-text-color); }
+  .drops u { width: 100%; border-radius: 4px 4px 0 0; }
+  .drops u:not(.unknown-area) { background: var(--problem); }
+  .drops u.unknown-area { height: 60px; border-radius: 0; }
+  .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--secondary-text-color); }
+  .nodata { padding-top: 8px; }
+
+  /* A room of the house: one square per device, its details below its row. */
+  .floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - 4px)), 1fr)); grid-auto-flow: row dense; gap: var(--s2); }
+  .tile { display: flex; flex-direction: column; min-width: 0; min-height: 76px; padding: var(--s2) 12px; border: 1px solid var(--divider-color); border-radius: var(--part); }
+  .tile:is(.problem, .notice) { border-color: transparent; }
+  .tile[aria-expanded="true"] { border: 2px solid var(--accent-text); padding: 7px 11px; }
+  .tile .head { display: flex; justify-content: space-between; gap: var(--s2); overflow-wrap: anywhere; font-weight: 600; }
+  .tile .head span + span { flex: none; font-weight: 400; }
+  .squares { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .squares i, .squares-legend i { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--soft-strong); }
+  .squares i.q-now, .squares-legend i.q-now { background: var(--problem); }
+  .squares i.q-soon, .squares-legend i.q-soon { background: var(--notice); }
+  .squares i.q-know, .squares-legend i.q-know { background: var(--secondary-text-color); }
+  .squares i.q-unknown, .squares-legend i.q-unknown { background: none; border: 2px dashed var(--secondary-text-color); }
+  .squares-legend { padding: 0 4px; }
+  .here { grid-column: 1 / -1; padding: var(--s3); border-radius: var(--part); background: var(--soft); }
+
+  /* Setup. */
+  .backline { display: flex; align-items: center; gap: var(--s2); }
+  .check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); }
+  .check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+  .check .small { display: block; }
+  .picklist { max-height: 280px; overflow: auto; padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
+  .time { font: inherit; color: inherit; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
+  .more-in .field { padding: var(--s2) 0; }
+}
