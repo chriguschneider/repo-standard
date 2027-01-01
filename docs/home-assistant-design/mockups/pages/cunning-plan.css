@@ -162,8 +162,6 @@
   .search { width: 100%; margin: 8px 0; border: 0; border-radius: 99px; background: var(--soft); }
   .pill-select { border: 0; border-radius: 99px; background: var(--soft); }
   .humour-line { margin-top: 12px; border-top: 1px solid var(--divider-color); }
-  .back { display: flex; align-items: center; gap: 8px; }
-  .back h2 { flex: 1; min-width: 0; }
   .editor { display: grid; gap: 12px; align-content: start; min-width: 0; }
   .editor h3, .part h3, .box > h3 { font-size: 16px; margin-bottom: 8px; }
   .content > .layout { display: flex; padding: 0; }

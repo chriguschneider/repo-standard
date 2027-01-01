@@ -146,7 +146,7 @@ const PAGE_NAME = t('Page', 'Seite');
 const sections = (n) => (n
   ? box('', [['shape', t('Event types', 'Terminarten'), t('6 event types', '6 Arten'), 'types'], ['calendar-account', t('Calendars and people', 'Kalender und Personen'), t('6 calendars', '6 Kalender'), 'calendars'], ['link-variant', LINKS, t('Same events in several calendars', 'Gleiche Termine in mehreren Kalendern'), 'links'], ['repeat', ROUTINE, t('2 of 6 event types', '2 von 6 Arten'), 'routine'], ['page-layout-header', PAGE_NAME, t('Opens with: Calendar', 'Öffnet mit: Kalender'), 'page']].map(([sym, a, b, to]) => go(round(sym), a, b, `setup-${to}`)).join(''), 'wide')
   : box('', typeList(), 'wide') + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide'));
-const backHead = (title, to = 'setup', end = '') => `<div class="wide back">${`<button class="button round-only" data-open="${to}" aria-label="${t('Back', 'Zurück')}">${s('arrow-left')}</button>`}<h2>${title}</h2>${end}</div>`;
+const backHead = (title, to = 'setup', end = '') => wayBack(to, title, end);
 const section = (title, body) => () => backHead(title) + box('', body(), 'wide');
 
 /* the editors of a type and of a calendar */

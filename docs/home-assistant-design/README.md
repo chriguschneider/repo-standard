@@ -228,7 +228,11 @@ its own.
 is set; it opens over the full page with a way back. At the right what concerns
 the page itself. Same order in every extension.
 
-![Setup page of Lares](images/lares-setup.png)
+![Setup page of Dead Parrot: the areas at the left, at the right this page with the switch for humour](images/dead-parrot-setup.png)
+
+**A page behind a tab** starts with the way back, `.way-back`: the round button
+with `mdi:arrow-left`, then the title, at the end at most one fact or button.
+The tab it came from stays active.
 
 **Width.** Head and content are at most 1240 px wide, in the middle and on the
 same line, in one column on a narrow screen. A calendar may use the whole width
@@ -374,8 +378,6 @@ It is a joke itself, about the one so funny that whoever reads it dies laughing:
 It is saved at once, not after the laugh. Whoever wants less motion gets no
 laugh. When saving fails the switch goes back, with a plain sentence.
 
-![Setup page of Dead Parrot with the switch on the right](images/dead-parrot-setup.png)
-
 ## Entry in the sidebar of Home Assistant
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/entries-dark.png"><img src="images/entries.png" alt="The one-colour symbols of the five extensions"></picture>
@@ -458,7 +460,8 @@ extension('lares', {
 
 - **One open proposal per extension**, with the full list of its tabs. A tab is
   `{ id, sym, name, body }`, a page behind a tab `{ id, of, body }`. A proposal
-  can have its own `action`, the main button.
+  can have its own `action`, the main button; its symbol is a plus, or
+  `actionSym`. The way back is `wayBack(to, title, end)`.
 - **Every extension changes only its own files**, and adds symbols to
   `symbols.js`. Shared building blocks,
   `design.css` and `core.js` are changed by the owner of this document only.
