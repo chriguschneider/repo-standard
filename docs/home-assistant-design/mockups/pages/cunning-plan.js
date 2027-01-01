@@ -150,6 +150,8 @@ const backHead = (title, to = 'setup', end = '') => wayBack(to, title, end);
 const section = (title, body) => () => backHead(title) + box('', body(), 'wide');
 
 /* the editors of a type and of a calendar */
+// Shown instead of the list where both do not fit beside each other (cunning-plan.css).
+const pagedHead = (title, to) => wayBack('setup', title, save(to)).replace('class="way-back wide"', 'class="way-back wide paged"');
 const SYMBOLS_SHOWN = [
   ['soccer', t('Football', 'Fussball')], ['swim', t('Swimming', 'Schwimmen')], ['piano', t('Piano', 'Klavier')], ['school', t('School', 'Schule')], ['bookshelf', t('Library', 'Bibliothek')], ['music-note', t('Music', 'Musik')], ['walk', t('Walk', 'Spaziergang')], ['home', t('Home', 'Zuhause')], ['bed', t('Bed', 'Bett')], ['weather-night', t('Night', 'Nacht')], ['silverware-fork-knife', t('Meal', 'Essen')], ['account-group', t('Meeting', 'Besprechung')], ['star', t('Star', 'Stern')], ['laptop', t('Laptop computer', 'Notebook')], ['teddy-bear', t('Toy', 'Spielzeug')], ['flower', t('Flower', 'Blume')], ['washing-machine', t('Laundry', 'Wäsche')], ['account', t('Person', 'Mensch')],
 ];
@@ -169,7 +171,7 @@ const typeForm = (n) => part(n, '', `<label class="field"><span>Name</span><inpu
 const typeEditor = (n) => {
   const title = t('Edit Piano', 'Klavier bearbeiten');
   if (n) return backHead(title, 'setup-types', save('setup-types')) + `<div class="wide editor">${part(n, '', `<div class="line">${kind('piano', '#c2185b')}<h3>${t('Symbol and color', 'Symbol und Farbe')}</h3></div>${picker('piano', '#c2185b')}${colors('#c2185b')}`)}${typeForm(n)}${formActions(n, 'setup-types')}</div>`;
-  return `<section class="box wide layout"><div class="list-side">${typeList()}</div><div class="editor two"><div><div class="line">${kind('piano', '#c2185b')}<h3>${title}</h3></div><span class="small">${t('Symbol', 'Symbol')}</span>${picker('piano', '#c2185b')}<span class="small">${t('Color', 'Farbe')}</span>${colors('#c2185b')}</div><div>${typeForm(n)}${formActions(n, 'setup')}</div></div></section>` + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
+  return pagedHead(title, 'setup') + `<section class="box wide layout"><div class="list-side">${typeList()}</div><div class="editor two"><div><div class="line">${kind('piano', '#c2185b')}<h3>${title}</h3></div><span class="small">${t('Symbol', 'Symbol')}</span>${picker('piano', '#c2185b')}<span class="small">${t('Color', 'Farbe')}</span>${colors('#c2185b')}</div><div>${typeForm(n)}${formActions(n, 'setup')}</div></div></section>` + box('', calList(), 'third') + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
 };
 const calForm = (n) => part(n, '', toggle(t('Show on the page', 'Auf der Seite zeigen'), '', true) + acts(btn(t('Move up', 'Nach oben'), '', 'chevron-up'), btn(t('Move down', 'Nach unten'), '', 'chevron-down')))
   + part(n, '', '<label class="field"><span>Name</span><input value="Alex"></label>')
@@ -179,7 +181,7 @@ const calLooks = () => `<span class="small">${t('Symbol', 'Symbol')}</span><p cl
 const calEditor = (n) => {
   const title = t('Edit Alex', 'Alex bearbeiten');
   if (n) return backHead(title, 'setup-calendars', save('setup-calendars')) + `<div class="wide editor">${part(n, '', calLooks())}${calForm(n)}${formActions(n, 'setup-calendars')}</div>`;
-  return box('', typeList(), 'wide') + `<section class="box wide layout"><div class="list-side">${calList()}</div><div class="editor two"><div><h3>${title}</h3>${calLooks()}</div><div>${calForm(n)}${formActions(n, 'setup')}</div></div></section>` + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
+  return pagedHead(title, 'setup') + box('', typeList(), 'wide') + `<section class="box wide layout"><div class="list-side">${calList()}</div><div class="editor two"><div><h3>${title}</h3>${calLooks()}</div><div>${calForm(n)}${formActions(n, 'setup')}</div></div></section>` + box(LINKS, links(), 'third') + box(ROUTINE, routine(), 'third') + box(PAGE_NAME, pageBox(), 'wide');
 };
 
 extension('cunning-plan', {
