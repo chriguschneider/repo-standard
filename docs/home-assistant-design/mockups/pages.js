@@ -14,6 +14,8 @@ const btn = (text, cls = '', sym = '') => `<button class="button ${cls}">${sym ?
 const only = (sym, label, cls = '') => `<button class="button round-only ${cls}" aria-label="${label}">${s(sym)}</button>`;
 const acts = (...b) => `<div class="actions">${b.join('')}</div>`;
 const sw = (on) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${t('On or off', 'Ein oder aus')}"></button>`;
+const slide = (v, label) => `<input type="range" min="0" max="100" value="${v}" style="--filled:${v}%" aria-label="${label}">`;
+const answer = (text, bad) => `<p class="answer ${bad ? 'problem' : ''}" role="status">${bad ? mark('problem', 1) : s('check')}<span>${text}</span></p>`;
 const choice = (items, on = 0) => `<div class="choice" role="radiogroup">${items.map((x, i) => `<button role="radio" aria-checked="${i === on}">${x}</button>`).join('')}</div>`;
 const chips = (items, on = []) => `<div class="chips">${items.map((x, i) => `<button class="chip" aria-pressed="${on.includes(i)}">${x}</button>`).join('')}</div>`;
 const bar = (a, b = 0, c = '') => `<div class="bar"${c ? ` style="--bar:${c}"` : ''}><i style="width:${a}%"></i><i class="expected" style="width:${b}%"></i></div>`;
@@ -45,7 +47,7 @@ const brightSide = {
 
 /* ----- the last tab is built the same everywhere ----- */
 const setup = (rows) => box(t('Areas', 'Bereiche'), rows.map(([n, a, b]) => row(round(n), a, b, more)).join(''))
-  + box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who may change something?', 'Wer darf etwas ändern?'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + `<p class="note small" role="status">${s('check')}${t('Saved', 'Gespeichert')}</p>`);
+  + box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who may change something?', 'Wer darf etwas ändern?'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + answer(t('Saved', 'Gespeichert')));
 
 /* ----- Cunning Plan ----- */
 const EVENTS = [

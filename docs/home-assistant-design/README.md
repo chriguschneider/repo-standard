@@ -110,24 +110,30 @@ on a map. A card on a dashboard takes its corners from
 
 - **Buttons:** filled for the one thing you most likely want, at most one per
   box; quiet for the others; only blue text for what leads on. A button says
-  what it does: *Save*, not *OK*.
+  what it does: *Save*, not *OK*. In a row of buttons (`.actions`) a long label
+  breaks into two lines instead of leaving the screen.
 - **One of a few** (two to five, always visible): one rounded group, the chosen
   one filled. Also for the views of a card and a period of time. More than five:
   a list to choose from.
+- **Slider:** `input type="range"`, with the value as a word or number beside
+  it. The script sets `--filled` to the share, such as `40%`.
 - **Filter:** single chips, several can be on.
 - **Switch:** works at once, without *Save*. If it fails it goes back and says
   why. Never a switch for something that is saved with a form.
 - **Row:** symbol, mark or person, then one or two lines, then a value, a button
   or an arrow. An arrow means: there is more behind it, and the whole row can be
   pressed.
+- **One of several boxes:** the chosen one has a 2 px line (`.box.chosen`), and a
+  check mark or its pressed button says it too.
 - **Nothing is only behind a long press.** The actions for tap, double tap and
   hold that a card lets you set are extra.
 
 **After pressing**
 
-- The button turns, says what is going on (*Saving*) and cannot be pressed
-  twice. Then a line right there says *Saved*. No messages at the edge of the
-  screen.
+- The button turns (`data-busy="true"`), says what is going on (*Saving*) and
+  cannot be pressed twice. Then a line right below it (`.answer`) says *Saved*,
+  or with the cross and `problem` what went wrong. No messages at the edge of
+  the screen.
 - **What can be undone happens at once**, with *Undo* in its place. **What
   cannot be undone asks first**, in a dialog or in place of the button: the
   question, one sentence on what happens, and two buttons that say what they do.
@@ -166,6 +172,11 @@ name. The menu button is `ha-menu-button`, or a button of your own (44 px,
 `mdi:menu`) that fires `hass-toggle-menu`: the elements of Home Assistant are
 not a public interface and may be missing when the page is opened directly.
 
+**Frame.** The host element has the class `page`, and `dark` in a dark theme;
+inside it an element around `.frame` has `narrow` on a narrow screen. The page is
+as high as the screen and only `.content` scrolls: the head stays at the top and
+the bar with the tabs at the bottom.
+
 **Tabs.**
 
 - One rounded group; each tab has a symbol and a word, the active one is
@@ -175,6 +186,8 @@ not a public interface and may be missing when the page is opened directly.
 - On a narrow screen they are a bar at the bottom: symbol above word, equally
   wide, clear of the edge of the phone (`env(safe-area-inset-bottom)`). The
   main button then floats at the lower right, 54 px, above the bar.
+- Where the page is tight beside the open sidebar of Home Assistant, the tabs
+  leave out the symbols. The words stay whole.
 - Every tab has an address (`/lares/rules`), so that Back, a reload and a
   bookmark work. They are a `tablist` with arrow keys, Home and End.
 
@@ -192,8 +205,9 @@ the page itself. Same order in every extension.
 
 ![Setup page of Lares](images/lares-setup.png)
 
-**Width.** Content is at most 1240 px wide, in one column on a narrow screen. A
-calendar or a floor plan may use the whole width. Nothing scrolls sideways at
+**Width.** Head and content are at most 1240 px wide, in the middle and on the
+same line, in one column on a narrow screen. A calendar or a floor plan may use
+the whole width (`--page-width: 100%` on `.frame`). Nothing scrolls sideways at
 320 px.
 
 ### All five
@@ -280,11 +294,14 @@ release):
   module of its own that is registered with `frontend.add_extra_js_url`. An
   icon is `path`, and `secondaryPath` for the lighter part at half opacity;
   the SVG files have exactly these one or two paths.
-- If the module comes after the sidebar has drawn, the place stays empty,
-  because Home Assistant does not ask again. The module then sets the symbol
-  once more itself. Silly Walks tried this on a local Home Assistant 2026.10.4
-  with the module 4 seconds late; the apps and 2026.12 are still open. If the
-  module does not load at all, only the name is there.
+- If the module comes after the sidebar has drawn, the place is empty, because
+  Home Assistant does not ask again. The module then sets the symbol once more
+  itself, and the place fills. Lares tried this on a test instance with Home
+  Assistant 2026.12.4, in Chrome on a computer over http: the symbol was there
+  after all of 21 loads, among them the first one after a restart, in the width
+  of a phone and dark. A module up to 15 seconds late and a load without the
+  cache were simulated. Still open: https with its service worker, the apps and
+  a real phone. If the module does not load at all, only the name is there.
 - `frontend.async_register_built_in_panel(..., update=True)` changes name and
   symbol while Home Assistant runs. A name or symbol the user has set wins.
 - **Such a change rebuilds the page if it is open.** The page keeps its state
