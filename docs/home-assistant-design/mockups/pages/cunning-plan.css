@@ -191,3 +191,20 @@
     .editor.two { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+/* The proposal: Setup as areas, list and one thing, step by step, the first time. */
+.ext-cunning-plan.is-proposal {
+  .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  button.row { text-align: left; }
+  .form { display: grid; gap: 16px; max-width: 640px; }
+  .why { margin-bottom: 8px; }
+  h3.sub { font-size: 16px; }
+  .field + .setting, .field { margin-bottom: 4px; }
+  button.tap { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0 -6px; border-radius: 50%; }
+  .actions + .small { margin-top: var(--s2); }
+  .field .input.lines { white-space: pre-line; padding-block: var(--s2); }
+  .empty { align-content: center; }
+  .empty .actions { justify-content: center; }
+  /* The first time there is nothing to add an event to, and nothing that waits. */
+  &:has(.empty) > .action, &:has(.empty) .tabs .count { display: none; }
+}
