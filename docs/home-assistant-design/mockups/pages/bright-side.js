@@ -1,5 +1,6 @@
 // Bright Side as the energy centre, as approved on 2027-01-01, not built yet.
-// Learning shade from past hours is not tried yet. All names, times and values
+// Month and year as the README says under Statistics. Learning shade from past
+// hours is not tried yet. All names, times and values
 // are invented.
 {
   const st = { cell: 'W7', period: 0, off: 0, mode: 'suggest', source: 'ch', summer: 220, winter: 380 };
@@ -45,7 +46,8 @@
   const price = [12, 11, 11, 11, 12, 15, 19, 18, 14, 11, 9, 8, 7, 6, 7, 7, 10, 14, 22, 24, 20, 17, 14, 13];
   const priceChart = (o) => bars({ label: t('Feed-in price by hour', 'Vergütung pro Stunde'), n: 24, side: [{ v: price, c: GREY }], now: 15, ...o });
   const MONTHS = () => t('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'Jan Feb März Apr Mai Juni Juli Aug Sep Okt Nov Dez').split(' ');
-  const monthLabels = (n) => MONTHS().map((x, i) => [i, x]).filter(([i]) => !n || i % 2 === 0);
+  // every second name in a narrow box, counted so that the month `keep` stays
+  const monthLabels = (n, months = [...Array(12).keys()], keep = 0) => months.map((m, k) => [k, MONTHS()[m]]).filter(([k]) => !n || k % 2 === keep % 2);
   const money = [26, 55, 101, 138, 181, 184, 199, 161, 118];
   const moneyLast = [28, 52, 96, 142, 170, 188, 192, 166, 128, 78, 38, 22]; // 1300 in a year
 
@@ -159,13 +161,25 @@
       const cols = range(mon, mon + 6).map((i, k) => one(i, DAYS[k]));
       return { p, off, title, days: range(mon, mon + 6), cols, current: off ? undefined : weekday(0), labels: cols.map((c, k) => [k, c.label]), back: mon - 7 >= FIRST };
     }
+    // Month and year open with the last 30 days and 12 months, paging back shows whole ones.
+    if (p === 2 && !off) {
+      const days = range(-29, 0), cols = days.map((i) => one(i, dateOf(i)));
+      return { p, off, rolling: true, title: t('Last 30 days', 'Letzte 30 Tage'), days, cols, labels: [2, 15, 27].map((k) => [k, cols[k].label]), back: true };
+    }
+    if (p === 3 && !off) {
+      const cols = range(-3, 8).map((k) => {
+        const a = new Date(Date.UTC(2027, k, 1)), y = a.getUTCFullYear(), m = a.getUTCMonth();
+        return { month: m, days: range(indexOf(y, m, 1), Math.min(0, indexOf(y, m + 1, 0))), name: `${MONTH()[m]} ${y}` };
+      });
+      return { p, off, rolling: true, title: t('Last 12 months', 'Letzte 12 Monate'), days: range(cols[0].days[0], 0), cols, months: cols.map((c) => c.month), current: 11, labels: null, back: true };
+    }
     if (p === 2) {
       const a = new Date(Date.UTC(2027, 8 + off, 1)), y = a.getUTCFullYear(), m = a.getUTCMonth();
       const days = range(indexOf(y, m, 1), indexOf(y, m + 1, 0)), cols = days.map((i, k) => one(i, String(k + 1)));
-      return { p, off, title: `${MONTH()[m]} ${y}`, days, cols, current: undefined, labels: [0, 7, 14, 21, 28].filter((k) => k < days.length).map((k) => [k, t(`${k + 1}`, `${k + 1}.`)]), back: days[0] > FIRST };
+      return { p, off, title: `${MONTH()[m]} ${y}`, days, cols, labels: [0, 7, 14, 21, 28].filter((k) => k < days.length).map((k) => [k, t(`${k + 1}`, `${k + 1}.`)]), back: days[0] > FIRST };
     }
     const y = 2027 + off, cols = range(0, 11).map((m) => ({ days: range(indexOf(y, m, 1), indexOf(y, m + 1, 0)), name: `${MONTH()[m]} ${y}` }));
-    return { p, off, y, title: String(y), days: range(indexOf(y, 0, 1), indexOf(y, 11, 31)), cols, current: off ? undefined : 8, labels: null, back: y > 2026 };
+    return { p, off, title: String(y), days: range(indexOf(y, 0, 1), indexOf(y, 11, 31)), cols, labels: null, back: y > 2026 };
   }
   // `ahead`: how many steps there is a forecast for. Without it, nothing lies ahead of now.
   function timeline(left = '', ahead = 0) {
@@ -175,11 +189,29 @@
     const go = (what) => `data-bs="${what in step ? `step:${step[what]}` : `period:${what}`}"`;
     return period(st.period, x.title, left, { go, back: x.back, next: st.off < (st.period ? 0 : ahead) });
   }
-  const scaleOf = (x, n) => (x.p === 3 ? monthLabels(n) : x.labels);
+  const scaleOf = (x, n) => (x.p === 3 ? monthLabels(n, x.months, x.current) : x.labels);
   const past = (days) => days.filter((i) => i <= 0 && i >= FIRST);
   const known = (days) => days.filter((i) => i <= 1 && i >= FIRST);
   const unknownCols = (x) => x.cols.map((c, k) => (known(c.days).length ? -1 : k)).filter((k) => k >= 0);
   const noData = (name) => ['–', `${name}, ${t('no data', 'keine Daten')}`];
+
+  /* The last 30 days and 12 months compare with the same time before. */
+  const earlier = (x, i) => {
+    const d = dayAt(i);
+    return x.p === 2 ? i - 30 : indexOf(d.getUTCFullYear() - 1, d.getUTCMonth(), d.getUTCDate());
+  };
+  // full days that have a day before to compare with
+  const paired = (x, days = x.days) => days.filter((i) => i < 0 && i >= FIRST && earlier(x, i) >= FIRST);
+  // `f(days)`: the value over these days. `amount`: the difference as it is written.
+  function than(x, f, amount = (v) => v.toFixed(v < 1000 ? 1 : 0)) {
+    const now = x.rolling ? paired(x) : [];
+    if (!now.length) return '';
+    const d = f(now) - f(now.map((i) => earlier(x, i))), a = amount(Math.abs(d));
+    const part = now.length < x.days.filter((i) => i < 0).length ? ` (${[now[0], now[now.length - 1]].map((i) => MON()[dayAt(i).getUTCMonth()]).join(t(' to ', ' bis '))})` : '';
+    const ref = x.p === 2 ? t('in the 30 days before', 'in den 30 Tagen davor') : t('a year before', 'ein Jahr davor');
+    const said = parseFloat(a.match(/[\d.]+/)[0]) === 0 ? t(`the same as ${ref}`, `gleich viel wie ${ref}`) : d < 0 ? t(`${a} less than ${ref}`, `${a} weniger als ${ref}`) : t(`${a} more than ${ref}`, `${a} mehr als ${ref}`);
+    return `, ${said}${part}`;
+  }
 
   /* bars of one day, 07 to 19 h, and what a touched one says */
   const hour = (h) => `${String(h).padStart(2, '0')}:00`;
@@ -286,20 +318,20 @@
         + box(t('The day', 'Der Tag'), i ? stat(`${yieldOf(i).toFixed(1)} kWh`, day.said) + day.chart : todayStat() + sunToday({ read: readSun(got, eve, latest) }) + sunLegend(), 'wide')
         + panelNote();
     }
-    const year = x.p === 3, cmp = year && x.y === 2027;
+    const year = x.p === 3, cmp = year && x.rolling;
     const over = (c) => past(c.days);
     // a month is shown as its average per full day, so that a month that has just begun compares
     const mean = (days) => { const full = days.length > 1 && days.includes(0) ? days.filter((i) => i < 0) : days; return full.length ? +(S(full.map(yieldOf)) / full.length).toFixed(1) : null; };
-    const last = cmp ? AVG[2026] : [];
+    const last = cmp ? x.cols.map((c) => mean(c.days.map((i) => earlier(x, i)).filter((i) => i >= FIRST))) : [];
     const v = x.cols.map((c) => (over(c).length ? (year ? mean(over(c)) : +yieldOf(c.days[0]).toFixed(1)) : null));
     const days = past(x.days), total = S(days.map(yieldOf));
-    const read = (k) => (v[k] != null ? [`${v[k].toFixed(1)} kWh`, `${x.cols[k].name}${year ? t(', per day', ', pro Tag') : ''}${cmp ? t(`, last year ${last[k]}`, `, letztes Jahr ${last[k]}`) : x.cols[k].days[0] === 0 ? t(', so far', ', bis jetzt') : ''}`]
-      : cmp ? [`${last[k].toFixed(1)} kWh`, `${MONTH()[k]} ${t('last year, per day', 'letztes Jahr, pro Tag')}`] : noData(x.cols[k].name));
+    const read = (k) => (v[k] != null ? [`${v[k].toFixed(1)} kWh`, `${x.cols[k].name}${year ? t(', per day', ', pro Tag') : ''}${cmp && last[k] != null ? t(`, a year before ${last[k]}`, `, ein Jahr davor ${last[k]}`) : x.cols[k].days[0] === 0 ? t(', so far', ', bis jetzt') : ''}`]
+      : noData(x.cols[k].name));
     return top
       + box(year ? t('Yield per day, by month', 'Ertrag pro Tag, je Monat') : t('Yield by day', 'Ertrag pro Tag'),
-        stat(`${total.toFixed(total < 1000 ? 1 : 0)} kWh`, days.includes(0) ? t('in all, so far', 'zusammen, bis jetzt') : t('in all', 'zusammen'))
+        stat(`${total.toFixed(total < 1000 ? 1 : 0)} kWh`, `${days.includes(0) ? t('in all, so far', 'zusammen, bis jetzt') : t('in all', 'zusammen')}${than(x, (list) => S(list.map(yieldOf)))}`)
         + bars({ label: `${t('Yield', 'Ertrag')}: ${x.title}`, n: x.cols.length, side: cmp ? [{ v: last, c: GREY }, { v, c: ORANGE }] : [{ v, c: ORANGE }], labels: scaleOf(x, n), current: x.current, values: x.p === 1 ? v.map((q) => q?.toFixed(1)) : null, missing: year ? [] : x.cols.map((c, k) => (over(c).length ? -1 : k)).filter((k) => k >= 0), read })
-        + (cmp ? legend([ORANGE, t('this year', 'dieses Jahr')], [GREY, t('last year', 'letztes Jahr')]) : legend([ORANGE, t('measured', 'gemessen')])), 'wide')
+        + (cmp ? legend([ORANGE, t('the last 12 months', 'die letzten 12 Monate')], [GREY, t('a year before', 'ein Jahr davor')]) : legend([ORANGE, t('measured', 'gemessen')])), 'wide')
       + everyPanel(panelsOver(days), x.title)
       + panelNote();
   }
@@ -416,7 +448,7 @@
     const has = (k) => known(x.cols[k].days).length;
     const label = (a) => `${a}: ${x.title}`;
     const common = { n: cols.length, labels: scaleOf(x, n), current: x.current, missing: unknownCols(x) };
-    const third = { ...common, labels: year ? monthLabels(true) : x.labels }; // a narrow box
+    const third = { ...common, labels: year ? monthLabels(true, x.months, x.current) : x.labels }; // a narrow box
     const sumTo = (list) => S(list.map((i) => S(usualOf(i).slice(0, i ? 24 : 16))));
     const usualCols = x.cols.map((c) => (known(c.days).length ? S(known(c.days).map((i) => S(usualOf(i)))) : null));
     const more = all('use') - sumTo(past(x.days));
@@ -425,18 +457,27 @@
     const earned = S(cols.map((c) => c.money || 0));
     const priced = days.length ? pct(S(days.map((i) => S(priceOf(i)) / 24)) / days.length) : 0;
     const per = year ? t('by month', 'pro Monat') : t('by day', 'pro Tag');
-    return box(t('Where the power comes from', 'Woher der Strom kommt'), stat(`${own} %`, `${sofar}${t('home-made', 'selbst gemacht')}`)
+    const sumOf = (key) => (list) => S(list.map((i) => S(hoursOf(i)[key])));
+    const ownOf = (list) => pct(100 * (1 - sumOf('net')(list) / sumOf('use')(list)));
+    const priceOver = (list) => pct(S(list.map((i) => S(priceOf(i)) / 24)) / list.length);
+    // money per month a year before, for the bars of the last 12 months
+    const moneyBefore = year && x.rolling ? x.cols.map((c) => {
+      const list = c.days.map((i) => earlier(x, i)).filter((i) => i >= FIRST);
+      return list.length ? +S(list.map(moneyOf)).toFixed(0) : null;
+    }) : null;
+    return box(t('Where the power comes from', 'Woher der Strom kommt'), stat(`${own} %`, `${sofar}${t('home-made', 'selbst gemacht')}${than(x, ownOf, (v) => (v === 1 ? t('1 point', '1 Punkt') : t(`${v} points`, `${v} Punkte`)))}`)
         + bars({ ...common, label: label(t('Where the power comes from', 'Woher der Strom kommt')), stack, values: x.p === 1 ? x.cols.map((c, k) => (has(k) ? whole(k, 'use').toFixed(1) : '')) : null, read: (k) => (has(k) ? [`${total(whole(k, 'use'))} kWh`, say(k, `: ${t('sun', 'Sonne')} ${total(whole(k, 'sun'))}, ${t('battery', 'Batterie')} ${total(whole(k, 'bat'))}, ${t('grid', 'Netz')} ${total(whole(k, 'net'))}${cols[k].use.next ? t(', partly expected', ', zum Teil erwartet') : ''}`)] : noData(x.cols[k].name)) })
         + (x.days.includes(0) ? supplyLegend() : legend([ORANGE, t('Sun', 'Sonne')], [BLUE, t('Battery', 'Batterie')], [GREY, t('Grid', 'Netz')])), 'two-thirds')
-      + box(`${t('Consumption', 'Verbrauch')} ${per}`, stat(`${total(all('use'))} kWh`, `${sofar}${versus}`)
+      + box(`${t('Consumption', 'Verbrauch')} ${per}`, stat(`${total(all('use'))} kWh`, `${sofar}${versus}${than(x, sumOf('use'))}`)
         + bars({ ...third, label: label(t('Consumption', 'Verbrauch')), stack: [{ v: cols.map((c) => c.use.got), c: QUIET }, { v: cols.map((c) => c.use.next), c: QUIET, o: 0.35 }], lines: [{ v: usualCols, c: 'var(--accent-text)', dash: 1 }], read: (k) => (has(k) ? [`${total(cols[k].use.got || cols[k].use.next)} kWh`, say(k, `${cols[k].use.got ? '' : t(', expected', ', erwartet')}, ${t('usually', 'üblich')} ${total(usualCols[k])}`)] : noData(x.cols[k].name)) })
         + legend([QUIET, t('measured', 'gemessen')], ['var(--accent-text)', t('usual', 'üblich'), 'line dashed']), 'third')
-      + box(`${t('From the battery', 'Aus der Batterie')} ${per}`, stat(`${total(all('bat'))} kWh`, `${sofar}${t('taken from the battery', 'aus der Batterie geholt')}`)
+      + box(`${t('From the battery', 'Aus der Batterie')} ${per}`, stat(`${total(all('bat'))} kWh`, `${sofar}${t('taken from the battery', 'aus der Batterie geholt')}${than(x, sumOf('bat'))}`)
         + bars({ ...common, label: label(t('From the battery', 'Aus der Batterie')), stack: [{ v: cols.map((c) => c.bat.got), c: BLUE }, { v: cols.map((c) => c.bat.next), c: BLUE, o: 0.35 }], read: (k) => (has(k) ? [`${whole(k, 'bat').toFixed(1)} kWh`, say(k, cols[k].bat.next ? t(', partly expected', ', zum Teil erwartet') : '')] : noData(x.cols[k].name)) }), 'two-thirds')
-      + box(`${t('Feed-in price', 'Vergütung')} ${per}`, stat(t(`${priced} cts`, `${priced} Rp.`), t('per kWh fed in, on average', 'pro eingespeiste kWh, im Schnitt'))
+      + box(`${t('Feed-in price', 'Vergütung')} ${per}`, stat(t(`${priced} cts`, `${priced} Rp.`), `${t('per kWh fed in, on average', 'pro eingespeiste kWh, im Schnitt')}${than(x, priceOver, (v) => t(`${v} cts`, `${v} Rp.`))}`)
         + bars({ ...third, label: label(t('Feed-in price', 'Vergütung')), side: [{ v: cols.map((c) => c.price), c: GREY }], read: (k) => (has(k) ? [t(`${pct(cols[k].price)} cts`, `${pct(cols[k].price)} Rp.`), say(k, t(', on average', ', im Schnitt'))] : noData(x.cols[k].name)) }), 'third')
-      + box(moneyTitle(`${t('Money', 'Geld')} ${per}`), stat(chf(pct(earned)), `${sofar}${t('earned and saved', 'verdient und gespart')}`)
-        + (year && x.y === 2027 ? yearMoney(n) : bars({ ...common, missing: year ? [] : x.cols.map((c, k) => (past(c.days).length ? -1 : k)).filter((k) => k >= 0), label: label(t('Money', 'Geld')), side: [{ v: cols.map((c) => c.money && +c.money.toFixed(year ? 0 : 2)), c: ORANGE }], read: (k) => (cols[k].money != null ? [chf(cols[k].money.toFixed(year ? 0 : 2)), say(k, '')] : noData(x.cols[k].name)) })), 'wide');
+      + box(moneyTitle(`${t('Money', 'Geld')} ${per}`), stat(chf(pct(earned)), `${sofar}${t('earned and saved', 'verdient und gespart')}${than(x, (list) => S(list.map(moneyOf)), (v) => chf(pct(v)))}`)
+        + (moneyBefore ? bars({ ...common, label: label(t('Money', 'Geld')), side: [{ v: moneyBefore, c: GREY }, { v: cols.map((c) => c.money && +c.money.toFixed(0)), c: ORANGE }], read: (k) => [chf(cols[k].money.toFixed(0)), `${x.cols[k].name}${moneyBefore[k] != null ? t(`, a year before ${moneyBefore[k]}`, `, ein Jahr davor ${moneyBefore[k]}`) : ''}`] })
+          + legend([ORANGE, t('the last 12 months', 'die letzten 12 Monate')], [GREY, t('a year before', 'ein Jahr davor')]) : bars({ ...common, missing: year ? [] : x.cols.map((c, k) => (past(c.days).length ? -1 : k)).filter((k) => k >= 0), label: label(t('Money', 'Geld')), side: [{ v: cols.map((c) => c.money && +c.money.toFixed(year ? 0 : 2)), c: ORANGE }], read: (k) => (cols[k].money != null ? [chf(cols[k].money.toFixed(year ? 0 : 2)), say(k, '')] : noData(x.cols[k].name)) })), 'wide');
   }
 
   function energy(n) {
