@@ -68,24 +68,103 @@ const stats = () => period(1, t('21–27 Sep', '21.–27. Sept.'), chips([t('All
   + box('Apps', [[t('Learning app', 'Lern-App'), 50, 'star'], [t('Audiobooks', 'Hörbücher'), 40, 'music-note'], ['Videos', 30, 'play'], [t('Building game', 'Bauspiel'), 25, 'apps']].map(([n, v, y]) => row(round(y), `${n}${shares([v * 2, 'var(--accent)'])}`, '', val(spent(v * 3)))).join(''), 'third')
   + box('Nuces', nutRow('A', 42, 24, 8) + nutRow('S', 44, 12, 20) + nutRow('M', 40, 38, 2) + legend(['var(--accent)', 'Tablet'], ['var(--present)', t('Pocket money', 'Sackgeld')], ['var(--soft-strong)', t('saved', 'gespart')]), '', `<span class="small">${t('used / received', 'gebraucht / erhalten')}</span>`)
   + box(t('Bookings', 'Buchungen'), row(person('A'), t('30 min of tablet', '30 min Tablet'), t('today 14:02 · Robin', 'heute 14:02 · Robin'), val('−6')) + row(person('M'), t('Given', 'Geschenkt'), t('today 12:10 · Kim', 'heute 12:10 · Kim'), val('+1')) + row(person('S'), t('Pocket money 2.00', 'Sackgeld 2.00'), t('yesterday 18:30 · Kim', 'gestern 18:30 · Kim'), val('−8')) + acts(btn(t('Show all', 'Alle zeigen'), 'plain')));
-const go = (lead, a, b, to) => `<button class="row" data-open="${to}">${lead}<span class="text">${a}<span class="small">${b}</span></span>${more}</button>`;
 const two = '<span class="pairs"><span class="person" style="--person:#b26a00">R</span><span class="person" style="--person:#1565c0">K</span></span>';
-const setupPage = () => box(t('Family', 'Familie'), go(two, t('Parents', 'Eltern'), t('Robin, Kim · may book and change', 'Robin, Kim · dürfen buchen und ändern'), 'parents') + go(person('A'), 'Alex', t('Tablet, laptop · calendar · music', 'Tablet, Laptop · Kalender · Musik'), 'kid') + go(person('S'), 'Sam', t('Tablet · calendar · music', 'Tablet · Kalender · Musik'), 'kid') + go(person('M'), 'Mia', t('Tablet · calendar', 'Tablet · Kalender'), 'kid') + acts(btn(t('Add a child', 'Kind hinzufügen'), '', 'plus')))
-  + box(t('Rules for everybody', 'Regeln für alle'), row(round('hazelnut'), t('One Nux', 'Eine Nux'), t('5 minutes or CHF 0.25', '5 Minuten oder CHF 0.25'), more) + row(round('timer-sand'), t('At most a day', 'Höchstens pro Tag'), t('60 minutes', '60 Minuten'), more) + row(round('speaker'), t('Music in the kitchen', 'Musik in der Küche'), t('the fourth time, a break of 10 min', 'beim vierten Mal 10 min Auszeit'), more) + row(round('weather-night'), t('At bedtime', 'Zur Schlafenszeit'), t('Tablet, music and microphone off', 'Tablet, Musik und Mikrofon aus'), more) + row(round('nintendo-switch'), t('Games console', 'Spielkonsole'), t('shared, 60 min a day', 'gehört allen, 60 min pro Tag'), more))
+const saved = () => answer(t('Saved', 'Gespeichert'));
+const branch = (...x) => `<div class="branch">${x.join('')}</div>`;
+const addKid = () => `<div class="actions"><button class="button" data-open="add-1">${s('plus')}<span>${t('Add a child', 'Kind hinzufügen')}</span></button></div>`;
+
+/* Rules for everybody: one area each, the same rows in the overview and in the steps. */
+const RULES = {
+  nux: ['hazelnut', t('One Nux', 'Eine Nux'), t('5 minutes or CHF 0.25', '5 Minuten oder CHF 0.25'), () => setting(round('tablet'), t('Worth on the tablet', 'Wert am Tablet'), '', stepper('5 min')) + setting(round('cash'), t('Worth as pocket money', 'Wert als Sackgeld'), '', stepper('CHF 0.25'))],
+  limit: ['timer-sand', t('At most a day', 'Höchstens pro Tag'), t('60 minutes per child', '60 Minuten pro Kind'), () => setting(round('timer-sand'), t('At most a day', 'Höchstens pro Tag'), t('time bought with Nuces, per child', 'mit Nuces gekaufte Zeit, pro Kind'), stepper('60 min'))],
+  bed: ['weather-night', t('At bedtime', 'Zur Schlafenszeit'), t('tablet, music and microphone off', 'Tablet, Musik und Mikrofon aus'), () => setting(round('tablet'), t('Lock the devices', 'Geräte sperren'), '', sw(true)) + setting(round('music-note'), t('Stop the music', 'Musik anhalten'), '', sw(true)) + setting(round('microphone'), t('Microphone off', 'Mikrofon aus'), t('until the morning', 'bis am Morgen'), sw(true))],
+  kitchen: ['speaker', t('Music in the kitchen', 'Musik in der Küche'), t('the fourth time, a break of 10 min', 'beim vierten Mal 10 min Auszeit'), () => setting(round('speaker'), t('Give a break', 'Auszeit geben'), t('when a child keeps changing the music of others', 'wenn ein Kind anderen dauernd die Musik wechselt'), sw(true)) + setting(round('repeat'), t('At which time', 'Beim wievielten Mal'), '', stepper(4)) + setting(round('timer-sand'), t('How long', 'Wie lange'), '', stepper('10 min'))],
+  console: ['nintendo-switch', t('Games console', 'Spielkonsole'), t('shared, 60 min a day', 'gehört allen, 60 min pro Tag'), () => setting(round('account-group'), t('Who it belongs to', 'Wem sie gehört'), '', select(t('Who it belongs to', 'Wem sie gehört'), t('All children', 'Allen Kindern'), 'Alex', 'Sam', 'Mia')) + setting(round('timer-sand'), t('At most a day', 'Höchstens pro Tag'), '', stepper('60 min'))],
+};
+const rulePage = (n, at) => {
+  const r = RULES[at.split('-')[1]] || RULES.nux;
+  return back('setup', r[1]) + box('', r[3]() + saved(), 'wide');
+};
+const kidRow = (k, what) => goTo(person(k), PEOPLE[k][0], what, 'kid');
+const setupPage = () => ways(0, 'start-1')
+  + box(t('Family', 'Familie'), goTo(two, t('Parents', 'Eltern'), t('Robin, Kim · may book and change', 'Robin, Kim · dürfen buchen und ändern'), 'parents') + kidRow('A', t('Tablet, laptop · calendar · music', 'Tablet, Laptop · Kalender · Musik')) + kidRow('S', t('Tablet · calendar · music', 'Tablet · Kalender · Musik')) + kidRow('M', t('Tablet · calendar', 'Tablet · Kalender')) + addKid())
+  + box(t('Rules for everybody', 'Regeln für alle'), Object.entries(RULES).map(([id, [sym, a, b]]) => goTo(round(sym), a, b, `rule-${id}`)).join(''))
   + box(t('Connections', 'Verbindungen'), row(mark('ok', 1), 'Family Link', t('1 minute ago', 'vor 1 Minute')) + row(mark('ok', 1), t('Calendars', 'Kalender'), t('Cunning Plan, 3 calendars', 'Cunning Plan, 3 Kalender')) + row(mark('ok', 1), 'Music Assistant', t('3 users', '3 Benutzer')) + row(mark('problem', 1), 'Nintendo Switch', t('does not answer', 'antwortet nicht'), btn(t('Look at it', 'Ansehen'))))
   + thisPage({ cls: '', to: 'parents', who: t('parents and children', 'Eltern und Kinder'), words: ['Plain words only, and no togas.', 'Nur klare Worte, und keine Toga.'] });
-const branch = (...x) => `<div class="branch">${x.join('')}</div>`;
-const kidSetup = () => back('setup', `${person('A')}<h2 class="grow">${t('Set up Alex', 'Alex einrichten')}</h2>`)
-  + box(t('What belongs to Alex', 'Was zu Alex gehört'), row(round('account'), t('User', 'Benutzer'), 'Alex', more) + row(round('shield-check'), 'Family Link', t('Account Alex', 'Konto Alex'), more) + branch(row(s('tablet'), 'Tablet', '', sw(true)), row(s('laptop'), 'Laptop', '', sw(true))) + row(round('calendar-month'), t('Calendar', 'Kalender'), 'Alex', more) + row(round('bed'), t('Room', 'Zimmer'), t('Alex’s room', 'Zimmer Alex'), more) + branch(row(s('microphone'), 'Assistant', '', sw(true)), row(s('speaker'), t('Speaker', 'Lautsprecher'), '', sw(true))) + row(round('music-note'), 'Music Assistant', t('User Alex', 'Benutzer Alex'), more) + row(round('key-chain'), t('At home is known from', 'Zu Hause erkannt durch'), t('Key fob', 'Schlüsselanhänger'), more))
-  + '<div class="stack">' + box(t('Rules for Alex', 'Regeln für Alex'), setting(round('hazelnut'), t('Nuces a day', 'Nuces pro Tag'), '', stepper(6)) + row(round('timer-sand'), t('At most a day', 'Höchstens pro Tag'), t('as for everybody, 60 minutes', 'wie bei allen, 60 Minuten'), more) + row(round('weather-night'), t('Bedtime', 'Schlafenszeit'), t('from the calendar', 'aus dem Kalender'), sw(true)))
-  + box(t('Protection from Family Link', 'Schutz aus Family Link'), row(round('star'), t('Age for apps', 'Alter für Apps'), t('up to 12', 'bis 12 Jahre'), more) + row(round('web'), t('Websites', 'Webseiten'), t('risky ones are blocked', 'heikle sind gesperrt'), more) + row(round('cart'), t('Purchases', 'Käufe'), t('always ask', 'immer fragen'), more) + row(round('message'), t('Calls and messages', 'Anrufe und Nachrichten'), t('from anybody', 'von allen'), more)) + '</div>';
-const parentRow = (l, c, n, line, on) => `<div class="row"><span class="person" style="--person:${c}">${l}</span><span class="text">${n}<span class="small">${line}</span></span>${sw(on)}</div>`;
-const parents = () => {
-  const may = t('may book, lock and set up', 'darf buchen, sperren und einrichten'), none = t('sees nothing of the children', 'sieht nichts von den Kindern');
-  return back('setup', `<h2 class="grow">${t('Parents', 'Eltern')}</h2>`)
-    + box(t('Who is in control?', 'Wer hat die Kontrolle?'), parentRow('R', '#b26a00', 'Robin', may, true) + parentRow('K', '#1565c0', 'Kim', may, true) + parentRow('G', '#546e7a', t('Guest', 'Gast'), none, false) + parentRow('K', '#546e7a', t('Kitchen tablet', 'Küchen-Tablet'), none, false))
-    + box(t('Good to know', 'Gut zu wissen'), `<p>${t('All users of Home Assistant are listed here, except the children. The children only see their own page and cannot change anything.', 'Hier stehen alle Benutzer aus Home Assistant, ausser den Kindern. Die Kinder sehen nur ihre eigene Seite und können nichts ändern.')}</p>`);
+
+/* One child: what belongs to it and its rules. Also the parts of "Add a child". */
+const nobody = t('None', 'Keiner');
+const picked = (sym, name, note, ...options) => setting(round(sym), name, note, select(name, ...options));
+const PART = {
+  user: (...o) => picked('account', t('User', 'Benutzer'), t('from Home Assistant', 'aus Home Assistant'), ...o),
+  devices: (account, list) => picked('shield-check', 'Family Link', t('account', 'Konto'), account, t('None', 'Keines')) + branch(...list.map(([sym, name, note]) => setting(s(sym), name, note || '', sw(true)))),
+  calendar: (name) => picked('calendar-month', t('Calendar', 'Kalender'), t('appointments and bedtime', 'Termine und Schlafenszeit'), name, t('Family', 'Familie'), nobody),
+  room: (name) => picked('bed', t('Room', 'Zimmer'), '', name, t('Living room', 'Wohnzimmer'), t('None', 'Keines')) + branch(setting(s('microphone'), 'Assistant', '', sw(true)), setting(s('speaker'), t('Speaker', 'Lautsprecher'), '', sw(true))),
+  music: (name) => picked('music-note', 'Music Assistant', t('user', 'Benutzer'), name, nobody),
+  home: () => picked('key-chain', t('At home is known from', 'Zu Hause erkannt durch'), '', t('Key fob', 'Schlüsselanhänger'), 'Tablet', t('Nothing', 'Nichts')),
+  perDay: (n) => setting(round('hazelnut'), t('Nuces a day', 'Nuces pro Tag'), t('at midnight', 'um Mitternacht'), stepper(n)),
+  most: () => picked('timer-sand', t('At most a day', 'Höchstens pro Tag'), '', t('as for everybody (60 min)', 'wie bei allen (60 min)'), '30 min', '45 min', '90 min'),
+  bed: () => setting(round('weather-night'), t('Bedtime from the calendar', 'Schlafenszeit aus dem Kalender'), '', sw(true)),
+  protect: () => picked('star', t('Age for apps', 'Alter für Apps'), '', t('up to 12', 'bis 12 Jahre'), t('up to 7', 'bis 7 Jahre'), t('up to 16', 'bis 16 Jahre')) + picked('web', t('Websites', 'Webseiten'), '', t('risky ones blocked', 'heikle gesperrt'), t('only allowed ones', 'nur erlaubte')) + picked('cart', t('Purchases', 'Käufe'), '', t('always ask', 'immer fragen'), t('only paid ones', 'nur bei Kosten')) + picked('message', t('Calls and messages', 'Anrufe und Nachrichten'), '', t('from anybody', 'von allen'), t('only contacts', 'nur Kontakte')),
 };
+const kidSetup = () => back('setup', `${person('A')}<h2 class="grow">${t('Set up Alex', 'Alex einrichten')}</h2>`)
+  + box(t('What belongs to Alex', 'Was zu Alex gehört'), PART.user('Alex') + PART.devices('Alex', [['tablet', 'Tablet'], ['laptop', 'Laptop']]) + PART.calendar('Alex') + PART.room(t('Alex’s room', 'Zimmer Alex')) + PART.music('Alex') + PART.home())
+  + '<div class="stack">' + box(t('Rules for Alex', 'Regeln für Alex'), PART.perDay(6) + PART.most() + PART.bed()) + box(t('Protection from Family Link', 'Schutz aus Family Link'), PART.protect() + saved()) + `<div>${btn(t('Remove Alex from Lares', 'Alex aus Lares entfernen'), 'plain')}</div></div>`;
+
+/* Parents and children, chosen from the users of Home Assistant. */
+const userRow = (lead, n, line, on) => setting(lead, n, line, sw(on));
+const parentRows = () => {
+  const may = t('may book, lock and set up', 'darf buchen, sperren und einrichten'), none = t('sees nothing of the children', 'sieht nichts von den Kindern');
+  return userRow(ADULT('R', '#b26a00'), 'Robin', may, true) + userRow(ADULT('K', '#1565c0'), 'Kim', may, true) + userRow(ADULT('G', '#546e7a'), t('Guest', 'Gast'), none, false) + userRow(ADULT('T', '#546e7a'), t('Kitchen tablet', 'Küchen-Tablet'), none, false);
+};
+const parents = () => back('setup', t('Parents', 'Eltern'))
+  + box(t('Who is in control?', 'Wer hat die Kontrolle?') + quip('Who watches the watchmen?', 'Wer bewacht die Wächter?'), parentRows() + saved())
+  + box(t('Good to know', 'Gut zu wissen'), `<p>${t('All users of Home Assistant are listed here, except the children. The children only see their own page and cannot change anything.', 'Hier stehen alle Benutzer aus Home Assistant, ausser den Kindern. Die Kinder sehen nur ihre eigene Seite und können nichts ändern.')}</p>`);
+
+/* Step by step: the whole setup. */
+const SAVED_AT_ONCE = () => `<p class="wide small">${t('Every step is saved at once. You can stop at any time and go on later.', 'Jeder Schritt wird gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen.')}</p>`;
+const small = (k, ...rows) => `<div class="group"><p class="line">${person(k)}<strong>${PEOPLE[k][0]}</strong></p>${branch(...rows)}</div>`;
+const tick = (sym, name, note, on = true) => setting(s(sym), name, note, sw(on));
+const pick = (sym, name, ...options) => setting(s(sym), name, '', select(name, ...options));
+const onboarding = (n, at) => {
+  const names = [t('Parents', 'Eltern'), t('Children', 'Kinder'), t('Devices', 'Geräte'), t('Everyday life', 'Alltag'), t('Rules', 'Regeln')], all = names.length;
+  const step = Math.min(all + 1, Math.max(1, +at.split('-')[1] || 1));
+  const top = ways(1, 'start-1', stepOf(step, all)) + steps(names, step, 'start', step > 4 ? [4] : []);
+  const ask = (title, why, body, o) => top + (step === 1 ? SAVED_AT_ONCE() : '') + box(title, (why ? `<p class="small">${why}</p>` : '') + body + stepActs(step, all, 'start', o), 'wide');
+  if (step > all) {
+    const change = (i) => opens(`start-${i}`, t('Change', 'Ändern'));
+    return top + status('ok', t('Lares is set up', 'Lares ist eingerichtet'), t('Every child has its first 6 Nuces. The next ones come at midnight.', 'Jedes Kind hat seine ersten 6 Nuces. Die nächsten kommen um Mitternacht.'))
+      + box(t('What is set', 'Was eingestellt ist') + quip('What have the Romans ever done for us?', 'Was haben die Römer je für uns getan?'), row(two, t('Parents', 'Eltern'), 'Robin, Kim', change(1)) + row(round('account-group'), t('Children', 'Kinder'), 'Alex, Sam, Mia', change(2)) + row(round('tablet'), t('Devices', 'Geräte'), t('3 tablets, 1 laptop', '3 Tablets, 1 Laptop'), change(3)) + row(round('calendar-month'), t('Everyday life', 'Alltag'), t('left out: calendar, room, music', 'ausgelassen: Kalender, Zimmer, Musik'), opens('start-4', t('Catch up', 'Nachholen'))) + row(round('hazelnut'), t('Rules', 'Regeln'), t('6 Nuces a day, at most 60 min of tablet', '6 Nuces pro Tag, höchstens 60 min Tablet'), change(5)) + acts(opens('today', t('Go to Today', 'Zu Heute'), 'main')), 'wide');
+  }
+  return [
+    () => ask(t('Who is in control?', 'Wer hat die Kontrolle?') + quip('Who watches the watchmen?', 'Wer bewacht die Wächter?'), t('Only they may book, lock and set up.', 'Nur sie dürfen buchen, sperren und einrichten.'), parentRows(), { main: t('Use Robin and Kim', 'Robin und Kim übernehmen') }),
+    () => ask(t('Who are the children?', 'Wer sind die Kinder?'), t('These users have an account in Family Link.', 'Diese Benutzer haben ein Konto in Family Link.'), userRow(person('A'), 'Alex', '', true) + userRow(person('S'), 'Sam', '', true) + userRow(person('M'), 'Mia', '', true) + userRow(ADULT('G', '#546e7a'), t('Guest', 'Gast'), t('no account in Family Link', 'kein Konto in Family Link'), false), { main: t('Use 3 children', '3 Kinder übernehmen') }),
+    () => ask(t('Which device belongs to whom?', 'Welches Gerät gehört wem?'), t('Read from Family Link. Switch off what Lares should leave alone.', 'Aus Family Link gelesen. Nimm weg, was Lares in Ruhe lassen soll.'), small('A', tick('tablet', 'Tablet', t('used today', 'heute gebraucht')), tick('laptop', 'Laptop', t('used yesterday', 'gestern gebraucht'))) + small('S', tick('tablet', 'Tablet', t('used today', 'heute gebraucht'))) + small('M', tick('tablet', 'Tablet', t('used today', 'heute gebraucht')), tick('tablet', t('Old tablet', 'Altes Tablet'), t('last used in March', 'zuletzt im März gebraucht'), false)), { main: t('Use 4 devices', '4 Geräte übernehmen') }),
+    () => ask(t('What else belongs to each child?', 'Was gehört sonst noch zu jedem Kind?'), t('Found by name. Lares needs none of it, but then it knows bedtime, room and music.', 'Nach dem Namen gefunden. Nötig ist nichts davon, aber dann kennt Lares Schlafenszeit, Zimmer und Musik.'), ['A', 'S', 'M'].map((k) => { const who = PEOPLE[k][0]; return small(k, pick('calendar-month', t('Calendar', 'Kalender'), who, nobody), pick('bed', t('Room', 'Zimmer'), t(`${who}’s room`, `Zimmer ${who}`), t('None', 'Keines')), pick('music-note', t('Music', 'Musik'), k === 'M' ? nobody : who, k === 'M' ? who : nobody)); }).join(''), { optional: true }),
+    () => ask(t('What applies to everybody?', 'Was gilt für alle?'), t('Nothing is credited or locked before you finish.', 'Gutgeschrieben und gesperrt wird erst, wenn du fertig bist.'), RULES.nux[3]() + PART.perDay(6) + RULES.limit[3]()),
+  ][step - 1]();
+};
+
+/* Step by step: one more child. */
+const adding = (n, at) => {
+  const names = [t('Child', 'Kind'), t('Devices', 'Geräte'), t('Calendar', 'Kalender'), t('Room', 'Zimmer'), t('Rules', 'Regeln')], all = names.length;
+  const step = Math.min(all + 1, Math.max(1, +at.split('-')[1] || 1));
+  const top = back('setup', t('Add a child', 'Kind hinzufügen'), stepOf(step, all)) + steps(names, step, 'add');
+  const ask = (title, why, body, o) => top + box(title, `<p class="small">${why}</p>${body}${stepActs(step, all, 'add', o)}`, 'wide');
+  if (step > all) {
+    const change = (i) => opens(`add-${i}`, t('Change', 'Ändern'));
+    return top + status('ok', t('Mia is part of it', 'Mia ist dabei'), t('6 Nuces are there, the next ones come at midnight.', '6 Nuces sind da, die nächsten kommen um Mitternacht.'))
+      + box(t('What belongs to Mia', 'Was zu Mia gehört'), row(person('M'), t('User', 'Benutzer'), 'Mia', change(1)) + row(round('tablet'), t('Devices', 'Geräte'), '1 Tablet', change(2)) + row(round('calendar-month'), t('Calendar', 'Kalender'), t('Mia, with bedtime', 'Mia, mit Schlafenszeit'), change(3)) + row(round('bed'), t('Room', 'Zimmer'), t('Mia’s room, with speaker', 'Zimmer Mia, mit Lautsprecher'), change(4)) + row(round('hazelnut'), t('Rules', 'Regeln'), t('6 Nuces a day', '6 Nuces pro Tag'), change(5)) + acts(opens('today', t('Go to Today', 'Zu Heute'), 'main')), 'wide');
+  }
+  return [
+    () => ask(t('Which child is it?', 'Welches Kind ist es?'), t('Users of Home Assistant who are not in Lares yet.', 'Benutzer aus Home Assistant, die noch nicht in Lares sind.'), `<div role="radiogroup">${[['M', 'Mia', t('has an account in Family Link', 'hat ein Konto in Family Link'), 1], ['G', t('Guest', 'Gast'), t('no account in Family Link', 'kein Konto in Family Link'), 0]].map(([k, name, note, on]) => `<button class="row" role="radio" aria-checked="${!!on}">${k === 'M' ? person('M') : ADULT('G', '#546e7a')}<span class="text">${name}<span class="small">${note}</span></span>${on ? s('check-circle') : ''}</button>`).join('')}</div>`, { main: t('Use Mia', 'Mia übernehmen') }),
+    () => ask(t('Which devices does Mia have?', 'Welche Geräte hat Mia?'), t('Read from Family Link.', 'Aus Family Link gelesen.'), PART.devices('Mia', [['tablet', 'Tablet', t('used today', 'heute gebraucht')]]), { main: t('Use 1 device', '1 Gerät übernehmen') }),
+    () => ask(t('Which calendar is Mia’s?', 'Welcher Kalender gehört Mia?'), t('Appointments then stand on Mia’s page, and bedtime comes from it.', 'Termine stehen dann auf Mias Seite, und die Schlafenszeit kommt daraus.'), PART.calendar('Mia') + PART.bed(), { optional: true }),
+    () => ask(t('Which room is Mia’s?', 'Welches Zimmer gehört Mia?'), t('For messages into the room and music.', 'Für Nachrichten ins Zimmer und für Musik.'), PART.room(t('Mia’s room', 'Zimmer Mia')) + PART.music('Mia') + PART.home(), { optional: true }),
+    () => ask(t('What applies to Mia?', 'Was gilt für Mia?'), t('Nuces and locks start when you finish.', 'Nuces und Sperren beginnen erst mit «Fertig».'), PART.perDay(6) + PART.most()),
+  ][step - 1]();
+};
+const firstTime = () => box('', `<div class="empty">${icon('hass-lares')}<h2>${t('Lares does not know your family yet', 'Lares kennt deine Familie noch nicht')}</h2><p>${t('Five steps. You can stop at any time and go on later.', 'Fünf Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions" style="justify-content:center">${opens('start-1', t('Step by step', 'Schritt für Schritt'), 'main')}${opens('setup', t('Do it myself', 'Selber einrichten'))}</div></div>`, 'wide');
 const proposal = {
   date: '2027-01-01',
   title: t('Everything about a child in one place', 'Alles zu einem Kind an einem Ort'),
@@ -99,6 +178,10 @@ const proposal = {
     t('Parents and children are chosen on the page from the users of Home Assistant. Only parents can book.', 'Eltern und Kinder wählt man auf der Seite aus den Benutzern von Home Assistant. Buchen dürfen nur die Eltern.'),
     t('Setup shows what belongs to whom.', 'Das Einrichten zeigt, was zu wem gehört.'),
     t('Calendar, room, assistant, music and protection of each child come into Lares.', 'Kalender, Zimmer, Assistant, Musik und Schutz jedes Kindes kommen in Lares zusammen.'),
+    t('Setup as an overview or step by step: five questions from the parents to the rules, with a summary at the end. What is not needed can be left out.', 'Einrichten als Übersicht oder Schritt für Schritt: fünf Fragen von den Eltern bis zu den Regeln, am Schluss eine Zusammenfassung. Was nicht nötig ist, kann man auslassen.'),
+    t('Add a child leads through the same way: child, devices, calendar, room, rules.', '«Kind hinzufügen» führt genauso durch: Kind, Geräte, Kalender, Zimmer, Regeln.'),
+    t('Every setting is one row and works at once, without a button to save.', 'Jede Einstellung ist eine Zeile und gilt sofort, ohne Speichern-Knopf.'),
+    t('Statistics by day, week, month and year. Lares notes the apps itself from the first day on, because Family Link only gives those of today.', 'Statistik nach Tag, Woche, Monat und Jahr. Die Apps schreibt Lares ab dem ersten Tag selbst auf, weil Family Link nur die von heute liefert.'),
     t('A little black humour, and the switch I have no sense of humour.', 'Etwas schwarzer Humor und der Schalter «Ich verstehe keinen Humor».'),
   ],
   tabs: [
@@ -106,6 +189,10 @@ const proposal = {
     { id: 'stats', sym: 'chart-bar', name: t('Statistics', 'Statistik'), body: stats },
     { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupPage },
     { id: 'child', of: 'today', body: childPage },
+    { id: 'start', of: 'setup', name: t('Step by step', 'Schritt für Schritt'), body: onboarding },
+    { id: 'add', of: 'setup', name: t('Add a child', 'Kind hinzufügen'), body: adding },
+    { id: 'first', of: 'today', name: t('The first time', 'Beim ersten Mal'), body: firstTime },
+    { id: 'rule', of: 'setup', body: rulePage },
     { id: 'kid', of: 'setup', body: kidSetup },
     { id: 'parents', of: 'setup', body: parents },
   ],
