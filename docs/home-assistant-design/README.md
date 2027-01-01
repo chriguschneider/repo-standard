@@ -148,6 +148,8 @@ on a map. A card on a dashboard takes its corners from
 - **Old data:** stays visible, and the status says since when.
 - **Error:** one sentence on what does not work, one on why, and *Try again*. In
   the box it belongs to; the rest goes on working.
+- **A box as a whole** can have a state too: `.box` with `ok`, `notice`, `problem`
+  or `unknown` has the surface of the status field and no line.
 - **Empty:** the colour icon (72 px), one sentence, one button that leads on.
 - **Not allowed:** what somebody may not do is not shown. A page somebody may
   not see is not in the sidebar.
@@ -179,6 +181,13 @@ inside it an element around `.frame` has `narrow` on a narrow screen. The page i
 as high as the screen and only `.content` scrolls: the head stays at the top and
 the bar with the tabs at the bottom.
 
+**Edges of a phone** (notch, bar at the bottom). Home Assistant keeps them free
+around a page (`ha-panel-custom`), so nothing on the page adds
+`env(safe-area-inset-…)` of its own, or the space is there twice. `design.css`
+takes them off the height. That holds for a page without an iframe that is
+registered without `handle_safe_area`. Only what lies over the whole screen, such
+as a dialog, keeps clear of the edge itself.
+
 **Tabs.**
 
 - One rounded group; each tab has a symbol and a word, the active one is
@@ -186,12 +195,13 @@ the bar with the tabs at the bottom.
 - Five at most. *Today* (`Heute`, `mdi:calendar-today`) is called the same
   everywhere. *Setup* (`Einrichten`, `mdi:cog`) is always the last one.
 - On a narrow screen they are a bar at the bottom: symbol above word, equally
-  wide, clear of the edge of the phone (`env(safe-area-inset-bottom)`). The
-  main button then floats at the lower right, 54 px, above the bar.
+  wide. The main button then floats at the lower right, 54 px, above the bar.
 - Where the page is tight beside the open sidebar of Home Assistant, the tabs
   leave out the symbols. The words stay whole.
 - Every tab has an address (`/lares/rules`), so that Back, a reload and a
-  bookmark work. They are a `tablist` with arrow keys, Home and End.
+  bookmark work. They are either buttons in a `tablist`, with arrow keys, Home
+  and End, or links in a `nav`, the active one with `aria-current="page"`. Both
+  look the same, also in a group to choose from (`.choice`).
 
 **Today, from top to bottom.**
 
@@ -231,6 +241,9 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
   state in a word and since when. Occupied is tinted with a person on the
   symbol, asleep the same with a moon, empty is a plain card, unknown is hatched.
   If a sensor is silent, the card is hatched and has the exclamation mark.
+- **The symbol is drawn with `ha-icon`**, because only that knows every symbol
+  somebody can choose. If the element is missing or no symbol is chosen, the page
+  draws one of its own (`mdi:texture-box`).
 - **The rooms with the best information are on the left:** presence sensor, then
   motion sensor, then only buttons, music or doors, then no sensor. That follows
   from the setup, not from the moment, so no card changes its place by itself.
