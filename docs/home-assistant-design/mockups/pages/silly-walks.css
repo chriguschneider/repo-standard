@@ -1,1 +1,80 @@
-/* Silly Walks: own styles, all nested in .ext-silly-walks. None yet. */
+/* Silly Walks: own styles, all nested in .ext-silly-walks. */
+.ext-silly-walks {
+  /* Approved, not built yet. */
+  .later { display: inline-block; padding: 0 7px; border: 1px dashed var(--secondary-text-color); border-radius: 99px; font-size: 11px; font-weight: 400; line-height: 16px; color: var(--secondary-text-color); white-space: nowrap; vertical-align: 1px; }
+  /* "We are leaving" walks: the main button of the frame draws a plus. */
+  & > .action .symbol path { d: path('M14.12,10H19V8.2H15.38L13.38,4.87C13.08,4.37 12.54,4.03 11.92,4.03C11.74,4.03 11.58,4.06 11.42,4.11L6,5.8V11H7.8V7.33L9.91,6.67L6,22H7.8L10.67,13.89L13,17V22H14.8V15.59L12.31,11.05L13.04,8.18M14,3.8C15,3.8 15.8,3 15.8,2C15.8,1 15,0.2 14,0.2C13,0.2 12.2,1 12.2,2C12.2,3 13,3.8 14,3.8Z'); }
+  .tile-house { text-align: left; }
+  .answer .button { margin-left: auto; }
+  .helps { gap: 8px; margin-top: 8px; }
+  .dialog-place { display: grid; justify-items: center; padding-top: 24px; }
+  .area { margin-top: 12px; }
+  .sigrow { flex-wrap: wrap; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; padding-left: 32px; }
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper .value { min-width: 64px; text-align: center; font-weight: 600; }
+  .ramp { height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(68, 115, 158, 0.15), #44739e); }
+  .walk-key { width: 20px; height: 4px; border-radius: 2px; background: #ff9800; }
+
+  /* The plan: floor and view, then the drawing with legend and rooms beside it. */
+  .planbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .planbody { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+  .planside { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .planside .legend { flex-direction: column; }
+  .planside > div > h2 { margin-bottom: 4px; }
+  @container page (max-width: 760px) { .planbody { grid-template-columns: minmax(0, 1fr); } }
+
+  .swplan { position: relative; width: 100%; max-width: 760px; justify-self: center; align-self: start; container-type: inline-size; }
+  .swplan svg { display: block; width: 100%; height: auto; }
+  .swplan .name { position: absolute; pointer-events: none; white-space: nowrap; font-size: 13px; line-height: 1.5; }
+  .swplan .room-name { font-weight: 600; }
+  .swplan .hatch { fill: var(--soft-strong); }
+  .swplan .fan-stop { stop-color: var(--primary-text-color); }
+  .swplan .blob { fill: #44739e; }
+  .swplan .walked { fill: none; stroke: #ff9800; stroke-width: 6; stroke-linecap: round; opacity: 0.8; }
+  .swplan .sensor { fill: var(--secondary-text-color); }
+  .swplan .who { fill: var(--accent); stroke: #fff; stroke-width: 6; }
+  .swplan .halo { fill: var(--accent); opacity: 0.25; }
+  .swplan .held { fill: none; stroke: var(--accent-text); stroke-width: 5; stroke-dasharray: 11 9; }
+
+  /* Without a picture: rooms as typed, flat. */
+  .flatplan .flat { fill: var(--card-background-color); stroke: var(--secondary-text-color); stroke-width: 5; }
+  .flatplan .flat.in { fill: rgba(132, 209, 253, 0.27); }
+  .flatplan .outer { fill: none; stroke: var(--secondary-text-color); stroke-width: 10; }
+  .flatplan .room-in { fill: none; }
+  .flatplan .spot { fill: none; stroke: var(--primary-text-color); stroke-width: 2; }
+  .flatplan .spot.on { fill: rgba(132, 209, 253, 0.6); }
+  .flatplan .name { padding: 0 2px; }
+
+  /* With a picture. */
+  .photo svg { border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+  .photo .night { display: none; }
+  .photo .leaf { fill: none; stroke: #8f6440; stroke-width: 11; }
+  .photo .room-in { fill: rgba(132, 209, 253, 0.1); stroke: #84d1fd; stroke-width: 8; }
+  .photo .hatch { fill: rgba(20, 22, 26, 0.35); }
+  .photo .fan-stop { stop-color: #fff; }
+  .photo .sensor { fill: #555e64; stroke: #fff; stroke-width: 5; }
+  .photo .spot { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 11 10; opacity: 0.9; }
+  .photo .spot.on { fill: rgba(132, 209, 253, 0.5); stroke: #a8deff; stroke-width: 5; stroke-dasharray: none; opacity: 1; }
+  .photo .held { stroke: #fff; }
+  .photo .blob { fill: #2f9ae8; }
+  .photo .name { padding: 0 8px; border-radius: 99px; background: rgba(22, 25, 29, 0.76); color: #fff; }
+  .photo .place-name { font-weight: 400; font-size: 12px; }
+  @container (max-width: 420px) {
+    .swplan .name { font-size: 11px; line-height: 1.45; }
+    .photo .name { padding: 0 5px; }
+  }
+
+  /* Setup of a picture. */
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+  .point { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; border: 2px solid #fff; font-size: 13px; font-weight: 600; box-shadow: var(--float); }
+  .pair .swplan { margin: 4px 0; }
+  /* The picture as it was chosen, without what lies on it later. */
+  .raw .photo :is(.room-in, .spot, .sensor, .fan, .halo, .who, .held) { display: none; }
+  .thumb { max-width: 220px; }
+  .thumb .swplan svg { box-shadow: none; }
+}
+/* In the dark the picture for the night lies over the plan. */
+.dark .ext-silly-walks .photo .night { display: inline; }
+.ext-silly-walks .thumb.nightly .photo .night { display: inline; }
+.ext-silly-walks .raw:not(.nightly) .photo .night { display: none; }
