@@ -1,0 +1,301 @@
+# Design of the Home Assistant extensions
+
+How the Home Assistant extensions look and work, so that somebody who opens
+two of them sees that they belong together. It covers the **pages in the
+sidebar**, the **cards on dashboards** and how a card is set up. It is for Home
+Assistant only, not for websites or other apps.
+
+![Calendar page of Cunning Plan on a computer and, dark, on a phone](images/cunning-plan-calendar.png)
+
+| File | What it is |
+|---|---|
+| this page | the rules. They decide. |
+| [`design.css`](design.css) | the same as style: colours, sizes, building blocks |
+| [`mockups/`](mockups/) | all pictures as a page to click through: open `index.html` in a browser, `?lang=de` for German, `?theme=dark` for dark |
+| [`../icons.md`](../icons.md) | rules for the colour icons |
+
+The pictures are mockups. Names, times and values in them are invented, and
+what an extension can do is decided in its own repo. Where a rule is missing,
+look how the other extensions solve it and ask the owner. Do not invent a new
+look in one repo.
+
+## In short
+
+1. **First how things are, then what needs you, then the rest.**
+2. **Certain is filled, expected is pale, unknown is hatched.**
+3. **A colour says something, and never says it alone.** A symbol or a word goes
+   with it.
+4. **What you press is round and at least 44 px high.** Blue on a page, the
+   primary colour of Home Assistant on a dashboard.
+5. **Surfaces and text come from the theme**, light and dark.
+
+## Colours
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/colours-dark.png"><img src="images/colours.png" alt="Swatches: blue and surfaces, the four states, what is measured, ten colours for people"></picture>
+
+| For | Variable | Light | Dark |
+|---|---|---|---|
+| Surfaces, text, lines | of Home Assistant | theme | theme |
+| Filled: active tab, main button | `--accent` | `#44739E`, text white | the same |
+| Blue text and lines | `--accent-text` | `#44739E` | `#84D1FD` |
+| Quiet surface: other button, group of tabs | `--soft` | black at 6.5 % | white at 10 % |
+| *In order*, check mark | `--ok`, `--ok-soft` | `#44739E`, `#84D1FD` at 27 % | the same |
+| *Notice*, exclamation mark | `--notice`, `--notice-soft` | `#FF9800`, at 20 % | the same |
+| *Problem*, cross | `--problem`, `--problem-soft` | `#DB4437`, at 17 % | the same |
+| *Unknown*, question mark, dashed | | text colour | text colour |
+| Button that deletes | `--danger` | `#C62828`, text white | the same |
+
+- **There is no green for "good".** In order is light blue, also for an
+  occupied room or a device that got better.
+- **A page sets `--primary-color` to the blue** on its own root, through a
+  variable a theme can override (`--ha-family-accent`). A card shown on the
+  page takes it over without knowing about it.
+- **A card on a dashboard keeps the primary colour of Home Assistant**, because
+  cards of others stand beside it. Shapes and states are the same.
+
+**What is measured** has the same colour in every chart:
+
+| Value | Colour |
+|---|---|
+| High temperature, yield of the sun | `--warm` `#FF9800` |
+| Low temperature | `--cold` `#265A8C`, dark `#82AFDC` |
+| Rain | `--rain` `#84D1FD`, sleet striped, snow dotted |
+| Sun: where it stands, how long it shines | `--sun` `#FFD700`, and nothing else is yellow |
+| Now | `--now` `#DB4437`, always a line with a dot |
+| Wind, humidity, pressure | no colour: symbol and number |
+
+The scale of a rain radar stays as the weather service has it.
+
+**People and kinds of events** choose from ten colours, all dark enough for
+white text: `#C2185B` `#C62828` `#D84315` `#B26A00` `#2E7D32` `#00796B`
+`#1565C0` `#5E4BB5` `#6D4C41` `#546E7A`. The same person has the same colour in
+every extension, and the picture or first letter is always with it.
+
+## What is certain and what is not
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/certain-dark.png"><img src="images/certain.png" alt="An event, bars, a line and a room, each certain, expected and unknown"></picture>
+
+| | Event | Bar | Line | Room |
+|---|---|---|---|---|
+| **Certain**: happened, measured, is so | filled | full | solid | tinted |
+| **Expected**: plan, forecast | pale with a border | 35 to 45 % | dashed | |
+| **Unknown**: nobody knows | hatched | hatched | gap, "no data" | hatched |
+
+Unknown is never drawn as empty or zero. A number that is a guess says so:
+*about 9.6 kWh*.
+
+## Type, space, corners
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/sizes-dark.png"><img src="images/sizes.png" alt="Steps for type, space and corners"></picture>
+
+| What | Steps |
+|---|---|
+| Text | 13 px beside the point, 15 px normal, 18 px titles and status, 32 px the one big number of a box |
+| 12 px | only axes of charts, legends on a map, number marks and the bar at the bottom |
+| Weight | 400 and 600 |
+| Space | 4, 8, 16 and 24 px between things; 12 px inside a row and between boxes on a phone |
+| Corners | 16 px box, status, dialog · 8 px part of a box: field, tile, event · full for what you press |
+| Area to tap | at least 44 px, also where the thing looks smaller |
+
+Boxes have a 1 px line in `--divider-color` and no shadow. **Only what floats
+above the content has a shadow**: a dialog, the main button on a phone, controls
+on a map. A card on a dashboard takes its corners from
+`--ha-card-border-radius`. Numbers that change use `tabular-nums`.
+
+## Building blocks
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/blocks-dark.png"><img src="images/blocks.png" alt="Buttons, choices, filters, switches, rows, states, loading, error, empty, form, dialogs, progress"></picture>
+
+**Pressing**
+
+- **Buttons:** filled for the one thing you most likely want, at most one per
+  box; quiet for the others; only blue text for what leads on. A button says
+  what it does: *Save*, not *OK*.
+- **One of a few** (two to five, always visible): one rounded group, the chosen
+  one filled. Also for the views of a card and a period of time. More than five:
+  a list to choose from.
+- **Filter:** single chips, several can be on.
+- **Switch:** works at once, without *Save*. If it fails it goes back and says
+  why. Never a switch for something that is saved with a form.
+- **Row:** symbol, mark or person, then one or two lines, then a value, a button
+  or an arrow. An arrow means: there is more behind it, and the whole row can be
+  pressed.
+- **Nothing is only behind a long press.** The actions for tap, double tap and
+  hold that a card lets you set are extra.
+
+**After pressing**
+
+- The button turns, says what is going on (*Saving*) and cannot be pressed
+  twice. Then a line right there says *Saved*. No messages at the edge of the
+  screen.
+- **What can be undone happens at once**, with *Undo* in its place. **What
+  cannot be undone asks first**, in a dialog or in place of the button: the
+  question, one sentence on what happens, and two buttons that say what they do.
+  Pressing the same button twice is not a question.
+
+**States**
+
+- **Loading:** nothing for the first second, then quiet grey shapes of what is
+  coming. What was there stays while new data is fetched.
+- **Old data:** stays visible, and the status says since when.
+- **Error:** one sentence on what does not work, one on why, and *Try again*. In
+  the box it belongs to; the rest goes on working.
+- **Empty:** the colour icon (72 px), one sentence, one button that leads on.
+- **Not allowed:** what somebody may not do is not shown. A page somebody may
+  not see is not in the sidebar.
+
+**Forms:** the name above the field, never only inside it. The mistake is below
+the field with what is wrong, and the others keep what was typed. The elements
+of Home Assistant (`ha-form`) are not always loaded on a page of its own; there
+use native fields with this style.
+
+**Dialog:** 480 px at most, title and a cross at the top, buttons at the lower
+right. On a narrow screen it comes from below over the full width. Escape closes
+it, and the focus goes back to where it was.
+
+**For everybody:** the focus is a 2 px ring. Everything works with the keyboard.
+Movement stops with `prefers-reduced-motion`.
+
+## Page in the sidebar
+
+![Today page of Bright Side](images/bright-side-today.png)
+
+**Head.** The colour icon (34 px), the name, the tabs, and at the right at most
+one main button. On a narrow screen: the menu button of Home Assistant
+(`ha-menu-button`), the icon and the name.
+
+**Tabs.**
+
+- One rounded group; each tab has a symbol and a word, the active one is
+  filled. A number on a tab is the number of entries under *Needs you*.
+- Five at most. *Today* (`Heute`, `mdi:calendar-today`) is called the same
+  everywhere. *Setup* (`Einrichten`, `mdi:cog`) is always the last one.
+- On a narrow screen they are a bar at the bottom: symbol above word, equally
+  wide, clear of the edge of the phone (`env(safe-area-inset-bottom)`). The
+  main button then floats at the lower right, 54 px, above the bar.
+- Every tab has an address (`/lares/rules`), so that Back, a reload and a
+  bookmark work. They are a `tablist` with arrow keys, Home and End.
+
+**Today, from top to bottom.**
+
+1. The **status field**: one sentence on how things are, and a short second
+   line.
+2. **Needs you** (`Braucht dich`): what somebody has to look at or answer, each
+   with one to three buttons. Without anything to do the block is not there.
+3. The content.
+
+**Setup.** At the left the areas, each a row that says in its second line what
+is set; it opens over the full page with a way back. At the right what concerns
+the page itself. Same order in every extension.
+
+![Setup page of Lares](images/lares-setup.png)
+
+**Width.** Content is at most 1240 px wide, in one column on a narrow screen. A
+calendar or a floor plan may use the whole width. Nothing scrolls sideways at
+320 px.
+
+### All five
+
+| | Tabs |
+|---|---|
+| Cunning Plan | Calendar · Today · Setup |
+| Silly Walks | Today · Plan · Setup |
+| Dead Parrot | Today · House · Setup |
+| Bright Side | Today · Panels · Forecast · Shade · Setup |
+| Lares | Today · Activity · Rules · Setup |
+
+![Today page of Cunning Plan](images/cunning-plan-today.png)
+![Today page of Silly Walks: the house as a cut, rooms with somebody in them are tinted](images/silly-walks-today.png)
+![Plan page of Silly Walks](images/silly-walks-plan.png)
+![Today page of Dead Parrot](images/dead-parrot-today.png)
+![House page of Dead Parrot: one square per device](images/dead-parrot-house.png)
+![Forecast page of Bright Side](images/bright-side-forecast.png)
+![Today page of Lares](images/lares-today.png)
+![Activity page of Lares](images/lares-activity.png)
+
+## Cards on a dashboard
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/cards-dark.png"><img src="images/cards.png" alt="Cards for weather, sun, radar, device health, calendar, presence and tablets side by side"></picture>
+
+- **Top:** a title (18 px) only if the user sets one, at the right at most one
+  button or value.
+- **One big number** (32 px) if the card is about one. What belongs to it is
+  small beside it.
+- **Quiet when all is well.** A card that reports problems is one line then, and
+  opens by itself only when there is something.
+- **Charts:** values at the points instead of an axis at the side, no grid, lines
+  2.5 px. The legend is below the chart and explains only what is not written
+  there already.
+- **Time:** the past is left, *now* is the red line, a button *Now* leads back.
+- **Controls on a map** lie on a box of their own with a shadow, so that they can
+  be read on every ground.
+- Loading, error and empty are as on a page, only smaller and without the icon.
+
+## Setting up a card
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/editor-dark.png"><img src="images/editor.png" alt="Editor of a card: five areas, the first one open, with the card beside it"></picture>
+
+Always in this order, and what a card does not have is left out:
+
+1. **What it shows:** place, person, entities. Open from the start.
+2. **How it looks:** view, title, height.
+3. **What is on it:** values, layers, rows.
+4. **Units.**
+5. **When you tap:** the actions.
+
+The other areas are closed and say in their second line what is set. *Reset*
+sets everything back and asks first. A card works without any setting as soon
+as it knows what it shows.
+
+## Words
+
+Short and factual, in English and German, following the language of the user.
+German says *du* and writes *ss* instead of *ß*. That
+also goes for option dialogs, messages and names of entities of the extensions
+without a card. The joke stays in the name: none in states, errors or buttons.
+
+## Entry in the sidebar of Home Assistant
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/entries-dark.png"><img src="images/entries.png" alt="The one-colour symbols of the five extensions"></picture>
+
+The sidebar draws symbols in one colour, so the colour icon does not work
+there. Every extension has a one-colour symbol with the motif of its icon, in
+[`../icons/sidebar`](../icons/sidebar).
+
+- **Only an extension that reports problems shows a state there.** Today that
+  is Dead Parrot: it flies when all is in order, sits for a notice and hangs for
+  a problem. It also puts the number of entries under *Needs you* behind its
+  name, *Dead Parrot (1)*, because a pose alone explains nothing to somebody
+  new.
+- **No script that changes the structure of the sidebar.** It would break with
+  an update of Home Assistant.
+
+**How it works** (read in the source of Home Assistant 2026.12 and its
+frontend, not yet tried; prove it on a test instance before a release):
+
+- The symbols are an icon set, `window.customIcons['<name>']`, in a small
+  module of its own that is registered with `frontend.add_extra_js_url`. An
+  icon is `path`, and `secondaryPath` for the lighter part at half opacity;
+  the SVG files have exactly these one or two paths.
+- The module has to be there before the sidebar draws, or the place stays
+  empty. Check a cold start and a slow phone.
+- `frontend.async_register_built_in_panel(..., update=True)` changes name and
+  symbol while Home Assistant runs. A name or symbol the user has set wins.
+- **Such a change rebuilds the page if it is open.** The page keeps its state
+  outside the element (tab in the address, unsaved input in the module), and
+  the server only reports a real change.
+
+**Drawing one:** start from the colour icon, 24 × 24, filled shapes only. Bodies
+have to be right: legs of equal length, both feet pointing forward. Look at it
+at 24 px on light and dark.
+
+## When
+
+New pages and cards follow this from the start. What exists is brought in line
+with the next release that touches it. A page that is not released yet is
+brought in line before its first release.
+
+## Changing it
+
+Change the rule, `design.css` and the mockup together, then draw the pictures
+again: `uv run --with playwright --with pillow python mockups/render.py`.

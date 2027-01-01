@@ -29,6 +29,6 @@ Lessons from real integrations; several shipped with every test green.
   `tests/test_diagnostics.py` proves it. A new stored field that identifies
   the user is added to `TO_REDACT` in the same PR.
 - **Pages and cards share one look.** Colours, sizes, tabs and the entry in
-  the sidebar follow [`docs/design.md`](@@STANDARD_URL@@/blob/master/docs/design.md)
+  the sidebar follow [`docs/home-assistant-design`](@@STANDARD_URL@@/blob/master/docs/home-assistant-design/README.md)
   of the standard. What is not settled there is asked, not invented.
 @@DEVICE_RULES@@@@SMOKE_RULES@@@@CARD_RULES@@
