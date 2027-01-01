@@ -1,25 +1,7 @@
-// Lares
+// Lares as approved on 2027-01-02, not built yet. All names, times and values are
+// invented.
 {
-const lineOf = (sym, text) => `<p class="note" style="margin:12px 0 6px">${s(sym)}${text}</p>`;
-const kid = (k, n, left, pct, screen, bed, cls = '') => box('', `<div class="top"><h2 class="line">${person(k)}${PEOPLE[k][0]}</h2></div><div class="line" style="align-items:end;justify-content:space-between"><span><span class="number">${n}</span> Nuces</span><span class="line" style="gap:8px">${only('minus', t('One less', 'Eine weniger'))}${only('plus', t('One more', 'Eine mehr'))}</span></div>${lineOf('tablet', left)}${bar(pct)}<p class="small" style="margin-top:8px">${t('Screen time today', 'Bildschirmzeit heute')}: ${screen}</p><p class="small">${t('Bedtime', 'Schlafenszeit')}: ${bed}</p>${acts(btn(t('Use', 'Einsetzen'), 'main'), btn(t('Lock', 'Sperren'), '', 'lock'))}`, `third ${cls}`);
 const field = (label, value, hint = '') => `<label class="field"><span>${label}</span><input value="${value}">${hint ? `<span class="small">${hint}</span>` : ''}</label>`;
-const perDay = (k, sum) => row(person(k), PEOPLE[k][0], t(`Saving everything: CHF ${sum} in 30 days`, `Alles gespart: CHF ${sum} in 30 Tagen`), '<span class="field" style="width:72px"><input value="6" aria-label="Nuces"></span>');
-const weekSum = (k, used, got) => row(person(k), `${PEOPLE[k][0]}<span style="display:block;margin-top:6px">${bar((used / got) * 100)}</span>`, t(`Received ${got} Nuces`, `${got} Nuces erhalten`), val(used));
-const current = {
-  name: 'Lares', icon: 'hass-lares', side: 'lares', tabs: [
-    { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), body: () => status('ok', t('All is well', 'Alles in Ordnung'), t('One tablet is on, 20 minutes left', 'Ein Tablet läuft, noch 20 Minuten')) + kid('A', 9, t('20 of 30 min left', 'noch 20 von 30 min'), 67, '1 h 10 min', '20:30', 'chosen') + kid('S', 12, t('No time released', 'Keine Zeit freigegeben'), 0, '0 min', '20:00') + kid('M', 7, t('No time released', 'Keine Zeit freigegeben'), 0, '45 min', '19:30')
-      + box(t('Use for Alex', 'Einsetzen für Alex'), `<strong>${t('Nuces to use', 'Nuces einsetzen')}</strong><div class="line" style="flex-wrap:nowrap"><input type="range" min="1" max="9" value="3" style="--filled:25%" aria-label="${t('Nuces to use', 'Nuces einsetzen')}"><span style="white-space:nowrap">3 Nuces</span></div>${acts(btn('Tablet: 15 min', 'main'), btn(t('Pocket money: CHF 0.75', 'Sackgeld: CHF 0.75')))}`)
-      + box(t('This week', 'Diese Woche'), row('', t('Received', 'Erhalten'), '', val('90 Nuces')) + row('', t('For the tablet', 'Fürs Tablet'), '', val('52 Nuces')) + row('', t('As pocket money', 'Als Sackgeld'), '', val('20 Nuces'))) },
-    { id: 'activity', sym: 'history', name: t('Activity', 'Aktivität'), body: () => `<div class="wide">${chips([t('All', 'Alle'), 'Alex', 'Sam', 'Mia'], [0])}</div>` + box(t('Today', 'Heute'), row(person('A'), 'Tablet, 30 min', '14:02 · Robin', val('−6')) + row(person('M'), t('Given', 'Geschenkt'), '12:10 · Kim', val('+1')) + row(person('S'), t('Pocket money, CHF 1.00', 'Sackgeld, CHF 1.00'), '11:30 · Kim', val('−4')) + row(person('A'), t('Daily Nuces', 'Nuces des Tages'), '00:00', val('+6')) + acts(btn(t('Show older bookings', 'Ältere Buchungen zeigen'), 'plain')), 'two-thirds')
-      + `<div class="third stack">${box(t('This week', 'Diese Woche'), weekSum('A', 28, 30) + weekSum('S', 20, 30) + weekSum('M', 24, 30))}${box(t('Apps today', 'Apps heute'), row(person('A'), 'Alex', t('Always allowed apps, together 40 min', 'Immer erlaubte Apps, zusammen 40 min'), more) + row(person('M'), 'Mia', t('Always allowed apps, together 45 min', 'Immer erlaubte Apps, zusammen 45 min'), more))}</div>` },
-    { id: 'rules', sym: 'tune-variant', name: t('Rules', 'Regeln'), body: () => `<div class="stack">${box(t('What a Nux is worth', 'Was eine Nux wert ist'), field(t('Tablet minutes', 'Tablet-Minuten'), '5') + '<br>' + field(t('Pocket money', 'Sackgeld'), '0.25', 'CHF'))}${box(t('Uses', 'Verwendungen'), row('', t('Tablet time', 'Tablet-Zeit'), '', sw(true)) + row('', t('Pocket money', 'Sackgeld'), '', sw(true)))}</div>`
-      + `<div class="stack">${box(t('Most tablet time a day', 'Höchstens Tablet pro Tag'), field(t('Minutes per child and day', 'Minuten pro Kind und Tag'), '60', t('Empty for no limit.', 'Leer heisst keine Grenze.')))}${box(t('Nuces per day', 'Nuces pro Tag'), perDay('A', '47.25') + perDay('S', '48.00') + perDay('M', '46.75'))}</div><div class="wide">${btn(t('Save', 'Speichern'), 'main')}</div>` },
-    { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: () => box(t('Areas', 'Bereiche'), row(round('account-group'), t('Children', 'Kinder'), t('3 children', '3 Kinder'), more) + row(round('tablet'), 'Tablets', t('3 tablets connected', '3 Tablets verbunden'), more) + row(round('lock'), t('Who may book?', 'Wer darf buchen?'), t('Robin and Kim', 'Robin und Kim'), more))
-      + box('Family Link', `<p>${t('Last value 14:59', 'Letzter Wert 14:59')}</p><p class="small">${t('Reads the tablets. Lares has no other connection.', 'Liest die Tablets. Eine andere Verbindung hat Lares nicht.')}</p>`) },
-  ],
-};
-
-/* ----- proposal ----- */
 const KIDS = {
   A: { n: 9, max: 9, use: 3, where: ['home', t('at home', 'zu Hause')], left: [20, 30], bed: '20:30', used: '1 h 10', next: ['soccer', t('Football', 'Fussball'), '16:30'], music: t('Audio play, episode 12', 'Hörspiel, Folge 12') },
   S: { n: 12, max: 12, use: 1, where: ['school', t('school', 'Schule')], left: null, bed: '20:00', used: '0 min', next: ['piano', t('Piano', 'Klavier'), '17:00'] },
@@ -290,26 +272,8 @@ const adding = (n, at) => {
   ][step - 1]();
 };
 const firstTime = () => box('', `<div class="empty">${icon('hass-lares')}<h2>${t('Lares does not know your family yet', 'Lares kennt deine Familie noch nicht')}</h2><p>${t('Five steps. You can stop at any time and go on later.', 'Fünf Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions" style="justify-content:center">${opens('start-1', t('Step by step', 'Schritt für Schritt'), 'main')}${opens('setup-empty', t('Do it myself', 'Selber einrichten'))}</div></div>`, 'wide');
-const proposal = {
-  date: '2027-01-01',
-  title: t('Everything about a child in one place', 'Alles zu einem Kind an einem Ort'),
-  changes: [
-    t('Today: one card per child with everything about that child, spending Nuces included.', 'Heute: eine Karte pro Kind mit allem zu diesem Kind, auch dem Einsetzen.'),
-    t('Less text, more symbols.', 'Weniger Text, mehr Symbole.'),
-    t('A page per child: devices, the day, music, messages and the latest bookings.', 'Eine Seite pro Kind: Geräte, Tag, Musik, Nachrichten und die letzten Buchungen.'),
-    t('A child can have several devices.', 'Ein Kind kann mehrere Geräte haben.'),
-    t('Statistics instead of Activity: screen time, apps, Nuces received and used.', 'Statistik statt Aktivität: Bildschirmzeit, Apps, erhaltene und gebrauchte Nuces.'),
-    t('The rules move into Setup; the tab Rules is gone.', 'Die Regeln wandern ins Einrichten; der Reiter Regeln fällt weg.'),
-    t('Parents and children are chosen on the page from the users of Home Assistant. Only parents can book.', 'Eltern und Kinder wählt man auf der Seite aus den Benutzern von Home Assistant. Buchen dürfen nur die Eltern.'),
-    t('Setup shows what belongs to whom.', 'Das Einrichten zeigt, was zu wem gehört.'),
-    t('Calendar, room, assistant, music and protection of each child come into Lares.', 'Kalender, Zimmer, Assistant, Musik und Schutz jedes Kindes kommen in Lares zusammen.'),
-    t('Setup as an overview or step by step: five questions from the parents to the rules, with a summary at the end. What is not needed can be left out.', 'Einrichten als Übersicht oder Schritt für Schritt: fünf Fragen von den Eltern bis zu den Regeln, am Schluss eine Zusammenfassung. Was nicht nötig ist, kann man auslassen.'),
-    t('Add a child leads through the same way: child, devices, calendar, room, rules.', '«Kind hinzufügen» führt genauso durch: Kind, Geräte, Kalender, Zimmer, Regeln.'),
-    t('Every setting is one row and works at once, without a button to save.', 'Jede Einstellung ist eine Zeile und gilt sofort, ohne Speichern-Knopf.'),
-    t('A child is set up like every thing in the other extensions: name and colour first, then its settings, below what belongs to it, removing last. What is switched off stands pale at the end.', 'Ein Kind ist aufgebaut wie jedes Ding in den anderen Erweiterungen: zuerst Name und Farbe, dann seine Einstellungen, darunter, was dazugehört, Entfernen zuletzt. Ausgeschaltetes steht blass am Schluss.'),
-    t('Statistics by day, week, month and year. Lares notes the apps itself from the first day on, because Family Link only gives those of today.', 'Statistik nach Tag, Woche, Monat und Jahr. Die Apps schreibt Lares ab dem ersten Tag selbst auf, weil Family Link nur die von heute liefert.'),
-    t('A little black humour, and the switch I have no sense of humour.', 'Etwas schwarzer Humor und der Schalter «Ich verstehe keinen Humor».'),
-  ],
+const lares = {
+  name: 'Lares', icon: 'hass-lares', side: 'lares',
   tabs: [
     { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), body: () => status('ok', plain ? t('All is well', 'Alles in Ordnung') : t('Bread and circuses', 'Brot und Spiele'), t('One tablet is on, 20 minutes left', 'Ein Tablet läuft, noch 20 Minuten')) + kidCard('A') + kidCard('S') + kidCard('M') },
     { id: 'stats', sym: 'chart-bar', name: t('Statistics', 'Statistik'), body: stats },
@@ -325,7 +289,7 @@ const proposal = {
   ],
 };
 
-proposal.on = {
+lares.on = {
   // The statistics: another period, or a step back or on. A tab opens with this week.
   click(e) {
     const b = e.target.closest('button');
@@ -347,5 +311,5 @@ proposal.on = {
   },
 };
 
-extension('lares', { ...current, proposal });
+extension('lares', lares);
 }

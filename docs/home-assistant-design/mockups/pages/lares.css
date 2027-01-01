@@ -1,6 +1,5 @@
 /* Lares: only what the building blocks in design.css do not have. */
-.ext-lares .stack { display: grid; gap: 16px; }
-.ext-lares.is-proposal {
+.ext-lares {
   .grow { flex: 1; min-width: 0; }
   .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .line1 { display: flex; align-items: center; gap: 8px; min-height: 44px; }
