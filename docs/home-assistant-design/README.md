@@ -349,9 +349,11 @@ Whatever shows values over time looks the same, whether screen time or yield.
 - **On top one line** (`.period`): what or who, at most one choice; then *Day*, *Week*,
   *Month*, *Year* (`Tag`, `Woche`, `Monat`, `Jahr`); at the end paging with the date. An extension leaves
   out a period it has no data for, but has no others. They are those of the calendar,
-  a week starts on Monday, so that they can be paged and compared. Only *Month* opens with
-  the *last 30 days* (`Letzte 30 Tage`), because on the first of a month it would be empty;
-  one step back is the last whole month of the calendar. It compares with the 30 days before. Where there is nothing
+  a week starts on Monday, so that they can be paged and compared. Two open
+  differently, because on the first of a month or in January they would be empty: *Month* with the
+  *last 30 days* (`Letzte 30 Tage`), *Year* with the *last 12 months* (`Letzte 12 Monate`).
+  One step back is the last whole month or year of the calendar. Both compare with the same time before:
+  the 30 days or 12 months that came earlier. Where there is nothing
   to page to, the arrow is disabled. It applies to all boxes
   below; a box about another time says so in its title.
 - **A box** has a title, then one big number with a sentence that puts it in
