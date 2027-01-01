@@ -3,6 +3,20 @@
 const ARCHIVE = [
   {
     "date": "2027-01-02",
+    "extension": "silly-walks",
+    "file": "2027-01-02-silly-walks-picture-behind-the-plan.html",
+    "decision": "accepted",
+    "title": {
+      "en": "A picture behind the plan",
+      "de": "Ein Bild hinter dem Plan"
+    },
+    "note": {
+      "en": "Accepted as proposed: one picture per floor for the day and, if wanted, one for the night, uploaded on the page and fitted with two known points. Only somebody who is signed in can open it. The switch for humour gets its own second half. It is built between stage 2 and stage 3; drawing the rooms on the page stays a later stage.",
+      "de": "Angenommen wie vorgeschlagen: pro Stockwerk ein Bild für den Tag und auf Wunsch eines für die Nacht, hochgeladen auf der Seite und mit zwei bekannten Punkten ausgerichtet. Nur wer angemeldet ist, kann es öffnen. Der Schalter für den Humor bekommt seine eigene zweite Hälfte. Gebaut wird zwischen Stufe 2 und 3, das Zeichnen der Räume auf der Seite bleibt eine spätere Stufe."
+    }
+  },
+  {
+    "date": "2027-01-02",
     "extension": "lares",
     "file": "2027-01-02-lares-everything-about-a-child.html",
     "decision": "accepted",

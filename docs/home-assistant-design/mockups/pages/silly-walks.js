@@ -332,25 +332,27 @@ const heatSide = () => `<div class="legend-col">${row(sw(true), t('Stayed', 'Auf
 const coverageSide = (floor) => legend([swatchKey(0.3), t('Seen by 1 sensor', 'Von 1 Sensor gesehen')], [swatchKey(0.6), t('by 2', 'von 2')], [swatchKey(0.95), t('by 3 or more', 'von 3 oder mehr')])
   + `<p class="small">${t('Tap a sensor to see only what it sees.', 'Tippe auf einen Sensor, um nur zu sehen, was er sieht.')}</p><p class="small">${t('The part of the drawn area where somebody has been seen so far. Nobody walks on furniture, so it stays below 100 %.', 'Der Teil der gezeichneten Fläche, auf dem bisher jemand gesehen wurde. Auf Möbeln geht niemand, darum bleibt er unter 100 %.')}</p>`
   + floor.rooms.filter(([k]) => k !== 'hall' && k !== 'landing').map(([, , , , , n], i) => row('', n, '', val(`${[71, 58, 64, 39, 50][i]} %`))).join('');
-const planBody = (pictured) => (n, tabName = 'plan') => {
+const planBody = (n, tabName = 'plan') => {
   const parts = tabName.split('-'), f = parts.includes('upper') ? 1 : 0, view = parts.includes('heat') ? 'heat' : parts.includes('coverage') ? 'coverage' : 'live';
   const [suffix, , floor] = FLOORPLANS[f], viewSuffix = view === 'live' ? '' : `-${view}`;
-  const image = pictured && f === 0 ? photo(floor, view) : drawn(floor, view);
+  const image = f === 0 ? photo(floor, view) : drawn(floor, view);
+  const note = f === 0 ? `<p class="small">${t('Picture behind the plan', 'Bild hinter dem Plan')}${later()}</p>` : '';
   const side = view === 'live' ? liveSide(floor) : view === 'heat' ? heatSide() : coverageSide(floor);
-  return box('', `<div class="planbar">${pick(FLOORPLANS.map(([x, name]) => [`plan${x}${viewSuffix}`, name]), `plan${suffix}${viewSuffix}`, t('Floor', 'Stockwerk'))}${pick(VIEWS.map(([x, name]) => [`plan${suffix}${x}`, name]), `plan${suffix}${viewSuffix}`, t('View', 'Ansicht'))}</div><div class="planbody">${image}<div class="planside">${side}</div></div>`, 'wide');
+  return box('', `<div class="planbar">${pick(FLOORPLANS.map(([x, name]) => [`plan${x}${viewSuffix}`, name]), `plan${suffix}${viewSuffix}`, t('Floor', 'Stockwerk'))}${pick(VIEWS.map(([x, name]) => [`plan${suffix}${x}`, name]), `plan${suffix}${viewSuffix}`, t('View', 'Ansicht'))}</div><div class="planbody">${image}<div class="planside">${side}</div></div>${note}`, 'wide');
 };
 
 /* ----- Setup ----- */
 const areaRow = (sym, a, b, to = '') => `<${to ? 'button' : 'div'} class="row"${to ? ` data-open="${to}"` : ''}>${round(sym)}<span class="text">${a}<span class="small">${b}</span></span>${more}</${to ? 'button' : 'div'}>`;
-const thisPage = (words) => box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who sees this page', 'Wer sieht diese Seite'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + humour(...words) + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert'))
-  + `<div class="stack helps"><p class="small">${t('The switch for humour', 'Der Schalter für den Humor')}${later()}</p><p class="small">${t('"Everybody" shows the floors a user may read anyway. Changing something stays with admins.', '«Alle» zeigt die Stockwerke, die ein Benutzer ohnehin lesen darf. Etwas ändern bleibt den Admins vorbehalten.')}</p><p class="small">${t('Without the sidebar the page stays at /silly_walks, for example for a link on a dashboard.', 'Ohne Seitenleiste bleibt die Seite unter /silly_walks, zum Beispiel für einen Link auf einem Dashboard.')}</p><p class="small">${t('Everybody can hide the page for themselves by editing their own sidebar.', 'Alle können die Seite für sich ausblenden, indem sie ihre eigene Seitenleiste bearbeiten.')}</p></div>`);
-const setupBody = (pictured, words = []) => () => box(t('Areas', 'Bereiche'), areaRow('home-floor-1', t('Floors, rooms and sensors', 'Stockwerke, Räume und Sensoren'), t('2 floors, 9 rooms, 7 sensors', '2 Stockwerke, 9 Räume, 7 Sensoren'))
+const thisPage = () => box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who sees this page', 'Wer sieht diese Seite'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + humour('Plain words only, and no silly walks.', 'Nur klare Worte, und keine albernen Gänge.') + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert'))
+  + `<div class="stack helps"><p class="small">${t('The second half of the line under the humour switch', 'Die zweite Hälfte der Zeile unter dem Humor-Schalter')}${later()}</p><p class="small">${t('"Everybody" shows the floors a user may read anyway. Changing something stays with admins.', '«Alle» zeigt die Stockwerke, die ein Benutzer ohnehin lesen darf. Etwas ändern bleibt den Admins vorbehalten.')}</p><p class="small">${t('Without the sidebar the page stays at /silly_walks, for example for a link on a dashboard.', 'Ohne Seitenleiste bleibt die Seite unter /silly_walks, zum Beispiel für einen Link auf einem Dashboard.')}</p><p class="small">${t('Everybody can hide the page for themselves by editing their own sidebar.', 'Alle können die Seite für sich ausblenden, indem sie ihre eigene Seitenleiste bearbeiten.')}</p></div>`);
+const setupBody = () => box(t('Areas', 'Bereiche'), areaRow('home-floor-1', t('Floors, rooms and sensors', 'Stockwerke, Räume und Sensoren'), t('2 floors, 9 rooms, 7 sensors', '2 Stockwerke, 9 Räume, 7 Sensoren'))
     + areaRow('floor-plan', t('Floors and rooms on the page', 'Stockwerke und Räume auf der Seite'), t('4 floors', '4 Stockwerke'), 'areas')
-    + (pictured ? areaRow('view-grid', t('Picture of the floor', 'Bild des Stockwerks'), t('Ground floor: day and night', 'Erdgeschoss: Tag und Nacht'), 'picture-ground') + areaRow('view-grid', t('Picture of the floor', 'Bild des Stockwerks'), t('Upper floor: none', 'Obergeschoss: keines'), 'picture-upper') : '')
+    + areaRow('view-grid', `${t('Picture of the floor', 'Bild des Stockwerks')}${later()}`, t('Ground floor: day and night', 'Erdgeschoss: Tag und Nacht'), 'picture-ground')
+    + areaRow('view-grid', `${t('Picture of the floor', 'Bild des Stockwerks')}${later()}`, t('Upper floor: none', 'Obergeschoss: keines'), 'picture-upper')
     + areaRow('account-group', `${t('People', 'Personen')}${later()}`, t('Who counts, home and sleep signals', 'Wer zählt, Zeichen für zu Hause und Schlaf'))
     + areaRow('home', `${t('House', 'Haus')}${later()}`, t('Away after 5 minutes, asleep when all sleep', 'Weg nach 5 Minuten, schläft, wenn alle schlafen'))
     + `<p class="small">${t('Floors, rooms and sensors are set up in the forms of the integration.', 'Stockwerke, Räume und Sensoren richtest du in den Formularen der Integration ein.')}</p>`)
-  + thisPage(words);
+  + thisPage();
 const areaSet = (name, shown, outdoors) => `<div class="area"><strong>${name}</strong>${row('', t('Show', 'Zeigen'), '', sw(shown))}${row('', t('Outdoors', 'Draussen'), '', sw(outdoors))}</div>`;
 const areasPage = () => {
   const group = (name, list, out) => `<section class="box"><h3>${name}</h3>${list.map((r) => areaSet(r[1], true, out)).join('')}</section>`;
@@ -359,20 +361,21 @@ const areasPage = () => {
     + box('', btn(t('Take over detectors', 'Melder übernehmen')) + `<p class="small" style="margin-top:8px">${t('Every room that was never set up counts its motion and presence detectors.', 'Jeder noch nie eingerichtete Raum zählt seine Bewegungs- und Präsenzmelder.')}</p>`, 'wide');
 };
 
-/* ----- proposal: the picture of a floor ----- */
+/* ----- the picture of a floor ----- */
 const marks = (a, b) => [a, b].map(([x, y], i) => `<span class="point" style="${pct(x, y)}">${i + 1}</span>`).join('');
 const thumb = (night) => `<div class="thumb raw${night ? ' nightly' : ''}">${photo(GROUND).replace(/<span class="name[^<]*<\/span>/g, '')}</div>`;
 const signedIn = () => `<p class="small">${t('PNG, JPG or SVG, seen straight from above. Only somebody who is signed in can open the picture.', 'PNG, JPG oder SVG, gerade von oben. Nur wer angemeldet ist, kann das Bild öffnen.')}</p>`;
 const picturePage = (tabName) => {
   const upper = tabName.includes('upper');
   const title = `${t('Picture of the floor', 'Bild des Stockwerks')} · ${upper ? t('Upper floor', 'Obergeschoss') : t('Ground floor', 'Erdgeschoss')}`;
-  if (upper) return back('setup', title) + box('', `<div class="empty">${icon('hass-silly-walks')}<p>${t('No picture. The plan shows the rooms as drawn.', 'Kein Bild. Der Plan zeigt die Räume wie gezeichnet.')}</p>${btn(t('Choose a picture', 'Bild wählen'), 'main', 'plus')}${signedIn()}</div>`, 'wide');
+  const head = back('setup', `${title}${later()}`);
+  if (upper) return head + box('', `<div class="empty">${icon('hass-silly-walks')}<p>${t('No picture. The plan shows the rooms as drawn.', 'Kein Bild. Der Plan zeigt die Räume wie gezeichnet.')}</p>${btn(t('Choose a picture', 'Bild wählen'), 'main', 'plus')}${signedIn()}</div>`, 'wide');
   const remove = asking
     ? `<p><strong>${t('Remove the picture?', 'Bild entfernen?')}</strong> ${t('The plan looks as before. Your rooms and places stay.', 'Der Plan sieht aus wie vorher. Räume und Orte bleiben.')}</p>${acts(btn(t('Remove picture', 'Bild entfernen'), 'danger keep'), btn(t('Keep it', 'Behalten'), 'keep'))}`
     : acts(btn(t('Remove picture', 'Bild entfernen'), 'ask'));
   const corners = [[26, 26], [974, 834]];
   const strip = (html) => html.replace(/<span class="name[^<]*<\/span>/g, '').replace(/<\/div>$/, `${marks(...corners)}</div>`);
-  return back('setup', title)
+  return head
     + box(t('Two points you know', 'Zwei bekannte Punkte'), `<p class="small">${t('Tap two points whose place you know, for example two corners of rooms: each first on the picture, then on the plan. The picture is then moved and scaled to fit.', 'Tippe zwei Punkte an, deren Lage bekannt ist, zum Beispiel zwei Zimmerecken: jeden zuerst auf dem Bild, dann auf dem Plan. Danach wird das Bild passend geschoben und skaliert.')}</p><div class="pair"><div class="raw"><p class="cap">${t('Picture', 'Bild')}</p>${strip(photo(GROUND))}</div><div><p class="cap">${t('Plan', 'Plan')}</p>${strip(drawn(GROUND))}</div></div>${answer(t('Saved: both points fit', 'Gespeichert: beide Punkte passen'))}`, 'two-thirds')
     + box(t('Pictures', 'Bilder'), `<p class="cap">${t('Day', 'Tag')}</p>${thumb(false)}${acts(btn(t('Choose another', 'Anderes wählen')))}<p class="cap" style="margin-top:16px">${t('Night, if you like', 'Nacht, wenn du willst')}</p>${thumb(true)}${acts(btn(t('Choose another', 'Anderes wählen')))}<p class="small" style="margin:8px 0">${t('Without one, the day picture is also shown at night.', 'Ohne Nachtbild gilt das Tagbild auch in der Nacht.')}</p>${signedIn()}${remove}`, 'third');
 };
@@ -410,32 +413,18 @@ const pages = [
   { id: 'person', of: 'people', body: (n, id) => personPage(id.slice(7)) },
   { id: 'leave', of: 'today', body: () => leavePage() },
   { id: 'areas', of: 'setup', body: () => areasPage() },
+  { id: 'picture', of: 'setup', body: (n, id) => picturePage(id) },
 ];
-const tabs = (pictured, words) => [
+const tabs = [
   { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), get count() { return fixed ? 1 : 2; }, body: todayBody },
-  { id: 'plan', sym: 'floor-plan', name: 'Plan', body: planBody(pictured) },
+  { id: 'plan', sym: 'floor-plan', name: 'Plan', body: planBody },
   { id: 'people', sym: 'account-group', name: t('People', 'Personen'), body: peoplePage },
-  { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupBody(pictured, words) },
+  { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupBody },
   ...pages,
 ];
 const action = () => (gone() ? t('We are here', 'Wir sind da') : t('We are leaving', 'Wir gehen'));
 extension('silly-walks', {
   name: 'Silly Walks', icon: 'hass-silly-walks', side: 'silly-walks', actionSym: 'walk', get action() { return action(); }, on: { click },
-  tabs: tabs(false),
-  proposal: {
-    date: '2027-01-01',
-    title: t('A picture behind the plan', 'Ein Bild hinter dem Plan'),
-    changes: [
-      t('Plan: a floor can have a picture of the home, seen straight from above. Rooms, places, people and sensors lie on it, at night a second picture if there is one.', 'Plan: Ein Stockwerk kann ein Bild der Wohnung bekommen, gerade von oben. Räume, Orte, Personen und Sensoren liegen darauf, in der Nacht auf Wunsch ein zweites Bild.'),
-      t('Setup: a row per floor "Picture of the floor": choose the picture, tap two known points, remove it. Only somebody who is signed in can open the picture. Without a picture the plan stays as today.', 'Einrichten: pro Stockwerk eine Zeile «Bild des Stockwerks»: Bild wählen, zwei bekannte Punkte antippen, entfernen. Nur wer angemeldet ist, kann das Bild öffnen. Ohne Bild bleibt der Plan wie heute.'),
-      t('The humour switch gets its own second half: and no silly walks.', 'Der Humor-Schalter bekommt seine eigene zweite Hälfte: und keine albernen Gänge.'),
-    ],
-    get action() { return action(); },
-    on: { click },
-    tabs: [
-      ...tabs(true, ['Plain words only, and no silly walks.', 'Nur klare Worte, und keine albernen Gänge.']),
-      { id: 'picture', of: 'setup', body: (n, id) => picturePage(id) },
-    ],
-  },
+  tabs,
 });
 }
