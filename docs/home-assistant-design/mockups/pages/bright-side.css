@@ -19,9 +19,6 @@
 }
 
 .ext-bright-side {
-  --bs-battery: #44739e;
-  --bs-grid: #90a0ab;
-
   /* drawings */
   .ann { font-size: 16px; fill: #fff; }
   .anv { font-size: 22px; font-weight: 600; fill: #fff; }
@@ -33,13 +30,7 @@
   .two { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; margin-bottom: 8px; }
   .two .right { display: grid; gap: 4px; justify-items: start; }
 
-  /* tiles that lead to a tab */
-  .tile2 { display: flex; flex-direction: column; gap: 2px; text-align: left; }
-  .tile2 .top { width: 100%; }
-  .tile2 .tt { display: flex; align-items: center; gap: 8px; font-size: 16px; }
-  .tile2 .plot { margin-top: 6px; }
-  .qline { min-height: 21px; }
-  .number.sm { font-size: 26px; }
+  .qline { min-height: 21px; } /* a line for an expression, so that the charts stay level */
 
   /* parts of boxes */
   .acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -52,8 +43,6 @@
   .flow .symbol { align-self: center; width: 28px; height: 28px; color: var(--warm); }
   .split { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin: 12px 0 6px; }
   .status strong.n { font-size: 15px; }
-  .tag { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--soft); font-weight: 400; white-space: nowrap; }
-  .tag.on { background: var(--notice-soft); font-weight: 600; }
   .quarter .top { align-items: flex-start; min-height: 48px; }
   .quarter h2 .quip { display: block; font-size: 13px; }
 

@@ -3,7 +3,7 @@
 // are invented.
 {
   const st = { cell: 'W7', period: 0, off: 0, mode: 'suggest', source: 'ch', summer: 220, winter: 380 };
-  const ORANGE = 'var(--warm)', BLUE = 'var(--bs-battery)', GREY = 'var(--bs-grid)', TEXT = 'var(--primary-text-color)', QUIET = 'var(--secondary-text-color)';
+  const ORANGE = 'var(--warm)', BLUE = 'var(--battery)', GREY = 'var(--grid)', TEXT = 'var(--primary-text-color)', QUIET = 'var(--secondary-text-color)';
 
   /* ----- small helpers ----- */
   const joke1 = (en, de) => quip(en, de).replace('· ', ''); // on a line of its own, without the dot
@@ -93,7 +93,7 @@
     return `<svg class="plot house" viewBox="0 0 550 568" role="group" aria-label="${t('Your house from above', 'Dein Haus von oben')}">${g}</svg>`;
   }
 
-  const tile = (id, sym, title, big, sub, pic, q = '') => `<button class="box third tile2" data-open="${id}"><span class="top"><span class="tt">${s(sym)}<strong>${title}</strong></span>${s('chevron-right')}</span><span class="number sm">${big}</span><span class="small">${sub}</span><span class="qline">${q}</span>${pic}</button>`;
+  const tile = (id, sym, title, value, text, pic, q = '') => tileTo(id, sym, title, value, text, `<span class="qline">${q}</span>${pic}`, 'third');
 
   /* ----- every day since 1 January 2026, invented. 0 is today, Thu 23 Sep 2027 ----- */
   const DAY = 864e5, NOW_DAY = Date.UTC(2027, 8, 23);
@@ -485,7 +485,7 @@
     + F.map((f) => {
       const now = f.v[8], on = now > lim, later = f.v.slice(9).some((v) => v > lim);
       // a line for an expression under every name, so that the numbers stay level
-      return box(f.name, `<p class="small qline">${f.id === 'N' ? joke1('The North remembers', 'Der Norden vergisst nicht') : ''}</p>${stat(`${now} <small>W/m²</small>`, t('now', 'jetzt'))}<p class="small">${t('Sun from', 'Sonne ab')}: ${f.from}<br>${t('Strongest', 'Stärkste')}: ${f.peak}</p>${bars({ label: `${t('Sun on this facade', 'Sonne auf der Fassade')}: ${f.name}`, n: 13, side: [{ v: f.v, c: ORANGE }], limit: { v: lim, t: '' }, now: 8, labels: [[1, '08'], [5, '12'], [9, '16']], top: 450, small: true, read: (i) => [`${f.v[i]} <small>W/m²</small>`, `${hour(i + 7)}${i > 8 ? t(', expected', ', erwartet') : ''}`] })}`, 'quarter', `<span class="tag ${on ? 'on' : ''}">${on ? t('shade', 'beschatten') : later ? t('later', 'später') : t('leave open', 'offen lassen')}</span>`);
+      return box(f.name, `<p class="small qline">${f.id === 'N' ? joke1('The North remembers', 'Der Norden vergisst nicht') : ''}</p>${stat(`${now} <small>W/m²</small>`, t('now', 'jetzt'))}<p class="small">${t('Sun from', 'Sonne ab')}: ${f.from}<br>${t('Strongest', 'Stärkste')}: ${f.peak}</p>${bars({ label: `${t('Sun on this facade', 'Sonne auf der Fassade')}: ${f.name}`, n: 13, side: [{ v: f.v, c: ORANGE }], limit: { v: lim, t: '' }, now: 8, labels: [[1, '08'], [5, '12'], [9, '16']], top: 450, small: true, read: (i) => [`${f.v[i]} <small>W/m²</small>`, `${hour(i + 7)}${i > 8 ? t(', expected', ', erwartet') : ''}`] })}`, 'quarter', tag(on ? t('shade', 'beschatten') : later ? t('later', 'später') : t('leave open', 'offen lassen'), on));
     }).join('')
     + box(t('When to shade', 'Ab wann beschatten'), goTo(round('white-balance-sunny'), t(`Summer ${st.summer} W/m², winter ${st.winter} W/m²`, `Sommer ${st.summer} W/m², Winter ${st.winter} W/m²`), `${t('Shaded today', 'Heute beschattet')}: ${shadedToday()}`, 'limits'))
     + sunHoursBox();
@@ -502,7 +502,7 @@
 
   /* The two thresholds, one setting each; the same on their page, on the facades in Setup and in the wizard. */
   const thresholds = () => [['summer', 'white-balance-sunny', t('Summer', 'Sommer'), t('April to September', 'April bis September')], ['winter', 'snowflake', t('Winter', 'Winter'), t('October to March', 'Oktober bis März')]]
-    .map(([key, sym, name, sub]) => setting(s(sym), `${name}${key === 'summer' ? ` <span class="tag on">${t('applies now', 'gilt jetzt')}</span>` : ''}`, sub,
+    .map(([key, sym, name, sub]) => setting(s(sym), `${name}${key === 'summer' ? ` ${tag(t('applies now', 'gilt jetzt'), true)}` : ''}`, sub,
       `<span class="rng"><input type="range" data-limit="${key}" min="100" max="600" step="10" value="${st[key]}" style="--filled:${(st[key] - 100) / 5}%" aria-label="${t('Threshold', 'Schwelle')} ${name}, W/m²"></span><span class="value">${st[key]} W/m²</span>`)).join('');
   const limitsView = () => wayBack('weather', t('When to shade', 'Ab wann beschatten'))
     + box('', `<p class="small">${t('A facade is to be shaded when the sun on it is stronger than this. In winter more may come in, it heats for free.', 'Beschattet werden soll eine Fassade, wenn die Sonne darauf stärker ist als das. Im Winter darf mehr herein, sie heizt gratis mit.')}</p>`
@@ -590,7 +590,7 @@
       click(e) {
         const b = e.target.closest('button');
         // a new tab starts with today
-        if (b?.dataset.tab || b?.classList.contains('tile2')) { st.period = 0; st.off = 0; }
+        if (b?.dataset.tab || b?.matches('button.box')) { st.period = 0; st.off = 0; }
         // the wizard: remember what is left out
         const next = b?.dataset.open?.match(/^start-(\d+)$/);
         if (next && b.closest('.actions')) {
