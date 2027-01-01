@@ -843,7 +843,7 @@
       t('Consumption, battery, prices and money. The battery is first only shown, then suggested for, then controlled, with only one controller at a time.', 'Verbrauch, Batterie, Preise und Geld. Die Batterie wird erst nur gezeigt, dann wird vorgeschlagen, dann gesteuert, und nur eine Steuerung ist aktiv.'),
       t('Weather: four facades and hours of sun. The shading thresholds for summer and winter are on a page of their own, in W/m².', 'Wetter: vier Fassaden und Sonnenstunden. Die Schwellen zum Beschatten für Sommer und Winter stehen auf einer eigenen Seite, in W/m².'),
       t('Setup by areas, changed on the page, as an overview or step by step. The check against a station takes W/m², not lux.', 'Einrichten nach Bereichen, direkt auf der Seite, als Übersicht oder Schritt für Schritt. Die Kontrolle mit einer Station braucht W/m², nicht Lux.'),
-      t('Fourteen expressions, more than the three to seven the rules allow. One switch removes them all.', 'Vierzehn Sprüche, mehr als die drei bis sieben, die die Regeln erlauben. Ein Schalter nimmt alle weg.'),
+      t('Fourteen expressions, nine of them new. One switch removes them all.', 'Vierzehn Sprüche, neun davon neu. Ein Schalter nimmt alle weg.'),
     ],
     tabs: [
       { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), count: 2, body: today },
