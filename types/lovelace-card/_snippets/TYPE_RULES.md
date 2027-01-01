@@ -22,3 +22,6 @@
   section in its update dialog: say what changes for them and whether
   they must do anything (YAML change, cache refresh), no file paths or
   tool names.
+- **Pages and cards share one look.** Colours, sizes, tabs and the entry in
+  the sidebar follow [`docs/design.md`](@@STANDARD_URL@@/blob/master/docs/design.md)
+  of the standard. What is not settled there is asked, not invented.

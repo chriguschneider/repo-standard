@@ -24,6 +24,8 @@ and [`weather-station-card`](https://github.com/chriguschneider/weather-station-
   against it.
 - **An icon** from one family: a template with the colours, and
   [the rules for drawing the next one](docs/icons.md).
+- **One look** for Home Assistant pages and cards:
+  [colours, sizes, tabs and the entry in the sidebar](docs/design.md).
 - **CI** whose jobs become the required checks, **CodeQL**, **Dependabot**,
   and a **tag-triggered release** that refuses a tag that does not match the
   declared version or has no changelog section.
@@ -115,7 +117,8 @@ labels.json        standard labels
 common/            files every repo gets
 types/<type>/      type-specific files, type.json, _snippets/ for the README
 modes/autopilot/   extra files for mode `autopilot`
-docs/              how it works; icons.md and icons/: the icon family
+docs/              how it works; icons.md and icons/: the icon family;
+                   design.md: how pages and cards look
 ```
 
 Placeholders are `@@KEY@@` (not `{{key}}`, which collides with GitHub's
