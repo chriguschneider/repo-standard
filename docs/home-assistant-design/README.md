@@ -224,9 +224,7 @@ its own.
    with one to three buttons. Without anything to do the block is not there.
 3. The content.
 
-**Setup.** At the left the areas, each a row that says in its second line what
-is set; it opens over the full page with a way back. At the right what concerns
-the page itself. Same order in every extension.
+**Setup** has the same build everywhere, see [Settings](#settings).
 
 ![Setup page of Dead Parrot: the areas at the left, at the right this page with the switch for humour](images/dead-parrot-setup.png)
 
@@ -243,6 +241,118 @@ scrolls sideways at 320 px.
 **Boxes beside each other.** As many in a row as fit with at least 260 px each.
 Halves, `.third` and `.two-thirds` do that by themselves, by the width of the
 page and not of the window: beside the open sidebar three boxes become two.
+
+### Settings
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/settings-dark.png"><img src="images/settings.png" alt="The three levels of the settings: the areas, a list of things, one thing with a row per setting"></picture>
+
+Three levels, and no more:
+
+1. **Setup:** at the top the choice between *Overview* and *Step by step*
+   ([Wizard](#wizard)). Then at the left the areas (`Bereiche`), each a row that says in its
+   second line what is set. More than about seven rows become several boxes with
+   a title of their own. Then *Connections* (`Verbindungen`), what the extension
+   depends on and whether it answers, and *This page* (`Diese Seite`).
+2. **An area:** either its settings, or a list of things. Adding stands below the
+   list, quiet, with a plus. A list only leads on: no form opens inside it.
+3. **One thing:** its settings, grouped in boxes. Deleting is the last button,
+   and asks.
+
+- **One row per setting** (`.setting`): at the left what it is and, in the second
+  line, what it does or is set to; at the right what you set. If it is too wide, it goes below.
+
+  | What is set | Control |
+  |---|---|
+  | yes or no | switch |
+  | one of two to five | rounded group (`.choice`) |
+  | one of more | list to choose from (`.select`) |
+  | a number in steps | minus, value, plus (`.stepper`) |
+  | a number by feel | slider with its value |
+  | text, symbol, colour, several things | arrow to a page or dialog of its own |
+
+- **A setting works at once**, and below the box stands *Saved*. Only something new,
+  and what makes sense only together (name, symbol and colour), is a form with
+  *Save* and *Cancel* at its end.
+- **The box *This page*** has the same rows in the same order, and leaves out what
+  the extension does not have: *Show in the sidebar*, *Who sees the page*, what is
+  special to it, all other options in Home Assistant, and the switch for
+  [humour](#humour).
+- **Who sees the page** is chosen per person, from the users of Home Assistant, each with a switch.
+  Administrators always see it. Home Assistant itself only knows *administrators*
+  or *everybody*, so an extension does two things:
+  - **The lock:** its commands on the server check `connection.user.id` and give
+    nothing to anybody else. Hiding alone is no protection.
+  - **The entry:** it puts its address into `hiddenPanels` of that user, the list that
+    *Edit sidebar* writes too (`async_user_store` in `frontend/storage.py`, key
+    `sidebar`), and takes out only its own address again. What the user has set stays.
+    Read in the source of 2026.12.4, **not tried yet** and no public
+    interface: prove it on a test instance first. If it fails, the entry stays and the page
+    says that it is not for this user.
+
+### Wizard
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/wizard-dark.png"><img src="images/wizard.png" alt="Wizard in the middle of five steps, the empty page before the first time, the summary at the end"></picture>
+
+Whatever takes several decisions that build on each other leads through them, one
+question after the other. A page says *Step by step* (`Schritt für Schritt`),
+the word wizard is only used here.
+
+- **The setup of every extension has two views of the same settings**, and the
+  user chooses at the top (`.ways`): *Overview* (`Übersicht`) or *Step by step*.
+  What is set in one is set in the other. Until the setup is finished it opens
+  with the steps, afterwards with the overview.
+- **The first time**, the empty page offers both: *Step by step* as the main
+  button, *Do it myself* (`Selber einrichten`) beside it, and says how many steps
+  there are.
+- **A bigger task later** works the same way: adding a child with its tablets, a
+  floor with its rooms. It is a page behind a tab, so it has the way back in place of
+  the choice. What fits into one form stays a form.
+- **Three to seven steps.** At the top is where you are (`.steps`): done with a
+  check mark, open filled, left out dashed. A step that has been open can be
+  pressed. On a phone only the numbers are there; *Step 2 of 7* stands above.
+- **One question per step**, as the title of the box, with a sentence on why if
+  it is not obvious. What Home Assistant already knows is filled in, so that the
+  user only takes away what is wrong. Where there is something to see, the
+  result so far stands beside it.
+- **Buttons:** the main one leads on and says what it takes over if it can (*Use 8
+  panels*), otherwise *Next*. Then *Back*. What is optional also has *Leave
+  out* (`Auslassen`). When something is wrong, the step stays and says it at
+  the field.
+- **Every step is saved at once.** Whoever stops comes back to the same step,
+  also on another device. Going through it again loses nothing. What would take
+  effect in the house while half is set up starts only at the end.
+- **At the end** a summary: the status field, each setting with *Change*, what was
+  left out with *Catch up* (`Nachholen`), and a button to *Today*.
+- Every step has an address, and the focus goes to its title.
+
+### Statistics
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/statistics-dark.png"><img src="images/statistics.png" alt="A page with statistics: the line with person, period and paging, then bars per day and per hour, a ranking, shares and facts"></picture>
+
+Whatever shows values over time looks the same, whether screen time or yield.
+
+- **On top one line** (`.period`): what or who, at most one choice; then *Day*, *Week*,
+  *Month*, *Year* (`Tag`, `Woche`, `Monat`, `Jahr`); at the end paging with the date. An extension leaves
+  out a period it has no data for, but has no others. They are those of the calendar,
+  a week starts on Monday, so that they can be paged and compared. It applies to all boxes
+  below; a box about another time says so in its title.
+- **A box** has a title, then one big number with a sentence that puts it in
+  place (`.stat`): *so far, 8 more than last week*. Then the chart, the legend, at most one note.
+- **Over time: bars** (`.bars`), 160 px high, 80 px in a small tile. Two heights, no others.
+  Parts of one sum stand on each other, at most three; two things to
+  compare stand beside each other. To compare with what is usual: a dashed
+  line in the text colour. A threshold is dotted.
+- **The axis is text, 12 px, never part of a drawing that is scaled.** Up to seven bars
+  have their value above, unless a line crosses them. The current day is bold, the time
+  within a day is the red line. What is still to come is pale, missing data hatched.
+- **Touching a bar** puts its value and time in the place of the big number, and the
+  other bars turn pale. Arrow keys do the same. So every value can be read on a phone.
+- **Colours:** what is measured has [its colour](#colours). All else takes `--accent`,
+  then `--present`, then grey, in this order.
+- **Ranking and shares:** rows with a bar (`.bar`) under the name and the value at the right. In a
+  ranking the first fills the row.
+- **Single facts:** rows with the value at the right.
+- The same unit and format in the whole box: *1 h 20*, and *1:20* above a bar.
 
 ### Rooms
 
@@ -356,7 +466,8 @@ still sees at once what is going on.
   for children.
 - **Never** in buttons, errors, questions before something is deleted, messages
   to the phone, names and states of entities, and never at an alarm such as
-  smoke or water.
+  smoke or water. The name in the sidebar is the one exception to the rule that
+  the plain statement stands beside it; there the symbol and the number do that.
 
 **The switch** *I have no sense of humour* (`Ich verstehe keinen Humor`) is the
 last one in *Setup*, the same in every extension, and off from the start. Under
@@ -388,9 +499,13 @@ there. Every extension has a one-colour symbol with the motif of its icon, in
 
 - **Only an extension that reports problems shows a state there.** Today that
   is Dead Parrot: it flies when all is in order, sits for a notice and hangs for
-  a problem. It also puts the number of entries under *Needs you* behind its
-  name, *Dead Parrot (1)*, because a pose alone explains nothing to somebody
-  new. Without humour there are plain symbols, see [Humour](#humour).
+  a problem. The name says it too, in one or two words: *Dead Parrot* when all
+  is in order, *Just stunned (6)* (`Nur betäubt`) for a notice and *Ex-parrot (1)*
+  (`Ex-Papagei`) for a problem, with the number of entries under *Needs you*.
+  Pressing it leads to the page, as always. At an alarm such as smoke or water,
+  when nothing is known yet, and without humour it stays *Dead Parrot (1)*, with
+  plain symbols in the last case, see [Humour](#humour). The name is the same for all users,
+  so it follows the language of Home Assistant, not that of the user.
 - **No script that changes the structure of the sidebar.** It would break with
   an update of Home Assistant.
 
@@ -462,6 +577,12 @@ extension('lares', {
   `{ id, sym, name, body }`, a page behind a tab `{ id, of, body }`. A proposal
   can have its own `action`, the main button; its symbol is a plus, or
   `actionSym`. The way back is `wayBack(to, title, end)`.
+- **Settings and statistics** have helpers in `core.js`: `setting`, `stepper`,
+  `select`, `goTo`, `thisPage`; `period`, `stat`, `bars`, `shares`.
+- **A wizard** is one page `{ id: 'start', of: 'setup', body: (narrow, at) => … }`;
+  `at` is `start-2`. It is built from `ways(on, 'start-1', stepOf(now, all))`,
+  `steps(names, now, 'start', leftOut)` and `stepActs(now, all, 'start', { main,
+  optional })`. `start-<all + 1>` is the summary. Bright Side shows how.
 - **Every extension changes only its own files**, and adds symbols to
   `symbols.js`. Shared building blocks,
   `design.css` and `core.js` are changed by the owner of this document only.

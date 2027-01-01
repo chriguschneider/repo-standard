@@ -79,7 +79,6 @@
   .anv { font-size: 22px; font-weight: 600; fill: #fff; }
 
   /* layout */
-  .pager { display: flex; align-items: center; gap: 4px; }
   .content > .quarter { grid-column: span 3; }
   @container page (max-width: 860px) { .content > .quarter { grid-column: span 6; } }
   .narrow & .content > .quarter { grid-column: 1 / -1; }
@@ -108,11 +107,6 @@
   .status strong.n { font-size: 15px; }
   .tag { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--soft); font-weight: 400; white-space: nowrap; }
   .tag.on { background: var(--notice-soft); font-weight: 600; }
-  .steps { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .steps span { display: flex; align-items: center; gap: 8px; color: var(--secondary-text-color); }
-  .steps i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); font-style: normal; }
-  .steps .on { color: inherit; font-weight: 600; }
-  .steps .on i, .steps .done i { background: #44739e; color: #fff; }
   .quarter .top { align-items: flex-start; min-height: 48px; }
   .quarter h2 .quip { display: block; font-size: 13px; }
 

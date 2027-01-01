@@ -22,14 +22,6 @@
   .day > i { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; }
   .day > i.exp { opacity: .45; }
   .day .symbol { width: 18px; height: 18px; }
-  .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 170px; margin: 8px 0 12px; }
-  .bars > div { display: grid; justify-items: stretch; text-align: center; }
-  .bars i { background: var(--c); }
-  .bars i:first-of-type { border-radius: 4px 4px 0 0; }
-  .bars b { font-weight: 400; font-size: 12px; color: var(--secondary-text-color); margin-top: 4px; }
-  .bars .today b { font-weight: 600; color: inherit; }
-  .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--soft-strong); margin-top: 6px; }
-  .split i { background: var(--c); }
   .pairs { display: flex; }
   .pairs .person + .person { margin-left: -12px; box-shadow: 0 0 0 2px var(--card-background-color); }
   .branch { margin-left: 17px; padding-left: 24px; border-left: 2px solid var(--divider-color); }

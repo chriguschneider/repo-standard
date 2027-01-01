@@ -31,6 +31,39 @@ ${box('', `<div class="empty" style="padding:20px">${icon('hass-bright-side')}<h
 <div><div class="dialog"><h2>${t('Delete football?', 'Fussball löschen?')}</h2><p>${t('The event also disappears from the calendar on your phone.', 'Der Termin verschwindet auch im Kalender auf dem Handy.')}</p><div class="actions">${btn(t('Keep', 'Behalten'))}${btn(t('Delete', 'Löschen'), 'danger')}</div></div></div>
 ${box(t('Progress', 'Fortschritt'), `${bar(59, 0, 'var(--warm)')}<div style="height:12px"></div>${bar(40, 30)}<div style="margin-top:10px">${legend(['var(--accent)', t('so far', 'bisher')], ['var(--accent)', t('expected', 'erwartet'), '', EXPECTED])}</div>`)}</div></div>`;
 
+// Settings on their three levels, with Cunning Plan as the example.
+const settings = () => {
+  const level = (title, body) => `<div>${cap(title)}<div class="stack">${body}</div></div>`;
+  const kinds = [['school', '#1565c0', t('School', 'Schule'), t('daily routine', 'Alltag')], ['piano', '#c2185b', t('Piano', 'Klavier'), t('away · Alex, Sam', 'unterwegs · Alex, Sam')], ['soccer', '#2e7d32', t('Football', 'Fussball'), t('away · Mia', 'unterwegs · Mia')], ['swim', '#00796b', t('Swimming', 'Schwimmen'), t('away · everybody', 'unterwegs · alle')]];
+  const kind = (sym, c) => `<span class="person" style="--person:${c};width:36px;height:36px">${s(sym)}</span>`;
+  return `<div class="cols">${level(t('1 · Setup: the areas, and what is set in them', '1 · Einrichten: die Bereiche und was darin eingestellt ist'), ways(0, 'start') + box(t('Areas', 'Bereiche'), goTo(round('shape'), t('Event types', 'Terminarten'), t('6 types', '6 Arten'), '') + goTo(round('calendar-account'), t('Calendars and people', 'Kalender und Personen'), t('3 people, 5 calendars', '3 Personen, 5 Kalender'), '') + goTo(round('link-variant'), t('Linked events', 'Verknüpfte Termine'), t('2 in several calendars', '2 in mehreren Kalendern'), '')) + box(t('Connections', 'Verbindungen'), row(mark('ok', 1), 'Google Calendar', t('1 minute ago', 'vor 1 Minute')) + row(mark('problem', 1), 'Local Calendar', t('does not answer', 'antwortet nicht'), btn(t('Look at it', 'Ansehen')))) + thisPage())}
+${level(t('2 · An area: a list of things, adding stands below', '2 · Ein Bereich: eine Liste, hinzufügen steht darunter'), wayBack('', t('Event types', 'Terminarten')) + box('', kinds.map(([sym, c, a, b]) => goTo(kind(sym, c), a, b, '')).join('') + acts(btn(t('Add an event type', 'Terminart hinzufügen'), '', 'plus'))) + wayBack('', t('Who sees the page', 'Wer die Seite sieht')) + seers(...users()))}
+${level(t('3 · One thing: one row per setting, works at once', '3 · Ein Ding: eine Zeile pro Einstellung, gilt sofort'), wayBack('', t('Piano', 'Klavier')) + box('', goTo(kind('piano', '#c2185b'), t('Name, symbol and colour', 'Name, Symbol und Farbe'), t('Piano', 'Klavier'), '') + setting('', t('Daily routine', 'Alltag'), t('Never asked about in Needs you', 'Nie in «Braucht dich» nachgefragt'), sw(false)) + setting('', t('Presence', 'Anwesenheit'), t('What the event says about being at home', 'Was der Termin über das Zuhausesein sagt'), select(t('Presence', 'Anwesenheit'), t('Away', 'Unterwegs'), t('At home', 'Zu Hause'), t('Says nothing', 'Sagt nichts'))) + setting('', t('Remind', 'Erinnern'), t('Before it starts', 'Bevor es beginnt'), stepper('15 min')) + setting('', t('Ask afterwards', 'Nachfragen'), '', choice([t('Never', 'Nie'), t('Same day', 'Am Tag'), t('Later', 'Später')], 1)) + answer(t('Saved', 'Gespeichert'))) + box(t('Allowed for', 'Erlaubt für'), ['A', 'S', 'M'].map((k, i) => setting(person(k), PEOPLE[k][0], '', sw(i < 2))).join('')) + acts(btn(t('Delete this event type', 'Terminart löschen'), 'plain')))}</div>`;
+};
+
+// Statistics: the same top, the same bars, the same rows.
+const statistics = () => {
+  const yields = [18, 24, 9, 21, 26, 14], usual = [20, 20, 20, 20, 20, 20, 20];
+  const sun = [0.1, 0.5, 1.2, 1.9, 2.6, 3.2, 3.6, 3.7, 3.4, 2.6, 1.7, 0.8, 0.1];
+  return `<div class="stack" style="gap:16px">${period(1, t('21–27 Sep', '21.–27. Sept.'), chips([t('All', 'Alle'), 'Alex', 'Sam'], [0]))}<div class="cols">
+${box(t('Yield', 'Ertrag'), stat('112 kWh', t('so far, 8 more than last week', 'bis jetzt, 8 mehr als letzte Woche')) + bars({ label: t('Yield per day', 'Ertrag pro Tag'), n: 7, side: [{ v: yields, c: 'var(--warm)' }], lines: [{ v: usual, c: 'var(--primary-text-color)', dash: 1 }], labels: DAYS.map((d, i) => [i, d]), current: 5, read: (i) => (yields[i] ? [`${yields[i]} kWh`, WEEKDAY[i]] : ['', '']) }) + legend(['var(--warm)', t('measured', 'gemessen')], ['var(--primary-text-color)', t('usual week', 'übliche Woche'), 'line dashed']))}
+${box(t('Today', 'Heute'), stat('20.2 kWh', t('so far, about 5.2 to come', 'bis jetzt, etwa 5.2 kommen noch')) + bars({ label: t('Yield per hour', 'Ertrag pro Stunde'), n: 13, stack: [{ v: sun, c: 'var(--warm)' }], now: 8, labels: [[1, '08'], [5, '12'], [9, '16']], read: (i) => [`${sun[i]} kWh`, `${i + 7}:00${i > 8 ? t(', expected', ', erwartet') : ''}`] }) + legend(['var(--warm)', t('measured', 'gemessen')], ['var(--warm)', t('expected', 'erwartet'), '', EXPECTED]))}
+${box(t('Screen time', 'Bildschirmzeit'), stat('1 h 20', t('a day on average', 'im Schnitt pro Tag')) + bars({ label: t('Minutes per day', 'Minuten pro Tag'), n: 7, stack: [{ v: [20, 30, 45, 15, 50, 70], c: 'var(--accent)' }, { v: [35, 50, 20, 40, 60, 45], c: 'var(--present)' }], values: ['0:55', '1:20', '1:05', '0:55', '1:50', '1:55'], labels: DAYS.map((d, i) => [i, d]), current: 5, missing: [] }) + legend(['var(--accent)', t('with Nuces', 'mit Nuces')], ['var(--present)', t('free', 'frei')]))}
+${box(t('Ranking', 'Rangliste'), [['star', t('Learning app', 'Lern-App'), 100, '2 h 30'], ['music-note', t('Audiobooks', 'Hörbücher'), 80, '2 h 00'], ['play', 'Videos', 60, '1 h 30']].map(([y, n, v, x]) => `<div class="row">${round(y)}<span class="text">${n}${shares([v, 'var(--accent)'])}</span>${val(x)}</div>`).join(''))}
+${box(t('Share of a whole', 'Teil eines Ganzen'), ['A', 'S'].map((k, i) => `<div class="row">${person(k)}<span class="text">${PEOPLE[k][0]}${shares([[57, 27][i], 'var(--accent)'], [[19, 45][i], 'var(--present)'])}</span>${val(['32 / 42', '32 / 44'][i])}</div>`).join('') + `<div style="margin-top:10px">${legend(['var(--accent)', 'Tablet'], ['var(--present)', t('Pocket money', 'Sackgeld')], ['var(--soft-strong)', t('saved', 'gespart')])}</div>`)}
+${box(t('Facts', 'Fakten'), row('', t('Close enough', 'Gut getroffen'), '', val(t('23 days', '23 Tage'))) + row('', t('More than 25 % off', 'Mehr als 25 % daneben'), t('mostly morning fog', 'meistens Nebel am Morgen'), val(t('4 days', '4 Tage'))) + row('', t('Not counted', 'Nicht gezählt'), t('values were missing', 'Werte fehlten'), val(t('3 days', '3 Tage'))))}</div></div>`;
+};
+
+// The wizard, in three moments: the first time, in the middle, at the end.
+const wizard = () => {
+  const names = [t('Roofs', 'Dächer'), t('Battery', 'Batterie'), 'Panels', t('House', 'Haus'), t('Weather', 'Wetter')];
+  const found = [262, 270, 148].map((w, i) => row(round('solar-power'), `Panel W${i + 1}`, t(`delivering ${w} W`, `liefert gerade ${w} W`), sw(i < 2))).join('');
+  const moment = (title, body) => `<div>${cap(title)}<div class="stack">${body}</div></div>`;
+  return `<div class="stack" style="gap:24px">${moment(t('In the middle: one question, with what was found already filled in', 'Mittendrin: eine Frage, was gefunden wurde, ist schon ausgefüllt'), ways(1, 'start', stepOf(3, 5)) + steps(names, 3, 'start', [2]) + box(t('Which sensors belong to the west roof?', 'Welche Sensoren gehören zum Westdach?'), `<p class="small">${t('These look like panels. Switch off what does not belong.', 'Diese sehen nach Panels aus. Nimm weg, was nicht passt.')}</p>${found}${stepActs(3, 5, 'start', { main: t('Use 2 panels', '2 Panels übernehmen'), optional: true })}`))}
+<div class="cols">${moment(t('The first time: the page is still empty', 'Beim ersten Mal: Die Seite ist noch leer'), box('', `<div class="empty" style="padding:20px">${icon('hass-bright-side')}<h2>${t('Bright Side does not know your roof yet', 'Bright Side kennt dein Dach noch nicht')}</h2><p>${t('Five steps. You can stop at any time and go on later.', 'Fünf Schritte. Du kannst jederzeit aufhören und später weitermachen.')}</p><div class="actions" style="justify-content:center">${btn(t('Step by step', 'Schritt für Schritt'), 'main')}${btn(t('Do it myself', 'Selber einrichten'))}</div></div>`))}
+${moment(t('At the end: what is set, and what was left out', 'Am Schluss: was eingestellt ist und was ausgelassen wurde'), status('ok', t('Bright Side is set up', 'Bright Side ist eingerichtet'), t('One step was left out', 'Ein Schritt ist ausgelassen')) + box('', row(round('solar-power'), t('Roofs', 'Dächer'), t('3 roofs, 18 panels', '3 Dächer, 18 Panels'), btn(t('Change', 'Ändern'))) + row(mark('unknown', 1), t('Battery', 'Batterie'), t('left out', 'ausgelassen'), btn(t('Catch up', 'Nachholen'))) + acts(btn(t('Go to Today', 'Zu Heute'), 'main'))))}</div></div>`;
+};
+
 const sizes = () => `<div class="cols">${box('', `<div class="stack"><div><span class="number">14.1</span> kWh<div class="small">32 / 600 · ${t('the one big number', 'die eine grosse Zahl')}</div></div><div><h2>${t('Title and status', 'Titel und Status')}</h2><div class="small">18 / 600</div></div><div>${t('Everything you read', 'Alles, was man liest')}<div class="small">15 / 400</div></div><div><span class="small">${t('Beside the point', 'Nebenbei')}</span><div class="small">13 / 400</div></div><div><span style="font-size:12px">06:00 09:00 12:00</span><div class="small">12 · ${t('only axes and the bar at the bottom', 'nur Achsen und die Leiste unten')}</div></div></div>`)}
 ${box(t('Space', 'Abstand'), [4, 8, 16, 24].map((n) => `<div class="line" style="margin:10px 0"><span style="width:${n}px;height:28px;background:var(--accent);border-radius:2px"></span>${n} px</div>`).join(''))}
 ${box(t('Corners', 'Ecken'), [[16, t('Box, status, dialog', 'Feld, Status, Dialog')], [8, t('Part of a box: field, tile, event', 'Teil eines Felds: Eingabe, Kachel, Termin')], [99, t('What you press: button, tab, chip', 'Was man drückt: Knopf, Reiter, Filter')]].map(([r, n]) => `<div class="line" style="margin:10px 0;flex-wrap:nowrap"><span style="flex:none;width:84px;height:44px;border-radius:${r}px;background:var(--soft);border:1px solid var(--divider-color)"></span><span>${n}<span class="small" style="display:block">${r === 99 ? t('full', 'ganz rund') : r + ' px'}</span></span></div>`).join(''))}</div>`;
@@ -51,7 +84,7 @@ const cards = () => `<div class="cards">${weatherCard()}${card(t('Sun', 'Sonne')
 const fold = (n, a, b, body = '') => `<div class="box ha-card" style="padding:0 16px;margin-bottom:8px">${`<div class="row">${s(n)}<span class="text"><strong>${a}</strong><span class="small">${b}</span></span>${s(body ? 'chevron-up' : 'chevron-down')}</div>`}${body ? `<div class="stack" style="padding:4px 0 16px">${body}</div>` : ''}</div>`;
 const editor = () => `<div class="cols"><div>${fold('crosshairs-gps', t('What it shows', 'Was sie zeigt'), t('Place, person, sensors', 'Ort, Person, Sensoren'), `<label class="field"><span>${t('Weather', 'Wetter')}</span><span class="input" style="justify-content:space-between">${t('Home', 'Zuhause')}${s('chevron-down')}</span></label><label class="field"><span>${t('Title', 'Titel')}</span><span class="input small">${t('none', 'keiner')}</span></label>`)}${fold('view-dashboard', t('How it looks', 'Wie sie aussieht'), t('Week, with forecast', 'Woche, mit Prognose'))}${fold('format-list-bulleted', t('What is on it', 'Was darauf steht'), t('6 of 12 values', '6 von 12 Werten'))}${fold('gauge', t('Units', 'Einheiten'), t('As in Home Assistant', 'Wie in Home Assistant'))}${fold('gesture-tap', t('When you tap', 'Beim Antippen'), t('Opens the details', 'Öffnet die Details'))}<div class="line" style="justify-content:space-between">${btn(t('Help', 'Hilfe'), 'plain', 'help')}${btn(t('Reset', 'Zurücksetzen'), 'plain', 'refresh')}</div></div><div>${weatherCard()}</div></div>`;
 
-const entries = () => `<div class="entries">${[['dead-parrot-ok', 'Dead Parrot', t('flies: in order', 'fliegt: in Ordnung')], ['dead-parrot-notice', 'Dead Parrot (1)', t('sits: notice', 'sitzt: Hinweis')], ['dead-parrot-problem', 'Dead Parrot (3)', t('hangs: problem', 'hängt: Problem')], ['cunning-plan', 'Cunning Plan', ''], ['silly-walks', 'Silly Walks', ''], ['bright-side', 'Bright Side', ''], ['lares', 'Lares', '']].map(([n, a, b]) => `<div>${s(n)}<strong>${a}</strong><div class="small">${b}</div></div>`).join('')}</div>`;
+const entries = () => `<div class="entries">${[['dead-parrot-ok', 'Dead Parrot', t('flies: in order', 'fliegt: in Ordnung')], ['dead-parrot-notice', t('Just stunned (6)', 'Nur betäubt (6)'), t('sits: notice', 'sitzt: Hinweis')], ['dead-parrot-problem', t('Ex-parrot (1)', 'Ex-Papagei (1)'), t('hangs: problem', 'hängt: Problem')], ['dead-parrot-plain', 'Dead Parrot (1)', t('without humour', 'ohne Humor')], ['cunning-plan', 'Cunning Plan', ''], ['silly-walks', 'Silly Walks', ''], ['bright-side', 'Bright Side', ''], ['lares', 'Lares', '']].map(([n, a, b]) => `<div>${s(n)}<strong>${a}</strong><div class="small">${b}</div></div>`).join('')}</div>`;
 
 /* ----- the document ----- */
 const PARTS = [
@@ -60,9 +93,12 @@ const PARTS = [
   ['certain', certain, 'page', t('What is certain and what is not', 'Was sicher ist und was nicht'), t('The same everywhere, whether event, yield, weather or room.', 'Überall gleich, ob Termin, Ertrag, Wetter oder Zimmer.')],
   ['sizes', sizes, 'page', t('Type, space, corners', 'Schrift, Abstand, Ecken'), ''],
   ['blocks', blocks, 'page', t('Building blocks', 'Bausteine'), t('Everything you press is round and at least 44 px high. One filled button per box at most.', 'Was man drückt, ist rund und mindestens 44 px hoch. Pro Feld höchstens ein gefüllter Knopf.')],
+  ['settings', settings, 'page', t('Settings', 'Einstellungen'), t('Three levels, always the same: the areas, the list, one thing. One row per setting: what it is at the left, what you set at the right.', 'Drei Ebenen, immer gleich: die Bereiche, die Liste, ein Ding. Eine Zeile pro Einstellung: links, was es ist, rechts, was du einstellst.')],
+  ['wizard', wizard, 'page', t('Wizard: step by step', 'Wizard: Schritt für Schritt'), t('Whatever takes several decisions has a wizard. The setup has two views of the same settings, and you choose: the overview or step by step.', 'Was mehrere Entscheide braucht, hat einen Wizard. «Einrichten» hat zwei Ansichten für dieselben Einstellungen, und du wählst: die Übersicht oder Schritt für Schritt.')],
+  ['statistics', statistics, 'page', t('Statistics', 'Statistik'), t('Always the same line on top, one big number with a sentence, then bars. Touch a bar and its value takes the place of the number.', 'Oben immer dieselbe Zeile, dann eine grosse Zahl mit einem Satz, dann Balken. Tippst du auf einen Balken, steht sein Wert an der Stelle der Zahl.')],
   ['cards', cards, '', t('Cards on a dashboard', 'Karten auf dem Dashboard'), t('Same shapes and colours, but what you press keeps the blue of Home Assistant, because other cards stand beside them.', 'Gleiche Formen und Farben, aber was man drückt, behält das Blau von Home Assistant, weil fremde Karten daneben stehen.')],
   ['editor', editor, '', t('Setting up a card', 'Eine Karte einstellen'), t('Always in this order. The first area is open, the others say in one line what is set.', 'Immer in dieser Reihenfolge. Der erste Bereich ist offen, die anderen sagen in einer Zeile, was eingestellt ist.')],
-  ['entries', entries, 'page', t('Entry in the sidebar', 'Eintrag in der Seitenleiste'), t('One colour, same motif as the icon. Only Dead Parrot changes.', 'Einfarbig, gleiches Motiv wie das Icon. Nur Dead Parrot ändert sich.')],
+  ['entries', entries, 'page', t('Entry in the sidebar', 'Eintrag in der Seitenleiste'), t('One colour, same motif as the icon. Only Dead Parrot changes, its name too.', 'Einfarbig, gleiches Motiv wie das Icon. Nur Dead Parrot ändert sich, auch der Name.')],
 ];
 const PART = Q.get('part'); // one part alone, for the pictures
 const OPEN = Object.values(PAGES).some((p) => p.proposal);
@@ -166,6 +202,7 @@ function toggleHumour() {
   remember();
   all('[data-humour]', (b) => b.setAttribute('aria-checked', on));
   const done = () => {
+    all('.row:has([data-humour]) + .answer', (a) => { a.hidden = false; });
     state(on ? 'locked' : 'open');
     all('.row:has([data-humour]) + .answer span', (a) => { a.textContent = LAST_JOKE[on]; });
     all('.side', (n) => { n.outerHTML = sidebar(page); });
@@ -174,6 +211,40 @@ function toggleHumour() {
   state('laughing');
   setTimeout(done, 800);
 }
+
+// Touching bars over time shows one value in place of the number of the box.
+// With the keyboard the arrows go from bar to bar, Escape ends it.
+function readBars(el, i) {
+  const list = JSON.parse(el.dataset.read), place = el.closest('.box').querySelector('.stat');
+  if (!place) return;
+  place.dataset.before ??= place.innerHTML;
+  const ok = list[i] && list[i][0];
+  el.dataset.at = ok ? i : '';
+  el.classList.toggle('reading', !!ok);
+  el.querySelectorAll('.column').forEach((c, k) => c.classList.toggle('read', !!ok && k === i));
+  place.innerHTML = ok ? `<span class="number">${list[i][0]}</span><span class="small">${list[i][1]}</span>` : place.dataset.before;
+}
+const barAt = (el, e) => { const r = el.querySelector('.area').getBoundingClientRect(); return Math.floor(((e.clientX - r.left) / r.width) * el.querySelectorAll('.column').length); };
+document.addEventListener('pointermove', (e) => {
+  const el = e.target.closest?.('.bars[data-read]');
+  if (el) readBars(el, barAt(el, e));
+});
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.('.bars[data-read]');
+  document.querySelectorAll('.bars.reading').forEach((x) => { if (x !== el) readBars(x, -1); });
+  if (el) readBars(el, barAt(el, e));
+});
+document.addEventListener('pointerout', (e) => {
+  const el = e.target.closest?.('.bars[data-read]');
+  if (el && e.pointerType === 'mouse' && !el.contains(e.relatedTarget)) readBars(el, -1);
+});
+document.addEventListener('keydown', (e) => {
+  const el = e.target.closest?.('.bars[data-read]'), n = el && JSON.parse(el.dataset.read).length;
+  if (!el || !['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) return;
+  e.preventDefault();
+  const at = el.dataset.at ? +el.dataset.at : e.key === 'ArrowRight' ? -1 : n;
+  readBars(el, e.key === 'Escape' ? -1 : Math.min(n - 1, Math.max(0, at + (e.key === 'ArrowRight' ? 1 : -1))));
+});
 
 // An extension hears what happens inside its own page: `on: { click, input, change }`,
 // a proposal has its own in `proposal.on`, so that what is in force stays apart.

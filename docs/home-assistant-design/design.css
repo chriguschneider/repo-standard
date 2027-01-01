@@ -159,6 +159,74 @@ button, .button { font: inherit; color: inherit; border: 0; background: none; ma
 .way-back { display: flex; align-items: center; gap: 12px; min-height: var(--tap); }
 .way-back h2 { flex: 1; min-width: 0; }
 
+/* ---------- Wizard ---------- */
+
+/* Where somebody is in a wizard: done has a check mark, the one that is open is
+   filled, left out is dashed. An ol with a button or, for what is not open yet,
+   a span in every li. On a phone only the numbers are there. */
+.steps { display: flex; margin: 0; padding: 0; list-style: none; }
+.steps li { flex: 1; min-width: 0; position: relative; }
+.steps li + li::before { content: ""; position: absolute; top: 21px; right: calc(50% + 20px); left: calc(-50% + 20px); height: 2px; background: var(--soft-strong); }
+.steps li:is(.done, .left-out, [aria-current="step"])::before { background: var(--accent-text); }
+.steps li > * { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; min-height: var(--tap); padding: 6px 2px 0; text-align: center; font-size: 13px; line-height: 1.3; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+.steps i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); font-style: normal; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps .done i { background: var(--ok-soft); color: var(--primary-text-color); }
+.steps .left-out i { background: none; border: 2px dashed var(--secondary-text-color); }
+.steps [aria-current="step"] > * { color: inherit; font-weight: 600; }
+.steps [aria-current="step"] i { background: var(--accent); color: var(--on-accent); }
+.narrow .steps b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read aloud */
+.steps b { font-weight: inherit; }
+/* The line above it: which view of the setup, and how far. */
+.ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+
+/* ---------- Settings ---------- */
+
+/* One setting: what it is at the left, what you set at the right. Too wide for
+   one line, the control goes below. */
+.setting { flex-wrap: wrap; }
+.row.setting > .text { flex: 1 1 150px; }
+.setting > .control { margin-left: auto; max-width: 100%; display: flex; align-items: center; gap: var(--s2); }
+.stepper { display: inline-flex; align-items: center; gap: var(--s1); }
+.stepper .value { min-width: 64px; text-align: center; font-weight: 600; }
+.select { position: relative; display: inline-flex; align-items: center; max-width: 100%; border-radius: 99px; background: var(--soft); }
+.select select { appearance: none; font: inherit; color: inherit; min-height: var(--tap); max-width: 100%; padding: 0 40px 0 16px; border: 0; border-radius: 99px; background: none; }
+.select option { background: var(--card-background-color); }
+.select .symbol { position: absolute; right: 12px; pointer-events: none; }
+
+/* ---------- Statistics ---------- */
+
+/* On top: what or who, the period, and paging through it. */
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) 12px; }
+.pager { display: inline-flex; align-items: center; gap: var(--s1); margin-left: auto; }
+.pager strong { min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+.narrow .pager { margin: 0; flex: 1 1 100%; justify-content: space-between; }
+/* The one number of a box and a sentence that puts it in place. */
+.stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+
+/* Bars over time: 160 px high, .small 80 px. A column holds its bars side by
+   side, or one on the other in .pile. Text is HTML, so it is 12 px everywhere. */
+.bars { --bars: 160px; margin-top: var(--s3); }
+.bars.small-bars { --bars: 80px; margin-top: 12px; }
+.bars > .area { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--bars); border-bottom: 1px solid var(--divider-color); touch-action: pan-y; }
+.bars .column { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 1px; padding: 0 9%; min-width: 0; }
+.bars .pile { flex-direction: column-reverse; align-items: stretch; justify-content: flex-start; }
+.bars .column > i { flex: 1 1 0; min-width: 0; height: var(--v); background: var(--c); border-radius: 3px 3px 0 0; }
+.bars .pile > i { flex: none; border-radius: 0; }
+.bars .pile > i:last-of-type { border-radius: 3px 3px 0 0; }
+.bars .expected { opacity: 0.35; }
+.bars .column.unknown-area { border-radius: 3px 3px 0 0; }
+.bars .column > b { position: absolute; bottom: calc(var(--v) + 3px); left: -10px; right: -10px; text-align: center; font-size: 12px; font-weight: 400; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.bars svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.bars .limit { position: absolute; left: 0; right: 0; bottom: var(--v); border-top: 2px dotted currentColor; }
+.bars .limit span { position: absolute; right: 0; bottom: 4px; padding: 0 4px; border-radius: 4px; background: var(--card-background-color); font-size: 12px; color: var(--secondary-text-color); }
+.bars .at-now { position: absolute; top: -6px; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--now); pointer-events: none; }
+.bars .at-now::before { content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--now); }
+.bars .scale { position: relative; height: 22px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.bars .scale span { position: absolute; top: 4px; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
+.bars .scale .current { font-weight: 600; color: var(--primary-text-color); }
+.bars.reading .column:not(.read) > i { opacity: 0.35; }
+.bars + .legend { margin-top: 6px; }
+
 /* ---------- Status ---------- */
 
 .status { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--box); background: var(--soft); }
