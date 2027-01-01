@@ -1,5 +1,5 @@
 /* Lares: only what the building blocks in design.css do not have. */
-.ext-lares {
+.ext-lares.is-proposal {
   .grow { flex: 1; min-width: 0; }
   .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .line1 { display: flex; align-items: center; gap: 8px; min-height: 44px; }

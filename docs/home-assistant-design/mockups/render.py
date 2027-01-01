@@ -160,7 +160,8 @@ LOOK = """([ext, tabName, mode, theme]) => {
 
 # Words that are the same in both languages on purpose.
 SAME = re.compile(r"^(Alex|Sam|Mia|Robin|Kim|Nuces|Tablets?|Laptop|Family Link|Music Assistant|Nintendo Switch|"
-                  r"Cunning Plan|Silly Walks|Dead Parrot( \(\d\))?|Bright Side|Lares|Panels|Live|Plan|Sofa|Apps|Assistant|Videos|Admins|Brunch|Judo)$")
+                  r"Cunning Plan|Silly Walks|Dead Parrot( \(\d\))?|Bright Side|Lares|Panels|Live|Plan|Sofa|Apps|Assistant|Videos|Admins|Brunch|Judo|Solar|West|Winter|Jan|Feb|Apr|Aug|Sep|Nov|"
+                  r"Panel [A-Z]\d|Garage( [A-Z]\d|, [\d.]+ kWh)?|Reserve \d+ %)$")
 # Units and names do not make a text a sentence.
 UNITS = re.compile(r"\b(kWh|min|Nuces|Alex|Sam|Mia|Robin|Kim)\b")
 

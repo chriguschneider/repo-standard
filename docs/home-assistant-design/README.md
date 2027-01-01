@@ -463,11 +463,17 @@ extension('lares', {
   A symbol that is missing is added to `symbols.js` with its path from Material
   Design Icons; none twice.
 - **Own style** goes into `pages/<id>.css`, all nested in `.ext-<id>`, the class
-  of the `.frame`. No rule that redefines a building block of `design.css`.
+  of the `.frame`; what is only for the proposal in `.ext-<id>.is-proposal`, so
+  that what is in force does not change. No rule that redefines a building block
+  of `design.css`.
 - **Own behaviour** is optional: `on: { click(e), input(e), change(e) }` for what
   is in force, `proposal.on` for the proposal. It is only called for events
-  inside the page. `true` draws the page again and nothing else happens with the
-  event.
+  inside the page, before anything else. `true` draws the page again and nothing
+  else happens with the event. The script may set `tab`, the address follows.
+- **What is pressed but is no button**, such as a shape in a drawing, gets
+  `role="button"` and `tabindex="0"`; Enter and space then work. With
+  `data-open` both are added by themselves.
+- **The line under the humour switch** can be its own: `humour(en, de)`.
 - The file is one block `{ … }`, so its names do not collide with others. What
   several extensions or the cards need is in `core.js`.
 - **Nothing real.** This repo is public: no names of a family, addresses,

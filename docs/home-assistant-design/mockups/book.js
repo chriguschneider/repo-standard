@@ -102,13 +102,21 @@ function draw() {
   if (PART) {
     const p = PARTS.find((x) => x[0] === PART);
     document.body.innerHTML = `<div style="padding:24px;${Q.get('h') ? `--h:${Q.get('h')}px` : ''}">${p[1] ? plate(p[1], p[2]) : duo(true)}</div>`;
-    return;
+    return reachable();
   }
   const family = ['hass-cunning-plan', 'hass-silly-walks', 'hass-dead-parrot', 'hass-bright-side', 'hass-lares', 'weather-station-card', 'hass-meteoswiss-radar', 'hass-meteoswiss-weather', 'hass-bora-dryer', 'hoval-ultrasource-ha'];
   document.body.innerHTML = `<div class="book">${PRESET.frozen ? band(PRESET.frozen) : ''}<div class="family">${family.map(icon).join('')}</div><h1>${t('One family', 'Eine Familie')}</h1><p class="lead">${t('How the Home Assistant extensions look and work. All content is invented.', 'Wie die Erweiterungen für Home Assistant aussehen und sich bedienen lassen. Alle Inhalte sind erfunden.')}</p>
   ${controls()}
   ${PARTS.map(([id, fn, cls, h, p]) => `<h2 id="${id}">${h}</h2><p class="lead">${p}</p>${fn ? plate(fn, cls) : pages()}`).join('')}
   ${PRESET.frozen ? '' : `<h2 id="archive">${t('Archive', 'Archiv')}</h2><p class="lead">${t('Proposals that have been decided.', 'Vorschläge, über die entschieden ist.')}</p>${archive()}`}</div>`;
+  reachable();
+}
+// What opens something without being a button can be reached with the keyboard.
+function reachable() {
+  document.querySelectorAll('.frame [data-open]:not(button, a)').forEach((e) => {
+    if (!e.hasAttribute('role')) e.setAttribute('role', 'button');
+    if (!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0');
+  });
 }
 
 // Everything chosen is in the address, so that a link or a reload shows the same.
@@ -124,11 +132,10 @@ const remember = () => history.replaceState(null, '', address());
 const tops = () => [...document.querySelectorAll('.content')].map((c) => c.scrollTop);
 function focused() {
   const b = document.activeElement, set = b && b.closest('[data-set]');
-  if (!b || b.tagName !== 'BUTTON') return '';
   if (set) return `[data-set="${set.dataset.set}"] [data-value="${b.dataset.value}"]`;
-  const where = ['pick', 'computer', 'phone'].find((c) => b.closest(`.${c}`));
-  const key = ['page', 'tab', 'open'].find((k) => b.dataset[k]);
-  return where && key ? `.${where} [data-${key}="${b.dataset[key]}"]` : '';
+  const where = b && ['pick', 'computer', 'phone'].find((c) => b.closest(`.${c}`));
+  const data = where ? [...b.attributes].filter((a) => a.name.startsWith('data-')) : [];
+  return data.length ? `.${where} ${data.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('')}` : '';
 }
 function restore(at) {
   document.querySelectorAll('.content').forEach((c, i) => { c.scrollTop = at.tops[i] || 0; });
@@ -179,8 +186,12 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => { if (heard('change', e)) redraw(); });
 document.addEventListener('click', (e) => {
-  if (heard('click', e)) return redraw();
-  const b = e.target.closest('button');
+  const before = tab;
+  if (heard('click', e)) { // the script of the page may have set `tab`
+    remember();
+    return redraw(tab === before);
+  }
+  const b = e.target.closest('button, .frame [data-open]');
   if (!b) return;
   const set = b.closest('[data-set]');
   let keep = true;
@@ -199,8 +210,15 @@ document.addEventListener('click', (e) => {
   remember();
   redraw(keep);
 });
-// Arrow keys in the bar.
 document.addEventListener('keydown', (e) => {
+  // Enter and space press what has the role of a button, such as a shape in a drawing.
+  const shape = e.target.closest?.('.frame [role="button"], .frame [data-open]');
+  if (shape && (e.key === 'Enter' || e.key === ' ') && !shape.matches('button, a, input')) {
+    e.preventDefault();
+    shape.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return;
+  }
+  // Arrow keys in the bar.
   const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key], set = e.target.closest?.('[data-set]');
   if (!step || !set) return;
   e.preventDefault();
