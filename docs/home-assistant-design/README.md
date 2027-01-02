@@ -436,7 +436,7 @@ Whether somebody is in a room is shown with one card per room (`.rooms`,
 ![House page of Dead Parrot: one square per device](images/dead-parrot-house.png)
 ![Energy page of Bright Side: where the power comes from, consumption and battery](images/bright-side-energy.png)
 ![Today page of Lares](images/lares-today.png)
-![Statistics page of Lares: a child, the period, then how long and when](images/lares-stats.png)
+![Statistics page of Lares: the child and the period, then the children beside each other](images/lares-stats.png)
 
 ## Cards on a dashboard
 
