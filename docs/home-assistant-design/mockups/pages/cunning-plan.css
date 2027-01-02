@@ -86,6 +86,10 @@
   .line-event .text { flex: 1; min-width: 0; }
   .line-event .text .small { display: block; }
 
+  /* the question before an event type or a calendar is deleted: over the page */
+  .ask-layer { position: absolute; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .4); }
+  .narrow & .ask-layer { padding: 0; }
+
   /* the opened event and "New event" */
   .backdrop { position: absolute; inset: 0; z-index: 7; background: rgba(0, 0, 0, .32); }
   .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 85%; overflow: auto; padding: 8px 16px 16px; border-radius: 16px 16px 0 0; background: var(--card-background-color); box-shadow: 0 -2px 12px rgba(0, 0, 0, .3); }
