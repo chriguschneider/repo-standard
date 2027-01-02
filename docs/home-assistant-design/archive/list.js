@@ -3,6 +3,20 @@
 const ARCHIVE = [
   {
     "date": "2027-01-02",
+    "extension": "silly-walks",
+    "file": "2027-01-02-silly-walks-setup-like-the-others.html",
+    "decision": "accepted",
+    "title": {
+      "en": "Setup like the other extensions",
+      "de": "Einrichten wie bei den anderen Erweiterungen"
+    },
+    "note": {
+      "en": "Decided on 2 January 2027: Setup is built like in the other extensions, with areas, lists, one thing per page, step by step, and a switch per user for who sees the page. Not built yet.",
+      "de": "Entschieden am 2. Januar 2027: Einrichten ist wie bei den anderen Erweiterungen gebaut, mit Bereichen, Listen, einem Ding je Seite, Schritt für Schritt und einem Schalter je Benutzer dafür, wer die Seite sieht. Noch nicht gebaut."
+    }
+  },
+  {
+    "date": "2027-01-02",
     "extension": "dead-parrot",
     "file": "2027-01-02-dead-parrot-setup.html",
     "decision": "accepted",

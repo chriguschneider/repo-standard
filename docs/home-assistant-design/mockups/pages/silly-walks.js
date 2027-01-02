@@ -100,14 +100,6 @@ const roomPage = (key) => {
     + box(`${t('Last 24 hours', 'Letzte 24 Stunden')}${later()}`, timeline(day, legend(['var(--present)', t('occupied', 'belegt')], ...(st === 'sleep' ? [['var(--asleep)', t('asleep', 'schläft')]] : []), ['var(--soft-strong)', t('empty', 'leer')], ...(day.some(([, k]) => k === 2) ? [['none', t('unknown', 'unbekannt'), 'unknown-area', 'border:1px solid var(--secondary-text-color)']] : []))), 'wide')
     + box(t('What counts now', 'Was gerade zählt'), counting + acts(...actions), 'wide');
 };
-const signal = (name, now, role, min) => `<div class="row sigrow">${s('radar')}<span class="text">${name}<span class="small">${now}</span></span><div class="controls-row">${choice([t('Somebody is there', 'Jemand da'), t('Only holds', 'Hält nur')], role)}<div class="stepper">${only('minus', t('Fewer minutes', 'Weniger Minuten'))}<span class="value">${min} ${t('min', 'Min.')}</span>${only('plus', t('More minutes', 'Mehr Minuten'))}</div>${btn(t('Remove', 'Entfernen'))}</div></div>`;
-const signalsPage = (key) => {
-  const { r } = ROOMS[key] || ROOMS['2-1'];
-  return back(`room-${key in ROOMS ? key : '2-1'}`, r[1])
-    + box(t('How do you know somebody is here?', 'Woran erkennt man, dass jemand da ist?'), signal(`${r[1]}: ${t('button', 'Taste')}`, t('Now: Off', 'Jetzt: Aus'), 0, 20) + signal(`${r[1]}: ${t('light', 'Licht')}`, t('Now: Off', 'Jetzt: Aus'), 1, 60)
-      + `<p class="small">${t('Somebody is there makes the room occupied. Only holds extends it, but never starts it (a light can be forgotten). The minutes say how long it goes on counting.', 'Jemand da macht den Raum belegt. Hält nur verlängert, macht ihn aber nie von selbst belegt (ein Licht kann vergessen gehen). Die Minuten sagen, wie lange es nachwirkt.')}</p>` + answer(t('Saved', 'Gespeichert')), 'two-thirds')
-    + box(`${t('Add a signal', 'Signal hinzufügen')}${later()}`, `<p class="small">${t('Own list with a search: first what is in this room.', 'Eigene Liste mit Suche: zuerst, was im selben Raum ist.')}</p>` + acts(btn(t('Add', 'Hinzufügen'), '', 'plus')) + `<div class="top" style="margin-top:16px"><h2>${t('Trial of the last 24 hours', 'Probe der letzten 24 Stunden')}</h2></div>` + timeline([[40, 2], [6, 1], [28, 2], [10, 1], [16, 2]]), 'third');
-};
 const RULES = [
   [t('Holidays', 'Ferien'), t('Set by hand, until somebody of the household comes home', 'Von Hand, bis jemand vom Haushalt heimkommt'), 'holidays'],
   [t('Away', 'Weg'), t('"We are leaving" was pressed', '«Wir gehen» gedrückt'), 'away'],
@@ -119,7 +111,7 @@ const RULES = [
 const KEYS = ['home', 'asleep', 'away', 'holidays'];
 const housePage = () => back('today', `${t('House', 'Haus')}${later()}`)
   + box('', row(round(HOUSE[house][1]), HOUSE[house][0], { home: t('Since 11:35, Kim came home', 'Seit 11:35, Kim kam heim'), asleep: t('Since 22:45, Robin was the last to fall asleep', 'Seit 22:45, Robin ist zuletzt eingeschlafen'), away: t('Since 14:50, "We are leaving" was pressed', 'Seit 14:50, «Wir gehen» gedrückt'), holidays: t('Since 14:50, set by hand', 'Seit 14:50, von Hand gesetzt') }[house])
-    + `<p class="small" style="margin:8px 0">${t('Change status', 'Status ändern')}</p>${choice(KEYS.map((k) => HOUSE[k][0]), KEYS.indexOf(house)).replace('class="choice"', 'class="choice status-choice"')}` + acts(btn(t('Set up', 'Einrichten'), 'plain')))
+    + `<p class="small" style="margin:8px 0">${t('Change status', 'Status ändern')}</p>${choice(KEYS.map((k) => HOUSE[k][0]), KEYS.indexOf(house)).replace('class="choice"', 'class="choice status-choice"')}` + acts(opens('shouse', t('Set up', 'Einrichten'), 'plain')))
   + box(t('Why this status?', 'Warum dieser Status?'), `<p class="small">${t('From top to bottom, the first rule that fits applies.', 'Von oben nach unten, die erste passende Regel gilt.')}</p>` + RULES.map(([a, b, k], i) => row(`<span class="round">${i + 1}</span>`, a, b, k === house ? val(t('applies now', 'gilt jetzt')) : '')).join(''))
   + box(t('Last 24 hours', 'Letzte 24 Stunden'), timeline([[3, 0], [50, 1], [30, 3], [12, 1], [5, gone() ? 0 : house === 'asleep' ? 3 : 1]], legend(['var(--present)', t('at home', 'zu Hause')], ['var(--asleep)', t('asleep', 'schläft')], ['var(--soft-strong)', t('away', 'weg')])), 'wide');
 const leavePage = () => `<div class="wide dialog-place"><div class="dialog" role="dialog" aria-label="${t('We are leaving', 'Wir gehen')}"><div class="top"><h2>${t('We are leaving', 'Wir gehen')}${later()}</h2><button class="button round-only" data-open="today" aria-label="${t('Close', 'Schliessen')}">${s('close')}</button></div>${choice([t('Away', 'Weg'), t('Holidays', 'Ferien')], leaving).replace('class="choice"', 'class="choice leave-choice"')}<div class="actions">${`<button class="button" data-open="today">${t('Cancel', 'Abbrechen')}</button>`}${btn(t('Leave', 'Gehen'), 'main go')}</div></div></div>`;
@@ -157,7 +149,7 @@ const personPage = (name) => {
   const rule = st === 'asleep' ? (adult ? t('Asleep: at home, night, bed occupied for 5 minutes and the phone is charging or the watch reports sleep.', 'Schläft: zu Hause, Nacht, Bett seit 5 Minuten belegt und das Handy lädt oder die Uhr meldet Schlaf.') : t('Asleep: at home and within the sleeping hours of the plan.', 'Schläft: zu Hause und in der Schlafenszeit nach Plan.')) : '';
   const fix = wrong === name
     ? `<p class="small" style="margin-top:12px">${t('What is right?', 'Was stimmt?')}</p>${choice(Object.values(STATES), Object.keys(STATES).indexOf(st)).replace('class="choice"', `class="choice right-choice" data-who="${name}"`)}`
-    : acts(btn(t("That's not right", 'Stimmt nicht'), 'wrong'), `<button class="button plain" data-open="setup">${t('Set up', 'Einrichten')}</button>`);
+    : acts(btn(t("That's not right", 'Stimmt nicht'), 'wrong'), `<button class="button plain" data-open="sperson-${name}">${t('Set up', 'Einrichten')}</button>`);
   return back('people', `${name}${later()}`)
     + box('', row(who(name), `<strong>${doing(name)}</strong>`, `${t('Since', 'Seit')} ${sinceWhen(name)}, ${reason(name)}`) + fix, 'wide')
     + box(t('Last 24 hours', 'Letzte 24 Stunden'), timeline(dayOf(name), dayLegend()), 'wide')
@@ -342,25 +334,6 @@ const planBody = (n, tabName = 'plan') => {
 };
 
 /* ----- Setup ----- */
-const areaRow = (sym, a, b, to = '') => `<${to ? 'button' : 'div'} class="row"${to ? ` data-open="${to}"` : ''}>${round(sym)}<span class="text">${a}<span class="small">${b}</span></span>${more}</${to ? 'button' : 'div'}>`;
-const thisPage = () => box(t('This page', 'Diese Seite'), row('', t('Show in the sidebar', 'In der Seitenleiste zeigen'), '', sw(true)) + row('', t('Who sees this page', 'Wer sieht diese Seite'), '', choice([t('Admins', 'Admins'), t('Everybody', 'Alle')])) + humour('Plain words only, and no silly walks.', 'Nur klare Worte, und keine albernen Gänge.') + answer(plain ? LAST_JOKE.true : t('Saved', 'Gespeichert'))
-  + `<div class="stack helps"><p class="small">${t('The second half of the line under the humour switch', 'Die zweite Hälfte der Zeile unter dem Humor-Schalter')}${later()}</p><p class="small">${t('"Everybody" shows the floors a user may read anyway. Changing something stays with admins.', '«Alle» zeigt die Stockwerke, die ein Benutzer ohnehin lesen darf. Etwas ändern bleibt den Admins vorbehalten.')}</p><p class="small">${t('Without the sidebar the page stays at /silly_walks, for example for a link on a dashboard.', 'Ohne Seitenleiste bleibt die Seite unter /silly_walks, zum Beispiel für einen Link auf einem Dashboard.')}</p><p class="small">${t('Everybody can hide the page for themselves by editing their own sidebar.', 'Alle können die Seite für sich ausblenden, indem sie ihre eigene Seitenleiste bearbeiten.')}</p></div>`);
-const setupBody = () => box(t('Areas', 'Bereiche'), areaRow('home-floor-1', t('Floors, rooms and sensors', 'Stockwerke, Räume und Sensoren'), t('2 floors, 9 rooms, 7 sensors', '2 Stockwerke, 9 Räume, 7 Sensoren'))
-    + areaRow('floor-plan', t('Floors and rooms on the page', 'Stockwerke und Räume auf der Seite'), t('4 floors', '4 Stockwerke'), 'areas')
-    + areaRow('view-grid', `${t('Picture of the floor', 'Bild des Stockwerks')}${later()}`, t('Ground floor: day and night', 'Erdgeschoss: Tag und Nacht'), 'picture-ground')
-    + areaRow('view-grid', `${t('Picture of the floor', 'Bild des Stockwerks')}${later()}`, t('Upper floor: none', 'Obergeschoss: keines'), 'picture-upper')
-    + areaRow('account-group', `${t('People', 'Personen')}${later()}`, t('Who counts, home and sleep signals', 'Wer zählt, Zeichen für zu Hause und Schlaf'))
-    + areaRow('home', `${t('House', 'Haus')}${later()}`, t('Away after 5 minutes, asleep when all sleep', 'Weg nach 5 Minuten, schläft, wenn alle schlafen'))
-    + `<p class="small">${t('Floors, rooms and sensors are set up in the forms of the integration.', 'Stockwerke, Räume und Sensoren richtest du in den Formularen der Integration ein.')}</p>`)
-  + thisPage();
-const areaSet = (name, shown, outdoors) => `<div class="area"><strong>${name}</strong>${row('', t('Show', 'Zeigen'), '', sw(shown))}${row('', t('Outdoors', 'Draussen'), '', sw(outdoors))}</div>`;
-const areasPage = () => {
-  const group = (name, list, out) => `<section class="box"><h3>${name}</h3>${list.map((r) => areaSet(r[1], true, out)).join('')}</section>`;
-  return back('setup', t('Floors and rooms on the page', 'Stockwerke und Räume auf der Seite')) + `<div class="wide">${answer(t('Saved', 'Gespeichert'))}</div>`
-    + FLOORS.slice(0, 3).map(([n, , rooms]) => group(n, rooms, false)).join('') + group(t('Areas without a floor', 'Bereiche ohne Stockwerk'), FLOORS[3][2], true)
-    + box('', btn(t('Take over detectors', 'Melder übernehmen')) + `<p class="small" style="margin-top:8px">${t('Every room that was never set up counts its motion and presence detectors.', 'Jeder noch nie eingerichtete Raum zählt seine Bewegungs- und Präsenzmelder.')}</p>`, 'wide');
-};
-
 /* ----- the picture of a floor ----- */
 const marks = (a, b) => [a, b].map(([x, y], i) => `<span class="point" style="${pct(x, y)}">${i + 1}</span>`).join('');
 const thumb = (night) => `<div class="thumb raw${night ? ' nightly' : ''}">${photo(GROUND).replace(/<span class="name[^<]*<\/span>/g, '')}</div>`;
@@ -368,7 +341,7 @@ const signedIn = () => `<p class="small">${t('PNG, JPG or SVG, seen straight fro
 const picturePage = (tabName) => {
   const upper = tabName.includes('upper');
   const title = `${t('Picture of the floor', 'Bild des Stockwerks')} · ${upper ? t('Upper floor', 'Obergeschoss') : t('Ground floor', 'Erdgeschoss')}`;
-  const head = back('setup', `${title}${later()}`);
+  const head = back(upper ? 'floor-0' : 'floor-1', `${title}${later()}`);
   if (upper) return head + box('', `<div class="empty">${icon('hass-silly-walks')}<p>${t('No picture. The plan shows the rooms as drawn.', 'Kein Bild. Der Plan zeigt die Räume wie gezeichnet.')}</p>${btn(t('Choose a picture', 'Bild wählen'), 'main', 'plus')}${signedIn()}</div>`, 'wide');
   const remove = asking
     ? `<p><strong>${t('Remove the picture?', 'Bild entfernen?')}</strong> ${t('The plan looks as before. Your rooms and places stay.', 'Der Plan sieht aus wie vorher. Räume und Orte bleiben.')}</p>${acts(btn(t('Remove picture', 'Bild entfernen'), 'danger keep'), btn(t('Keep it', 'Behalten'), 'keep'))}`
@@ -379,6 +352,138 @@ const picturePage = (tabName) => {
     + box(t('Two points you know', 'Zwei bekannte Punkte'), `<p class="small">${t('Tap two points whose place you know, for example two corners of rooms: each first on the picture, then on the plan. The picture is then moved and scaled to fit.', 'Tippe zwei Punkte an, deren Lage bekannt ist, zum Beispiel zwei Zimmerecken: jeden zuerst auf dem Bild, dann auf dem Plan. Danach wird das Bild passend geschoben und skaliert.')}</p><div class="pair"><div class="raw"><p class="cap">${t('Picture', 'Bild')}</p>${strip(photo(GROUND))}</div><div><p class="cap">${t('Plan', 'Plan')}</p>${strip(drawn(GROUND))}</div></div>${answer(t('Saved: both points fit', 'Gespeichert: beide Punkte passen'))}`, 'two-thirds')
     + box(t('Pictures', 'Bilder'), `<p class="cap">${t('Day', 'Tag')}</p>${thumb(false)}${acts(btn(t('Choose another', 'Anderes wählen')))}<p class="cap" style="margin-top:16px">${t('Night, if you like', 'Nacht, wenn du willst')}</p>${thumb(true)}${acts(btn(t('Choose another', 'Anderes wählen')))}<p class="small" style="margin:8px 0">${t('Without one, the day picture is also shown at night.', 'Ohne Nachtbild gilt das Tagbild auch in der Nacht.')}</p>${signedIn()}${remove}`, 'third');
 };
+
+/* ----- Setup: areas, list and one thing, and step by step ----- */
+const built = () => `<p class="wide small">${t('Setup as shown here', 'Einrichten, wie hier gezeigt')}${later()}</p>`;
+const link = (text) => `<p class="wide forms-link"><button class="button plain">${text}</button></p>`;
+const saved = () => `<div class="wide">${answer(t('Saved', 'Gespeichert'))}</div>`;
+const ask = (what, why, yes, to) => `<p><strong>${what}</strong> ${why}</p><div class="actions"><button class="button danger" data-open="${to}"><span>${yes}</span></button>${btn(t('Keep', 'Behalten'), 'keep')}</div>`;
+const NEW_HIDDEN = '2-2'; // the heating room is not shown
+const signalCount = (r) => (r[4] === 1 ? t('Presence sensor', 'Präsenzsensor') : r[4] === 2 ? t('1 detector', '1 Melder') : r[4] === 3 ? t('2 signals', '2 Signale') : t('No signal', 'Kein Signal'));
+const roomRow = (r, key, f) => goTo(round(r[0]), r[1], `${signalCount(r)}${f === 3 ? ` · ${t('outdoors', 'draussen')}` : ''}`, `setroom-${key}`);
+
+const setupBody = () => ways(0, 'start-1') + built()
+  + `<div class="two-thirds col">${box(t('Areas', 'Bereiche'), [
+    ['sofa', t('Rooms', 'Räume'), t('14 rooms, 9 with detectors, 1 not shown', '14 Räume, 9 mit Meldern, 1 nicht angezeigt'), 'srooms'],
+    ['floor-plan', t('Floors and plan', 'Stockwerke und Plan'), t('4 floors, 2 with a plan, 1 picture', '4 Stockwerke, 2 mit Plan, 1 Bild'), 'sfloors'],
+    ['account-group', t('People', 'Personen'), t('5 people, 2 with a sleep signal', '5 Personen, 2 mit Schlaf-Zeichen'), 'spersons'],
+    ['home', t('House', 'Haus'), t('Away after 5 minutes', 'Weg nach 5 Minuten'), 'shouse'],
+  ].map(([sym, a, b, to]) => goTo(round(sym), a, b, to)).join(''))}${box(t('Connections', 'Verbindungen'), row(mark('notice', 1), t('Presence sensors', 'Präsenzsensoren'), t('6 answer, 1 is silent: Upper floor', '6 melden sich, 1 ist still: Obergeschoss')))}</div>`
+  + thisPage({ to: 'seers', who: t('Everybody but Sam', 'Alle ausser Sam'), words: ['Plain words only, and no silly walks.', 'Nur klare Worte, und keine albernen Gänge.'] });
+
+const roomsList = () => wayBack('setup', t('Rooms', 'Räume')) + built()
+  + FLOORS.map(([name, , rooms], f) => box(name, rooms.map((r, i) => (`${f}-${i}` === NEW_HIDDEN ? '' : roomRow(r, `${f}-${i}`, f))).join(''))).join('')
+  + box(t('Not shown', 'Nicht angezeigt'), `<div class="pale">${roomRow(FLOORS[2][2][2], NEW_HIDDEN, 2)}</div>`)
+  + box('', btn(t('Take over detectors', 'Melder übernehmen')) + `<p class="small" style="margin-top:8px">${t('Every room that was never set up counts its motion and presence detectors.', 'Jeder noch nie eingerichtete Raum zählt seine Bewegungs- und Präsenzmelder.')}</p>`, 'wide')
+  + link(t('Add an area in Home Assistant', 'Bereich in Home Assistant hinzufügen'));
+
+const signalRow = (name, now, role, min) => `<div class="signal-set">${row(s('radar'), name, now, btn(t('Remove', 'Entfernen')))}${setting('', t('Role', 'Rolle'), '', choice([t('Somebody is there', 'Jemand da'), t('Only holds', 'Hält nur')], role))}${setting('', t('Goes on counting', 'Zählt noch'), '', stepper(`${min} ${t('min', 'Min.')}`))}</div>`;
+const roomSet = (key, from) => {
+  const { r, floor } = ROOMS[key] || ROOMS['2-1'];
+  const drawnRoom = r[4] === 1;
+  return wayBack(from, r[1]) + built()
+    + box(t('On the page', 'Auf der Seite'), setting('', t('Show', 'Zeigen'), t('Not shown, it does not count', 'Nicht angezeigt zählt er auch nicht'), sw(key !== NEW_HIDDEN)) + setting('', t('Outdoors', 'Draussen'), t('Stands at the end and does not count for the floor', 'Steht zuletzt und zählt nicht zum Stockwerk'), sw(floor === 3)), 'wide')
+    + box(t('How do you know somebody is here?', 'Woran erkennt man, dass jemand da ist?'), (r[4] === 4 ? `<p>${t('Nothing is set for this room. It shows as No sensor.', 'Für diesen Raum ist nichts eingetragen. Er erscheint als «Kein Sensor».')}</p>` : signalRow(`${r[1]}: ${t('button', 'Taste')}`, t('Now: Off', 'Jetzt: Aus'), 0, 20) + signalRow(`${r[1]}: ${t('light', 'Licht')}`, t('Now: Off', 'Jetzt: Aus'), 1, 60))
+      + acts(btn(t('Add a signal', 'Signal hinzufügen'), '', 'plus')) + `<p class="small">${drawnRoom ? t('The presence sensor decides here, these signals only hold.', 'Hier entscheidet der Präsenzsensor, diese Signale halten nur.') : t('Somebody is there makes the room occupied. Only holds extends it, but never starts it (a light can be forgotten).', 'Jemand da macht den Raum belegt. Hält nur verlängert, macht ihn aber nie von selbst belegt (ein Licht kann vergessen gehen).')}</p>` + answer(t('Saved', 'Gespeichert')), 'two-thirds')
+    + box(t('The last 24 hours like this', 'So wären die letzten 24 Stunden'), timeline([[40, 2], [6, 1], [28, 2], [10, 1], [16, 2]]) + legend(['var(--present)', t('somebody there', 'jemand da')], ['var(--soft-strong)', t('empty', 'leer')]), 'third')
+    + link(t('Name and symbol: change the area in Home Assistant', 'Name und Symbol: Bereich in Home Assistant ändern'));
+};
+
+const PLAN_FLOORS = [1, 0]; // ground and upper floor have a plan
+const floorLine2 = (f) => [t('Plan, no picture', 'Plan, kein Bild'), t('Plan, picture for day and night', 'Plan, Bild für Tag und Nacht'), t('No plan', 'Ohne Plan'), t('No plan', 'Ohne Plan')][f];
+const floorsList = () => wayBack('setup', t('Floors and plan', 'Stockwerke und Plan')) + built()
+  + box('', FLOORS.map(([name, sym], f) => goTo(round(sym), name, floorLine2(f), `floor-${f}`)).join(''), 'wide')
+  + link(t('Add a floor with sensors in Home Assistant', 'Stockwerk mit Sensoren in Home Assistant hinzufügen'));
+const sensorRow = (name, silent) => row(mark(silent ? 'notice' : 'ok', 1), name, silent ? t('Silent since 15:40', 'Still seit 15:40') : t('Answers', 'Meldet sich'));
+const oneFloor = (id) => {
+  const f = Math.min(3, Math.max(0, +id.split('-')[1] || 0)), [name, , rooms] = FLOORS[f], plan = PLAN_FLOORS.includes(f);
+  const floor = f === 1 ? GROUND : UPPER;
+  return wayBack('sfloors', name) + built()
+    + box('', (plan ? row('', t('Name', 'Name'), t('A floor with a plan is always shown.', 'Ein Stockwerk mit Plan wird immer gezeigt.'), val(name))
+      + goTo('', t('Picture of the floor', 'Bild des Stockwerks'), f === 1 ? t('day and night', 'Tag und Nacht') : t('none', 'keins'), f === 1 ? 'picture-ground' : 'picture-upper')
+      : row('', t('Name', 'Name'), '', val(name)) + setting('', t('Show floor', 'Stockwerk zeigen'), t(`${rooms.length} rooms`, `${rooms.length} Räume`), sw(true))), 'wide')
+    + (plan ? box(t('Sensors', 'Sensoren'), floor.sensors.map((_, i) => sensorRow(`${t('Sensor', 'Sensor')} ${i + 1}`, f === 0 && i === 2)).join(''))
+      + box(t('Places', 'Orte'), floor.places.map(([n]) => row(s('crosshairs-gps'), n)).join('')) : '')
+    + link(plan ? t('Change name, sensors and places in Home Assistant', 'Name, Sensoren und Orte in Home Assistant ändern') : t('Change the name in Home Assistant', 'Name in Home Assistant ändern'));
+};
+
+const SLEEPS = { Robin: true, Kim: true };
+const personLine = (n) => [ADULTS.includes(n) ? '' : t('signal can stay behind', 'Signal kann liegen bleiben'), SLEEPS[n] ? t('sleep signal', 'Schlaf-Zeichen') : ''].filter(Boolean).join(', ') || t('nothing else set', 'nichts weiter eingestellt');
+const personsList = () => wayBack('setup', t('People', 'Personen')) + built()
+  + box('', Object.keys(COLOURS).map((n) => goTo(who(n), n, personLine(n), `sperson-${n}`)).join('') + setting(round('plus'), t('Add a person', 'Person hinzufügen'), t('from the people of Home Assistant', 'aus den Personen von Home Assistant'), select(t('Add a person', 'Person hinzufügen'), t('Choose', 'Wählen'), 'Toni')), 'wide')
+  + link(t('Create a person in Home Assistant', 'Person in Home Assistant anlegen'));
+const PALETTE = ['#c2185b', '#c62828', '#d84315', '#b26a00', '#2e7d32', '#00796b', '#1565c0', '#5e4bb5', '#6d4c41', '#546e7a'];
+const swatches = (on) => `<div class="swatches" role="radiogroup" aria-label="${t('Colour', 'Farbe')}">${PALETTE.map((c, i) => `<button role="radio" aria-checked="${c === on}" aria-label="${t('Colour', 'Farbe')} ${i + 1}" style="--c:${c}">${c === on ? s('check') : ''}</button>`).join('')}</div>`;
+const onePerson = (id) => {
+  const name = COLOURS[id.slice(8)] ? id.slice(8) : 'Alex';
+  return wayBack('spersons', name) + built()
+    + box('', setting(who(name), t('Colour', 'Farbe'), '', swatches(COLOURS[name]))
+      + setting('', t('The signal can stay behind', 'Signal kann liegen bleiben'), t('A key fob or a tablet that is often left at home', 'Ein Anhänger oder Tablet, das oft zu Hause liegt'), sw(!ADULTS.includes(name)))
+      + setting('', t('Sleep signal', 'Schlaf-Zeichen'), t('On while this person sleeps', 'An, solange diese Person schläft'), select(t('Sleep signal', 'Schlaf-Zeichen'), ...(SLEEPS[name] ? [t(`${name} is in bed`, `${name} ist im Bett`)] : []), t('None', 'Keines')))
+      + answer(t('Saved', 'Gespeichert')), 'wide')
+    + box('', asking ? ask(t(`Remove ${name}?`, `${name} entfernen?`), t('Their entities go too. The person stays in Home Assistant.', 'Die Entitäten gehen mit. In Home Assistant bleibt die Person.'), t('Remove person', 'Person entfernen'), 'spersons') : acts(btn(t('Remove person', 'Person entfernen'), 'ask')), 'wide');
+};
+const awayRow = () => setting('', t('Away after', 'Weg nach'), t('How long somebody must be gone', 'So lange muss jemand weg sein'), stepper(`5 ${t('min', 'Min.')}`));
+const houseSet = () => wayBack('setup', t('House', 'Haus')) + built() + box('', awayRow() + answer(t('Saved', 'Gespeichert')), 'wide');
+
+const VIEWERS = () => seers(...users().map(([lead, name, note, on]) => [lead, name, note, on == null ? on : name !== 'Sam']));
+const viewerHelp = () => `<p class="small">${t('Silly Walks gives them nothing, not through the card either. A wall tablet that shows the page or the card stays switched on. The entities in Home Assistant stay readable.', 'Silly Walks gibt ihnen auch über die Karte nichts. Ein Wandtablet, das Seite oder Karte zeigt, bleibt eingeschaltet. Die Entitäten in Home Assistant bleiben lesbar.')}</p>`;
+const seersPage = () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + built() + VIEWERS().replace('<section class="box ">', '<section class="box wide">').replace('</section>', `${viewerHelp()}${answer(t('Saved', 'Gespeichert'))}</section>`);
+
+/* step by step */
+const STEPS = () => [t('Rooms', 'Räume'), t('People', 'Personen'), t('House', 'Haus'), t('Picture', 'Bild'), t('Who sees it', 'Wer sieht sie')];
+const question = (title, why, body, buttons) => box(title, `<p class="small why">${why}</p>${body}${buttons}`, 'wide');
+const startStep = (narrow, at) => {
+  const names = STEPS(), all = names.length, step = Math.min(all + 1, Math.max(1, +at.split('-')[1] || 1));
+  const top = ways(1, 'start-1', stepOf(step, all)) + steps(names, step, 'start', step > all ? [4] : []) + built();
+  const again = step === 1 ? `<p class="wide small">${t('Every step is saved at once. You can stop at any time and go on later, also on another device.', 'Jeder Schritt wird gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen, auch auf einem anderen Gerät.')}</p>` : '';
+  if (step === 1) {
+    return top + question(t('Which rooms should the page show?', 'Welche Räume soll die Seite zeigen?'),
+      t('These are the areas Home Assistant knows. Their motion and presence detectors count from the start. Switch off what should not be there.', 'Das sind die Bereiche, die Home Assistant kennt. Ihre Bewegungs- und Präsenzmelder zählen von Anfang an. Schalte aus, was nicht hineingehört.'),
+      FLOORS.map(([name, , rooms], f) => `<h3>${name}</h3>${rooms.map((r, i) => setting(round(r[0]), r[1], signalCount(r), sw(`${f}-${i}` !== NEW_HIDDEN))).join('')}`).join(''),
+      stepActs(step, all, 'start', { main: t('Take over 13 rooms', '13 Räume übernehmen') })) + again;
+  }
+  if (step === 2) {
+    return top + question(t('Who lives here?', 'Wer wohnt hier?'),
+      t('These are the people Home Assistant knows. With them the page can say whether the house is empty. Colour and sleep signal you set on the page of each.', 'Das sind die Personen, die Home Assistant kennt. Mit ihnen kann die Seite sagen, ob das Haus leer ist. Farbe und Schlaf-Zeichen stellst du auf der Seite jeder Person ein.'),
+      Object.keys(COLOURS).map((n) => setting(who(n), n, '', sw(true))).join(''),
+      stepActs(step, all, 'start', { main: t('Add 5 people', '5 Personen hinzufügen'), optional: true }));
+  }
+  if (step === 3) {
+    return top + question(t('When is the house empty?', 'Wann ist das Haus leer?'),
+      t('A phone that drops out of the Wi-Fi for a moment should not empty the house.', 'Ein Handy, das kurz aus dem WLAN fällt, soll das Haus nicht leeren.'),
+      awayRow(), stepActs(step, all, 'start'));
+  }
+  if (step === 4) {
+    return top + question(t('A picture behind the plan?', 'Ein Bild hinter dem Plan?'),
+      t('A floor plan or a photo from above helps to find your way. It needs a floor with sensors.', 'Ein Grundriss oder ein Foto von oben hilft beim Zurechtfinden. Dafür braucht es ein Stockwerk mit Sensoren.'),
+      PLAN_FLOORS.map((f) => goTo(round(FLOORS[f][1]), FLOORS[f][0], f === 1 ? t('day and night', 'Tag und Nacht') : t('none', 'keins'), f === 1 ? 'picture-ground' : 'picture-upper')).join(''),
+      stepActs(step, all, 'start', { optional: true }));
+  }
+  if (step === 5) {
+    return top + question(t('Who sees the page?', 'Wer sieht die Seite?'), t('It says who is at home.', 'Sie sagt, wer zu Hause ist.'),
+      VIEWERS().replace(/^<section class="box ">|<\/section>$/g, '') + viewerHelp(), stepActs(step, all, 'start'));
+  }
+  const done = (sym, a, b, to) => row(round(sym), a, b, opens(to, t('Change', 'Ändern')));
+  return top + status('ok', t('Silly Walks is set up', 'Silly Walks ist eingerichtet'), `${t('One step was left out', 'Ein Schritt wurde ausgelassen')}${quip('All walks approved', 'Alle Gänge bewilligt')}`)
+    + box(t('What is set', 'Was eingestellt ist'), done('sofa', names[0], t('13 rooms on the page', '13 Räume auf der Seite'), 'start-1')
+      + done('account-group', names[1], t('5 people', '5 Personen'), 'start-2')
+      + done('home', names[2], t('Away after 5 minutes', 'Weg nach 5 Minuten'), 'start-3')
+      + row(mark('unknown'), names[3], t('left out', 'ausgelassen'), opens('start-4', t('Catch up', 'Nachholen')))
+      + done('account', names[4], t('Everybody but Sam', 'Alle ausser Sam'), 'start-5')
+      + `<div class="actions">${opens('today', t('Go to Today', 'Zu Heute'), 'main')}</div>`, 'wide');
+};
+const setupPages = [
+  { id: 'srooms', of: 'setup', body: roomsList },
+  { id: 'setroom', of: 'setup', body: (n, id) => roomSet(id.slice(8), 'srooms') },
+  { id: 'sfloors', of: 'setup', body: floorsList },
+  { id: 'floor', of: 'setup', body: (n, id) => oneFloor(id) },
+  { id: 'spersons', of: 'setup', body: personsList },
+  { id: 'sperson', of: 'setup', body: (n, id) => onePerson(id) },
+  { id: 'shouse', of: 'setup', body: houseSet },
+  { id: 'seers', of: 'setup', body: seersPage },
+  { id: 'start', of: 'setup', body: startStep },
+];
 
 /* ----- what can be pressed ----- */
 const click = (e) => {
@@ -408,11 +513,10 @@ const go = (b, to) => { tab = to; return true; };
 
 const pages = [
   { id: 'room', of: 'today', body: (n, id) => roomPage(id.slice(5)) },
-  { id: 'signals', of: 'today', body: (n, id) => signalsPage(id.slice(8)) },
+  { id: 'signals', of: 'today', body: (n, id) => { const key = id.slice(8); return roomSet(key, `room-${key in ROOMS ? key : '2-1'}`); } },
   { id: 'house', of: 'today', body: () => housePage() },
   { id: 'person', of: 'people', body: (n, id) => personPage(id.slice(7)) },
   { id: 'leave', of: 'today', body: () => leavePage() },
-  { id: 'areas', of: 'setup', body: () => areasPage() },
   { id: 'picture', of: 'setup', body: (n, id) => picturePage(id) },
 ];
 const tabs = [
@@ -421,6 +525,7 @@ const tabs = [
   { id: 'people', sym: 'account-group', name: t('People', 'Personen'), body: peoplePage },
   { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupBody },
   ...pages,
+  ...setupPages,
 ];
 const action = () => (gone() ? t('We are here', 'Wir sind da') : t('We are leaving', 'Wir gehen'));
 extension('silly-walks', {

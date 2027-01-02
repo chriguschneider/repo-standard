@@ -7,13 +7,7 @@
   .tile-house, .tile-person { text-align: left; }
   .reason { margin: 4px 0 8px; }
   .answer .button { margin-left: auto; }
-  .helps { gap: 8px; margin-top: 8px; }
   .dialog-place { display: grid; justify-items: center; padding-top: 24px; }
-  .area { margin-top: 12px; }
-  .sigrow { flex-wrap: wrap; }
-  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; padding-left: 32px; }
-  .stepper { display: flex; align-items: center; gap: 4px; }
-  .stepper .value { min-width: 64px; text-align: center; font-weight: 600; }
   .ramp { height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(68, 115, 158, 0.15), #44739e); }
   .walk-key { width: 20px; height: 4px; border-radius: 2px; background: #ff9800; }
 
@@ -65,6 +59,18 @@
     .swplan .name { font-size: 11px; line-height: 1.45; }
     .photo .name { padding: 0 5px; }
   }
+
+  /* Setup: one thing with a row per setting. */
+  .col { display: grid; gap: var(--s3); align-content: start; }
+  .pale { opacity: 0.6; }
+  .signal-set + .signal-set { border-top: 1px solid var(--divider-color); margin-top: var(--s2); }
+  .why { margin-bottom: var(--s2); }
+  .forms-link .button { white-space: normal; max-width: 100%; text-align: left; }
+  .box h3 { margin-top: 12px; font-size: 15px; }
+  .swatches { display: flex; flex-wrap: wrap; justify-content: flex-end; width: 220px; max-width: 100%; }
+  .swatches button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; position: relative; }
+  .swatches button::before { content: ''; position: absolute; width: 28px; height: 28px; border-radius: 50%; background: var(--c); }
+  .swatches button .symbol { position: relative; color: #fff; width: 18px; height: 18px; }
 
   /* Setup of a picture. */
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
