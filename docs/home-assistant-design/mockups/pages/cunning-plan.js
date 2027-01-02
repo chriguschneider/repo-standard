@@ -143,6 +143,9 @@ const saved = () => answer(t('Saved', 'Gespeichert'));
 const under = (to, text, sym = 'plus') => `<div class="actions"><button class="button" data-open="${to}">${s(sym)}<span>${text}</span></button></div>`;
 // What is done only in Home Assistant itself: a quiet way there.
 const outside = (text) => `<div class="actions wide"><button class="button plain">${text}</button></div>`;
+// Deleting an event type or an own calendar: a quiet button at the end of its page, then the question over the page.
+const remover = (to, text) => `<div class="actions wide"><button class="button plain" data-open="${to}">${text}</button></div>`;
+const removal = (back, list, title, detail, label) => `<div class="ask-layer"><div class="dialog" role="alertdialog" aria-label="${title}"><h2>${title}</h2><p class="small">${detail}</p><div class="actions">${opens(back, t('Keep', 'Behalten'))}${opens(list, label, 'danger')}</div></div></div>`;
 const form = (back, body) => box('', `<div class="form">${body}</div><div class="actions end">${opens(back, t('Cancel', 'Abbrechen'))}${opens(back, t('Save', 'Speichern'), 'main')}</div>`, 'wide');
 const field = (label, value, note = '') => `<label class="field"><span>${label}</span><input value="${value}">${note ? `<span class="small">${note}</span>` : ''}</label>`;
 const pick = (label, ...options) => `<label class="field"><span>${label}</span><select>${options.map((x) => `<option>${x}</option>`).join('')}</select></label>`;
@@ -164,7 +167,10 @@ const oneType = (n, at) => {
       + saved(), 'wide')
     + box(t('Fields', 'Felder'), (fld ? goTo('', fld, t('Text', 'Text'), 'typefield') : `<p class="small">${t('No fields yet. A field is something each event can carry, such as a teacher.', 'Noch keine Felder. Ein Feld ist etwas, das jeder Termin tragen kann, etwa eine Lehrperson.')}</p>`) + under('newfield', t('Add field', 'Feld hinzufügen')))
     + box(t('Allowed in', 'Erlaubt in'), `<p class="small">${t('Only calendars that allow certain event types are listed.', 'Nur Kalender, die bestimmte Terminarten erlauben.')}</p>` + ['Alex', 'Sam', 'Mia'].map((p) => setting(face(p), p, '', sw(p !== 'Mia'))).join(''))
-    + outside(t('Delete this event type in Home Assistant', 'Diese Terminart in Home Assistant löschen'));
+    + remover(`type-${i}-delete`, t('Delete event type', 'Terminart löschen'))
+    + (at.endsWith('-delete') ? removal(`type-${i}`, 'setup-types', t(`Delete the event type "${name}"?`, `Die Terminart „${name}“ löschen?`),
+      t('5 events have this type. They stay, but lose the type’s name, symbol, color and rules. This cannot be undone.', '5 Termine haben diese Art. Sie bleiben, verlieren aber Name, Symbol, Farbe und Regeln der Art. Das lässt sich nicht rückgängig machen.'),
+      t('Delete event type', 'Terminart löschen')) : '');
 };
 const typeLooks = (n, at) => {
   const i = TYPES[+at.split('-')[1]] ? +at.split('-')[1] : 2;
@@ -211,7 +217,10 @@ const oneCal = (n, at) => {
         + `<div class="chips types-chips">${types}</div>`
         + setting('', t('For events from Home Assistant’s own dialog', 'Für Termine aus dem Dialog von Home Assistant'), t('Which type they get', 'Welche Art sie bekommen'), select(t('Type', 'Art'), t('None', 'Keine'), t('School', 'Schule'))), 'wide')
         : `<p class="wide small">${t('The calendar itself is not changed, only how this page shows it.', 'Der Kalender selbst wird nicht geändert, nur wie diese Seite ihn zeigt.')}</p>`)
-    + (c.own ? outside(t('Delete this calendar in Home Assistant', 'Diesen Kalender in Home Assistant löschen')) : '');
+    + (c.own ? remover(`cal-${k}-delete`, t('Delete calendar', 'Kalender löschen')) : '')
+    + (c.own && at.endsWith('-delete') ? removal(`cal-${k}`, 'setup-calendars', t(`Delete the calendar "${c.name}"?`, `Den Kalender „${c.name}“ löschen?`),
+      t('Its 42 events disappear with it. Automations and cards that use this calendar stop working with it. This cannot be undone here.', 'Seine 42 Termine verschwinden mit ihm. Automationen und Karten, die diesen Kalender nutzen, funktionieren damit nicht mehr. Hier lässt sich das nicht rückgängig machen.'),
+      t('Delete calendar', 'Kalender löschen')) : '');
 };
 const calLooksPage = (n, at) => {
   const k = CALS[at.split('-')[1]] ? at.split('-')[1] : 'A', c = CALS[k];
@@ -234,7 +243,7 @@ const newThisPage = () => thisPage({
     + replaceRow()
     + setting('', t('Opens with', 'Öffnet mit'), '', choice([t('Calendar', 'Kalender'), t('Today', 'Heute')]))
     + setting('', t('Who may change the settings', 'Wer die Einstellungen ändern darf'), t('Only an administrator can change this. Everyone means all who may change events.', 'Das kann nur ein Administrator ändern. Alle heisst: wer Termine ändern darf.'), choice([t('Administrators', 'Admins'), t('Everyone', 'Alle')]))
-    + goTo('', t('More in Home Assistant', 'Mehr in Home Assistant'), t('Delete, import', 'Löschen, Import'), 'setup'),
+    + goTo('', t('More in Home Assistant', 'Mehr in Home Assistant'), t('Import', 'Import'), 'setup'),
 });
 // Rows for `seers()` of core.js.
 const viewers = () => seers(
