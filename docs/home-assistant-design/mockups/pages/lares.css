@@ -68,7 +68,7 @@
 
   .hazel { display: block; flex: none; width: 30px; height: 32px; overflow: visible; stroke: #8a5200; stroke-width: 7; stroke-linejoin: round; }
   .hazel .shell { fill: #ff9800; }
-  .hazel .cup { fill: #84d1fd; }
+  .hazel .cup { fill: #f3dcb4; }
   .hazel.off { stroke: var(--secondary-text-color); opacity: .6; }
   .hazel.off :is(.shell, .cup) { fill: none; }
   .hazel.big { width: 44px; height: 46px; }
@@ -84,7 +84,7 @@
   .which .choice { background: var(--card-background-color); }
   .which .choice .symbol { width: 18px; height: 18px; }
   .count-picked { min-width: 28px; text-align: right; font-size: 18px; font-variant-numeric: tabular-nums; }
-  .spend input[type="range"] { --nut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-72 -80 144 152' stroke='%238a5200' stroke-width='8' stroke-linejoin='round'%3E%3Cpath fill='%23ff9800' d='M0-72C8-58 24-54 37-44C60-27 67-2 62 9Q46-2 31 11Q16 24 0 11Q-16-2-31 11Q-46 24-62 9C-67-2-60-27-37-44C-24-54-8-58 0-72Z'/%3E%3Cpath fill='%2384d1fd' d='M-61 23Q-46 38-31 25Q-16 12 0 25Q16 38 31 25Q46 12 61 23C60 29 58 33 55 38C45 57 22 64 0 64C-22 64-45 57-55 38C-58 33-60 29-61 23Z'/%3E%3C/svg%3E"); }
+  .spend input[type="range"] { --nut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-72 -80 144 152' stroke='%238a5200' stroke-width='8' stroke-linejoin='round'%3E%3Cpath fill='%23ff9800' d='M0-72C8-58 24-54 37-44C60-27 67-2 62 9Q46-2 31 11Q16 24 0 11Q-16-2-31 11Q-46 24-62 9C-67-2-60-27-37-44C-24-54-8-58 0-72Z'/%3E%3Cpath fill='%23f3dcb4' d='M-61 23Q-46 38-31 25Q-16 12 0 25Q16 38 31 25Q46 12 61 23C60 29 58 33 55 38C45 57 22 64 0 64C-22 64-45 57-55 38C-58 33-60 29-61 23Z'/%3E%3C/svg%3E"); }
   .spend input[type="range"]::-webkit-slider-thumb { width: 36px; height: 38px; margin-top: -16px; border-radius: 0; background: var(--nut) center / contain no-repeat; }
   .spend input[type="range"]::-moz-range-thumb { width: 36px; height: 38px; border-radius: 0; background: var(--nut) center / contain no-repeat; }
   .nuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
