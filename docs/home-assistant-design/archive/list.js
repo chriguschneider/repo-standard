@@ -3,6 +3,20 @@
 const ARCHIVE = [
   {
     "date": "2027-01-02",
+    "extension": "lares",
+    "file": "2027-01-02-lares-faces-and-nuts.html",
+    "decision": "accepted",
+    "title": {
+      "en": "Faces and nuts on Today, statistics that compare",
+      "de": "Gesichter und Nüsse auf «Heute», Statistik zum Vergleichen"
+    },
+    "note": {
+      "en": "Accepted with variant A on Today: a slider with a nut as its handle. Variant B, tapping the nuts, is declined. The statistics are accepted as drawn.",
+      "de": "Angenommen mit Variante A auf «Heute»: ein Regler mit einer Nuss als Griff. Variante B, die Nüsse anzutippen, ist abgelehnt. Die Statistik ist angenommen wie gezeichnet."
+    }
+  },
+  {
+    "date": "2027-01-02",
     "extension": "silly-walks",
     "file": "2027-01-02-silly-walks-picture-behind-the-plan.html",
     "decision": "accepted",
