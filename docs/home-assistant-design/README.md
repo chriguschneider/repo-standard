@@ -81,7 +81,9 @@ The scale of a rain radar stays as the weather service has it.
 **People and kinds of events** choose from ten colours, all dark enough for
 white text: `#C2185B` `#C62828` `#D84315` `#B26A00` `#2E7D32` `#00796B`
 `#1565C0` `#5E4BB5` `#6D4C41` `#546E7A`. The same person has the same colour in
-every extension, and the picture or first letter is always with it.
+every extension, and the picture or first letter is always with it: the photo the
+person has in Home Assistant with a ring in the colour (`.face`), otherwise the letter on
+the colour (`.person`).
 
 ## What is certain and what is not
 
@@ -384,6 +386,10 @@ Whatever shows values over time looks the same, whether screen time or yield.
   then `--present`, then grey, in this order.
 - **Ranking and shares:** rows with a bar (`.bar`) under the name and the value at the right. In a
   ranking the first fills the row.
+- **When something usually happens: a heat map** (`.heat`), days down, hours across.
+  Empty and four steps (`.cell`, `.l1` to `.l4`), the darker the more, no second colour.
+  The legend names the steps, missing data is hatched, and a touched field says its value in the
+  line above (`.readout`). Only when both directions matter; otherwise bars.
 - **Single facts:** rows with the value at the right.
 - The same unit and format in the whole box: *1 h 20*, and *1:20* above a bar.
 
