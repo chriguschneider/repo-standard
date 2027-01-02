@@ -22,15 +22,6 @@
   .muted-line { text-align: center; }
   .muted-line button { min-height: var(--tap); padding: 0 8px; font-size: 13px; color: var(--accent-text); }
 
-  /* Dropouts per hour. */
-  .drops { display: flex; align-items: flex-end; gap: 2px; height: 84px; margin-top: 8px; border-bottom: 1px solid var(--field-line); }
-  .drops > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--secondary-text-color); }
-  .drops u { width: 100%; border-radius: 4px 4px 0 0; }
-  .drops u:not(.unknown-area) { background: var(--problem); }
-  .drops u.unknown-area { height: 60px; border-radius: 0; }
-  .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--secondary-text-color); }
-  .nodata { padding-top: 8px; }
-
   /* A room of the house: one square per device, its details below its row. */
   .floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - 4px)), 1fr)); grid-auto-flow: row dense; gap: var(--s2); }
   .tile { display: flex; flex-direction: column; min-width: 0; min-height: 76px; padding: var(--s2) 12px; border: 1px solid var(--divider-color); border-radius: var(--part); }
@@ -53,12 +44,11 @@
   .check .small { display: block; }
   .picklist { max-height: 280px; overflow: auto; padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
   .time { font: inherit; color: inherit; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--part); background: var(--card-background-color); }
-  .more-in .field { padding: var(--s2) 0; }
 
-  /* Proposal: room between the fields of a form and its list. */
-  &.is-proposal .box :is(.field + .field, .field + .small) { margin-top: var(--s2); }
-  &.is-proposal .box .picklist { margin-block: var(--s2) 0; }
-  &.is-proposal .box p.small:has(+ .row) { margin-bottom: var(--s2); }
+  /* Room between the fields of a form and its list. */
+  .box :is(.field + .field, .field + .small) { margin-top: var(--s2); }
+  .box .picklist { margin-block: var(--s2) 0; }
+  .box p.small:has(+ .row) { margin-bottom: var(--s2); }
   /* What is not checked is pale; its button stays as it is. */
-  &.is-proposal .row.pale > :not(.button) { opacity: .6; }
+  .row.pale > :not(.button) { opacity: .6; }
 }

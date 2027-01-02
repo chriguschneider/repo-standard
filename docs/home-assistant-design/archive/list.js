@@ -3,6 +3,20 @@
 const ARCHIVE = [
   {
     "date": "2027-01-02",
+    "extension": "dead-parrot",
+    "file": "2027-01-02-dead-parrot-setup.html",
+    "decision": "accepted",
+    "title": {
+      "en": "Setup: a page per thing, step by step, and a name that shows the state",
+      "de": "Einrichten: eine Seite pro Sache, Schritt für Schritt, und ein Name, der den Zustand zeigt"
+    },
+    "note": {
+      "en": "Approved for the beta (order of 02.01.2027), the owner checks it while testing.",
+      "de": "Für die Beta freigegeben (Auftrag vom 02.01.2027), der Besitzer prüft beim Testen."
+    }
+  },
+  {
+    "date": "2027-01-02",
     "extension": "lares",
     "file": "2027-01-02-lares-faces-and-nuts.html",
     "decision": "accepted",

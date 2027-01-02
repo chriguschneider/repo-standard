@@ -4,7 +4,7 @@
 // What was done on the page; the computer and the phone show the same.
 const st = {
   muted: new Set(), answered: new Set(), reported: false, learned: false, asking: null, open: new Set(), room: null,
-  saved: null, change: false, deleting: false, levels: {}, afters: {}, picked: null, query: '', targets: { r: true, k: false }, sent: { r: true, k: false }, urgent: true, over: true, language: 0,
+  
 };
 const quips = (key) => {
   // The seven expressions of `QUIPS` in texts.py, and no others.
@@ -90,7 +90,19 @@ const ask = (question, sentence, keep, go) => `<div class="ask" role="group" ari
 
 // Dropouts of the last 24 hours; null is an hour without data.
 const DROPS = [0, 0, 1, 0, 0, null, null, 0, 2, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 1, 0, 2, 0, 3];
-const dropBars = () => `<div>${small(t('Dropouts per hour, last 24 hours: 14', 'Aussetzer pro Stunde, letzte 24 Stunden: 14'))}<div class="drops" role="img" aria-label="${t('14 dropouts in the last 24 hours, 4 in the worst hour, 2 hours without data', '14 Aussetzer in den letzten 24 Stunden, 4 in der schlechtesten Stunde, 2 Stunden ohne Daten')}">${DROPS.map((v) => `<div>${v === null ? '<u class="unknown-area"></u>' : v ? `<span>${v}</span><u style="height:${v * 15}px"></u>` : ''}</div>`).join('')}</div><div class="times"><span>11:00</span><span>17:00</span><span>23:00</span><span>05:00</span><span>${t('now', 'jetzt')}</span></div><div class="legend nodata">${`<span><i class="unknown-area"></i>${t('no data', 'keine Daten')}</span>`}</div><p class="say">${t('It has not restarted since 3 January, so it was not without power.', 'Kein Neustart seit dem 3. Januar, also war es nicht ohne Strom.')}</p></div>`;
+const dropChart = () => {
+  const missingHours = DROPS.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+  const hour = (i) => `${String((11 + i) % 24).padStart(2, '0')}:00`;
+  const total = DROPS.reduce((a, b) => a + (b || 0), 0);
+  return `<div><p class="small">${t('Dropouts per hour, last 24 hours', 'Aussetzer pro Stunde, letzte 24 Stunden')}</p>${stat(total, t('dropouts in all', 'Aussetzer insgesamt'))}`
+    + bars({
+      label: t('14 dropouts in the last 24 hours, 4 in the worst hour, 2 hours without data', '14 Aussetzer in den letzten 24 Stunden, 4 in der schlechtesten Stunde, 2 Stunden ohne Daten'),
+      n: DROPS.length, side: [{ v: DROPS, c: 'var(--problem)' }], missing: missingHours, now: 23, labels: [1, 7, 13, 19].map((i) => [i, hour(i)]),
+      read: (i) => (DROPS[i] === null ? ['–', `${t('no data', 'keine Daten')}, ${hour(i)}`] : [String(DROPS[i]), `${DROPS[i] === 1 ? t('dropout', 'Aussetzer') : t('dropouts', 'Aussetzer')}, ${hour(i)}`]),
+    })
+    + legend(['var(--problem)', t('dropouts', 'Aussetzer')], ['transparent', t('no data', 'keine Daten'), 'unknown-area'])
+    + `<p class="say">${t('It has not restarted since 3 January, so it was not without power.', 'Kein Neustart seit dem 3. Januar, also war es nicht ohne Strom.')}</p></div>`;
+};
 
 const entry = (e, index) => {
   const muted = st.muted.has(e.id), answered = st.answered.has(e.id), open = st.open.has(e.id);
@@ -98,7 +110,7 @@ const entry = (e, index) => {
   if (e.question) acts = answered ? saved() : press(`answer:${e.id}`, t('Yes', 'Ja'), '', 'check') + press(`answer:${e.id}`, t('No', 'Nein'));
   else acts = `<button class="button ${e.block === 'now' && !index ? 'main' : ''}" data-dp="view:${e.id}" aria-expanded="${open}"><span>${t('View', 'Ansehen')}</span></button>${press(`mute:${e.id}`, muted ? t('Undo', 'Rückgängig') : t('Mute', 'Stumm'))}`;
   const lead = e.block === 'know' ? `<span class="sym">${s('information-outline')}</span>` : mark(e.block === 'now' ? 'problem' : 'notice', 1);
-  const details = open ? `<div class="more-in">${e.bars ? (proposed('dead-parrot') ? dropChart() : dropBars()) : ''}<ul>${e.devices.map((id) => deviceItem(id, e)).join('')}</ul></div>` : '';
+  const details = open ? `<div class="more-in">${e.bars ? dropChart() : ''}<ul>${e.devices.map((id) => deviceItem(id, e)).join('')}</ul></div>` : '';
   return `<div class="row entry${muted || answered ? ' done' : ''}">${lead}<span class="text">${e.title}${quips(e.quip)}${small(`${muted ? t('Muted: ', 'Stumm: ') : ''}${e.subtitle}`)}${e.text ? small(e.text) : ''}</span><span class="acts">${acts}</span>${details}</div>`;
 };
 const rows = (block) => ENTRIES.filter((e) => e.block === block && there(e)).map(entry).join('');
@@ -147,36 +159,10 @@ const house = () => FLOORS().map(([name, rooms]) => box(name, `<div class="floor
     + row('', small(t('12 more things that Home Assistant calls a device are none to watch: phones, network clients, services.', '12 weitere Dinge, die Home Assistant ein Gerät nennt, sind nichts zum Überwachen: Telefone, Netzwerkgeräte, Dienste.'))), 'wide');
 
 /* ----- Setup ----- */
-const area = (id, sym, name, line) => `<button class="row" data-open="${id}">${round(sym)}<span class="text">${name}${small(line)}</span>${more}</button>`;
 const muteLine = () => {
   const count = mutedCount();
   return count ? n(count, t('1 problem', '1 Problem'), t('# problems', '# Probleme')) : t('nothing', 'nichts');
 };
-const phones = () => Object.values(st.sent).filter(Boolean).length;
-const setupPage = () => box(t('Areas', 'Bereiche'),
-  area('messages', 'bell', t('Messages', 'Meldungen'), phones() ? `${n(phones(), t('1 phone', '1 Telefon'), t('# phones', '# Telefone'))}, ${t('summary at 08:00', 'Sammelmeldung um 08:00')}` : t('no phone chosen, no message is sent', 'kein Telefon gewählt, es kommt keine Meldung'))
-  + area('groups', 'account-group', t('Groups', 'Gruppen'), t('6 groups, 1 of your own', '6 Gruppen, 1 eigene'))
-  + area('muted', 'eye', t('Muted', 'Stumm'), muteLine()))
-  + box(t('This page', 'Diese Seite'), row('', t('Only administrators see it', 'Nur Administratoren sehen sie'), t('and its entry and number in the sidebar', 'und ihren Eintrag und die Zahl in der Seitenleiste'))
-    + row('', t('Hide or move it', 'Ausblenden oder verschieben'), t('in Home Assistant, with “Edit sidebar”', 'in Home Assistant mit «Seitenleiste bearbeiten»'))
-    + `<button class="row" data-dp="device:options"><span class="text">${t('All other options', 'Alle anderen Optionen')}${small(t('Radios, devices left out and more, on the page of the integration', 'Funkgeräte, ausgelassene Geräte und mehr, auf der Seite der Integration'))}</span>${more}</button>`
-    + humour('Plain words only, and no dead birds.', 'Nur klare Worte, und keine toten Vögel.') + '<p class="answer" role="status"><span></span></p>');
-
-const back = (name) => wayBack('setup', name);
-const savedIn = (key) => (st.saved === key ? saved() : '');
-const field = (label, line, control, key) => `<div class="row entry"><span class="text">${label}${small(line)}${savedIn(key)}</span>${control}</div>`;
-const toggle = (key, label) => `<button class="switch" role="switch" data-dp="switch:${key}" aria-checked="${st[key]}" aria-label="${label}"></button>`;
-const check = (key, label, on, line = '') => `<label class="check"><input type="checkbox" data-dp="${key}" ${on ? 'checked' : ''}><span>${label}${line ? small(line) : ''}</span></label>`;
-const messages = () => {
-  const same = st.targets.r === st.sent.r && st.targets.k === st.sent.k;
-  return back(t('Messages', 'Meldungen'))
-    + box(t('Send to', 'Senden an'), `<div class="picklist" role="group" aria-label="${t('Send to', 'Senden an')}">${check('target:r', t('Robin’s phone', 'Telefon von Robin'), st.targets.r)}${check('target:k', t('Kim’s phone', 'Telefon von Kim'), st.targets.k)}</div><div class="actions end">${savedIn('targets')}<button class="button main" data-dp="targets"${same ? ' aria-disabled="true"' : ''}><span>${t('Save', 'Speichern')}</span></button></div>`)
-    + box(t('When and how', 'Wann und wie'), field(t('Daily summary', 'Sammelmeldung'), t('only when something is new', 'nur wenn etwas Neues da ist'), `<input class="time" type="time" value="08:00" aria-label="${t('Daily summary', 'Sammelmeldung')}">`, 'time')
-      + field(t('Break through a silent phone', 'Durchbricht ein stummes Telefon'), t('only what is urgent: by default smoke, gas, carbon monoxide, overheating and overpowering; companion app only', 'nur was dringend ist: standardmässig Rauch, Gas, Kohlenmonoxid, Überhitzung und Überlast; nur Companion-App'), toggle('urgent', t('Break through a silent phone', 'Durchbricht ein stummes Telefon')), 'urgent')
-      + field(t('Also say when it is over', 'Auch melden, wenn es vorbei ist'), t('replaces a critical message by one that says how long it lasted; off: the message is only removed', 'ersetzt eine kritische Meldung durch eine, die sagt, wie lange es dauerte; aus: die Meldung wird nur entfernt'), toggle('over', t('Also say when it is over', 'Auch melden, wenn es vorbei ist')), 'over')
-      + field(t('Language', 'Sprache'), t('of the messages', 'der Meldungen'), `<div class="choice" role="radiogroup" aria-label="${t('Language', 'Sprache')}">${['Auto', 'Deutsch', 'English'].map((label, i) => `<button role="radio" data-dp="language:${i}" aria-checked="${st.language === i}">${label}</button>`).join('')}</div>`, 'language'));
-};
-
 const LEVELS = [['critical', t('Report at once', 'Sofort melden')], ['daily', t('Once a day', 'Einmal am Tag melden')], ['info', t('Only show', 'Nur anzeigen')], ['off', t('Do not check', 'Nicht prüfen')]];
 const levelName = (k) => LEVELS.find((x) => x[0] === k)[1];
 const duration = (m) => (m % 1440 === 0 ? n(m / 1440, t('1 day', '1 Tag'), t('# days', '# Tage')) : m % 60 === 0 ? n(m / 60, t('1 hour', '1 Stunde'), t('# hours', '# Stunden')) : t(`${m} minutes`, `${m} Minuten`));
@@ -192,43 +178,16 @@ const GROUPS = [
   ['own', t('Garden things', 'Gartengeräte'), 'info', 2880, 2],
 ];
 const devices = (c) => n(c, t('1 device', '1 Gerät'), t('# devices', '# Geräte'));
-const fieldSelect = (key, label, options, current) => `<label class="field"><span>${label}</span><select data-dp="${key}">${options.map(([v, name]) => `<option value="${v}"${String(v) === String(current) ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
 const PICK = [['mower', t('Lawn mower', 'Mähroboter'), t('Garden', 'Garten')], ['pump', t('Water pump', 'Gartenpumpe'), t('Garden', 'Garten')], ['window', DEVICE.window[0], DEVICE.window[1]], ['valve', DEVICE.valve[0], DEVICE.valve[1]]];
-const groupForm = (own) => {
-  const picked = st.picked || new Set(own ? ['mower', 'pump'] : []);
-  const shown = PICK.filter(([, a, b]) => `${a}\n${b}`.toLowerCase().includes(st.query.toLowerCase()));
-  return `<div class="more-in" role="group" aria-label="${own ? t('Name and devices', 'Name und Geräte') : t('Add a group of your own', 'Eigene Gruppe hinzufügen')}"><label class="field"><span>Name</span><input value="${own ? GROUPS[5][1] : ''}"></label><label class="field"><span>${t('Search', 'Suchen')}</span><input type="search" data-dp="search" value="${st.query}"></label>${small(t(`${picked.size} chosen`, `${picked.size} ausgewählt`))}<div class="picklist" role="group" aria-label="${t('Devices', 'Geräte')}">${shown.length ? shown.map(([id, name, where]) => check(`pick:${id}`, name, picked.has(id), where)).join('') : `<p class="say">${t('Nothing found.', 'Nichts gefunden.')}</p>`}</div><div class="actions end"><button class="button" data-open="groups"><span>${t('Cancel', 'Abbrechen')}</span></button><button class="button main" data-open="groups"><span>${t('Save', 'Speichern')}</span></button></div></div>`;
-};
-const group = ([id, name, level, after, count], view) => {
-  const own = id === 'own';
-  const set = st.levels[id] || (own ? level : 'default'), applied = set === 'default' ? level : set, wait = st.afters[id] || after;
-  const line = applied === 'off' ? `${levelName(applied)} · ${devices(count)}` : `${levelName(applied)}, ${afterFor(wait)} · ${devices(count)}`;
-  const open = view === `group${id}` || (own && view === 'owngroup');
-  let below = '';
-  if (open) {
-    const levels = [['default', `${t('Default', 'Standard')}: ${(own ? levelName('daily') : levelName(level)).replace(/^./, (c) => c.toLowerCase())}`], ...LEVELS];
-    let actions = '';
-    if (own && view === 'owngroup') actions = groupForm(true);
-    else if (own && st.deleting) actions = ask(t(`Delete “${name}”?`, `«${name}» löschen?`), t('Its 2 devices go back to their automatic groups, and what is set here is gone. This cannot be undone.', 'Ihre 2 Geräte gehen zurück in ihre automatischen Gruppen, und was hier eingestellt ist, ist weg. Das lässt sich nicht rückgängig machen.'), press('delete:no', t('Keep', 'Behalten')), press('delete:no', t('Delete group', 'Gruppe löschen'), 'danger'));
-    else if (own) actions = `<div class="actions"><button class="button plain" data-open="owngroup"><span>${t('Name and devices', 'Name und Geräte')}</span></button>${press('delete:ask', t('Delete group', 'Gruppe löschen'), 'plain')}</div>`;
-    below = `<div class="more-in">${fieldSelect(`level:${id}`, t('When offline', 'Wenn offline'), levels, set)}${applied === 'off' ? '' : fieldSelect(`after:${id}`, t('After', 'Nach'), AFTERS.map((m) => [m, duration(m)]), wait)}${actions}</div>`;
-  }
-  return `<div class="row entry"><span class="text">${name}${small(line)}${savedIn(`group:${id}`)}</span><button class="button" data-open="${open ? 'groups' : `group${id}`}" aria-expanded="${open}"><span>${t('Change', 'Ändern')}</span></button>${below}</div>`;
-};
-const groups = (view) => back(t('Groups', 'Gruppen'))
-  + box('', `${small(t('For all devices in it. A single device can differ on its own page.', 'Gilt für alle Geräte darin. Ein einzelnes Gerät kann auf seiner Seite abweichen.'))}${GROUPS.map((g) => group(g, view)).join('')}${view === 'addgroup' ? groupForm(false) : `<div class="actions"><button class="button main" data-open="addgroup"><span>${t('Add a group of your own', 'Eigene Gruppe hinzufügen')}</span></button></div>`}`, 'wide');
-
 const until = () => t('until 15 Jan 2027, 08:00', 'bis 15.01.2027, 08:00');
 const mutedRow = (id, about, until_, end, done = false) => `<div class="row entry${done ? ' done' : ''}"><span class="text">${DEVICE[id][0]} · ${DEVICE[id][1]}${quips('resting')}${small(`${about} · ${until_}`)}</span>${done ? saved() : `<span class="acts">${end}</span>`}</div>`;
 const mutedRows = () => mutedRow('remote', heading.remote, until(), press('report', t('Report again', 'Wieder melden')), st.reported)
   + ENTRIES.filter((e) => there(e) && st.muted.has(e.id)).flatMap((e) => e.devices.map((id) => mutedRow(id, heading[id] || t('Offline', 'Nicht erreichbar'), t('no end', 'ohne Ende'), press(`mute:${e.id}`, t('Report again', 'Wieder melden'))))).join('');
-const muted = () => back(t('Muted', 'Stumm')) + box('', mutedRows(), 'wide');
-
+// Buttons of Today and House, and of the muted devices.
 const actions = {
   click(e) {
     const el = e.target.closest('[data-dp]');
-    // A field or list is heard when it changes, not when it is pressed.
-    if (!el || el.matches('input, select') || el.getAttribute('aria-disabled') === 'true') return;
+    if (!el || el.getAttribute('aria-disabled') === 'true') return;
     const [k, v] = el.dataset.dp.split(':');
     const flip = (set) => (set.has(v) ? set.delete(v) : set.add(v));
     if (k === 'view') flip(st.open);
@@ -238,31 +197,14 @@ const actions = {
     else if (k === 'ask') st.asking = v === 'no' ? null : v;
     else if (k === 'learn') { st.learned = true; st.asking = null; }
     else if (k === 'room') st.room = st.room === v ? null : v;
-    else if (k === 'delete') st.deleting = v === 'ask';
-    else if (k === 'switch') { st[v] = !st[v]; st.saved = v; }
-    else if (k === 'language') { st.language = +v; st.saved = 'language'; }
-    else if (k === 'targets') { st.sent = { ...st.targets }; st.saved = 'targets'; }
-    else return;
-    return true;
-  },
-  change(e) {
-    const [k, v] = (e.target.dataset.dp || '').split(':');
-    if (k === 'target') st.targets[v] = e.target.checked;
-    else if (k === 'pick') {
-      st.picked = st.picked || new Set(tab === 'owngroup' ? ['mower', 'pump'] : []);
-      if (e.target.checked) st.picked.add(v); else st.picked.delete(v);
-    } else if (k === 'level') { st.levels[v] = e.target.value; st.saved = `group:${v}`; }
-    else if (k === 'after') { st.afters[v] = +e.target.value; st.saved = `group:${v}`; }
-    else if (k === 'search') st.query = e.target.value;
     else return;
     return true;
   },
 };
 
-/* ===== proposal: setup with a page per thing, and step by step ===== */
-let dropChart;
-const proposal = (() => {
-  // What was set in the proposal: the overview and the steps show the same.
+/* ===== setup with a page per thing, and step by step ===== */
+const setup = (() => {
+  // What was set: the overview and the steps show the same.
   const pr = {
     saved: null, deleting: false, from: 'setup', query: '', shown: true,
     out: new Set(['test']), radios: { zigbee: true, wifi: true, bluetooth: true, zwave: true },
@@ -289,6 +231,8 @@ const proposal = (() => {
   };
   const checkbox = (key, label, on, line) => `<label class="check"><input type="checkbox" data-p="${key}" ${on ? 'checked' : ''}><span>${label}${small(line)}</span></label>`;
   const form = (inner, save, to) => `${inner}<div class="actions"><button class="button main" data-p="${save}"><span>${t('Save', 'Speichern')}</span></button>${opens(to, t('Cancel', 'Abbrechen'))}</div>`;
+
+  const readOnly = () => mini(t('Who is switched on can read the page. Only administrators can change something.', 'Wer eingeschaltet ist, kann die Seite lesen. Ändern können nur Administratoren.'));
 
   /* ----- devices: radios and what is left out ----- */
   const FOUND = 42;
@@ -448,7 +392,7 @@ const proposal = (() => {
     }
     const question = t('Who should see the page?', 'Wer soll die Seite sehen?');
     return top + seers(...users()).replace('<section class="box ">', `<section class="box wide"><div class="top"><h2>${question}</h2></div>`)
-      + page({ cls: 'wide', who: null }) + `<div class="wide">${act()}</div>`;
+      + `<div class="wide">${readOnly()}</div>` + page({ cls: 'wide', who: null }) + `<div class="wide">${act()}</div>`;
   };
 
   const summary = () => {
@@ -487,20 +431,6 @@ const proposal = (() => {
       + `<div class="wide">${mini(where)}</div>`
       + `<div>${box(t('Missing', 'Es fehlt'), rest.map(typeRow).join('') || mini(t('Every type is entered.', 'Alle Typen sind eingetragen.')))}${savedBelow('type')}</div>`
       + box(t('Entered', 'Eingetragen'), done.map(typeRow).join(''));
-  };
-
-  dropChart = () => {
-    const missingHours = DROPS.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
-    const hour = (i) => `${String((11 + i) % 24).padStart(2, '0')}:00`;
-    const total = DROPS.reduce((a, b) => a + (b || 0), 0);
-    return `<div><p class="small">${t('Dropouts per hour, last 24 hours', 'Aussetzer pro Stunde, letzte 24 Stunden')}</p>${stat(total, t('dropouts in all', 'Aussetzer insgesamt'))}`
-      + bars({
-        label: t('14 dropouts in the last 24 hours, 4 in the worst hour, 2 hours without data', '14 Aussetzer in den letzten 24 Stunden, 4 in der schlechtesten Stunde, 2 Stunden ohne Daten'),
-        n: DROPS.length, side: [{ v: DROPS, c: 'var(--problem)' }], missing: missingHours, now: 23, labels: [1, 7, 13, 19].map((i) => [i, hour(i)]),
-        read: (i) => (DROPS[i] === null ? ['–', `${t('no data', 'keine Daten')}, ${hour(i)}`] : [String(DROPS[i]), `${DROPS[i] === 1 ? t('dropout', 'Aussetzer') : t('dropouts', 'Aussetzer')}, ${hour(i)}`]),
-      })
-      + legend(['var(--problem)', t('dropouts', 'Aussetzer')], ['transparent', t('no data', 'keine Daten'), 'unknown-area'])
-      + `<p class="say">${t('It has not restarted since 3 January, so it was not without power.', 'Kein Neustart seit dem 3. Januar, also war es nicht ohne Strom.')}</p></div>`;
   };
 
   /* ----- behaviour ----- */
@@ -551,7 +481,6 @@ const proposal = (() => {
       return true;
     },
     change(e) {
-      if (e.target.dataset.dp) return actions.change(e);
       const [k, v] = (e.target.dataset.p || '').split(':');
       const value = e.target.value;
       const edited = tab.startsWith('editgroup') && (tab.split('-')[1] || 'own');
@@ -570,21 +499,7 @@ const proposal = (() => {
   };
 
   return {
-    date: '2027-01-01',
-    title: t('Setup: a page per thing, step by step, and a name that shows the state', 'Einrichten: eine Seite pro Sache, Schritt für Schritt, und ein Name, der den Zustand zeigt'),
-    changes: [
-      t('Sidebar: “Dead Parrot” when all is well, “Just stunned (6)” for a notice, “Ex-parrot (1)” for a problem. Without humour, at an alarm such as smoke or water and while nothing is known it stays “Dead Parrot” with the number.', 'Seitenleiste: «Dead Parrot», wenn alles gut ist, «Nur betäubt (6)» bei Hinweisen, «Ex-Papagei (1)» bei einem Problem. Ohne Humor, bei einem Alarm wie Rauch oder Wasser und solange nichts bekannt ist, bleibt «Dead Parrot» mit Zahl.'),
-      t('Groups: no form in the list any more. Every group has its own page, each setting works at once. A group of your own starts with name and devices, below stand the devices of the group, delete is the last button.', 'Gruppen: kein Formular mehr in der Liste. Jede Gruppe hat ihre Seite, jede Einstellung gilt sofort. Eine eigene Gruppe beginnt mit Name und Geräten, darunter stehen die Geräte der Gruppe, Löschen ist der letzte Knopf.'),
-      t('What is not checked, groups and left out devices, stays in the list, pale and at its end. An empty list says what it is for.', 'Was nicht geprüft wird, Gruppen und ausgelassene Geräte, bleibt blass am Schluss der Liste. Eine leere Liste sagt, wofür sie ist.'),
-      t('Setup as an overview or step by step, in five steps: devices, groups, battery types, messages, this page. At the end a summary.', '«Einrichten» als Übersicht oder Schritt für Schritt, in fünf Schritten: Geräte, Gruppen, Batterien, Meldungen, diese Seite. Am Schluss eine Zusammenfassung.'),
-      t('New on the page: devices left out and radios (today in the options of the integration) and battery types (today on the page of each device). Messages switch from boxes with Save to switches.', 'Neu auf der Seite: ausgelassene Geräte und Funkbereiche (heute in den Optionen der Integration) und Batterietypen (heute auf der Seite jedes Geräts). Bei «Senden an» Schalter statt Kästchen mit Speichern.'),
-      t('Dropouts per hour with the shared bars: touching a bar or the arrow keys show its value.', 'Aussetzer pro Stunde mit dem gemeinsamen Balkendiagramm: Berühren oder Pfeiltasten zeigen den Wert.'),
-      t('To be built: messages wait until the last step is done.', 'Noch zu bauen: Meldungen warten, bis der letzte Schritt abgeschlossen ist.'),
-      t('Open: who sees the page is chosen per person. Hiding the entry for one person is not tried yet. Today only administrators can open the page, and only they can change something.', 'Offen: Wer die Seite sieht, wird pro Person gewählt. Das Ausblenden des Eintrags pro Person ist noch nicht getestet. Heute können nur Administratoren die Seite öffnen, und nur sie können etwas ändern.'),
-    ],
     tabs: [
-      { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), get count() { return needs(); }, body: today },
-      { id: 'house', sym: 'home-floor-1', name: t('House', 'Haus'), body: house },
       { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupView },
       { id: 'first', of: 'setup', body: first },
       { id: 'start', of: 'setup', body: onboarding },
@@ -597,7 +512,7 @@ const proposal = (() => {
       { id: 'batteries', of: 'setup', body: batteriesPage },
       { id: 'messages', of: 'setup', body: messagesPage },
       { id: 'muted', of: 'setup', body: mutedPage },
-      { id: 'seers', of: 'setup', body: () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + seers(...users()) },
+      { id: 'seers', of: 'setup', body: () => wayBack('setup', t('Who sees the page', 'Wer die Seite sieht')) + seers(...users()) + `<div class="wide">${readOnly()}</div>` },
     ],
     on,
   };
@@ -609,25 +524,13 @@ extension('dead-parrot', {
   get side() { return `dead-parrot-${tone()}`; },
   get sidePlain() { return { problem: 'dead-parrot-plain', notice: 'alert-circle', ok: 'check-circle' }[tone()]; },
   get sideCount() { return needs(); },
-  // Proposed: the name says the state too; without humour it stays.
-  get sideName() { return show === 'proposal' && !plain ? { problem: t('Ex-parrot', 'Ex-Papagei'), notice: t('Just stunned', 'Nur betäubt') }[tone()] : undefined; },
+  // The name says the state too; without humour it stays.
+  get sideName() { return plain ? undefined : { problem: t('Ex-parrot', 'Ex-Papagei'), notice: t('Just stunned', 'Nur betäubt') }[tone()]; },
   tabs: [
     { id: 'today', sym: 'calendar-today', name: t('Today', 'Heute'), get count() { return needs(); }, body: today },
     { id: 'house', sym: 'home-floor-1', name: t('House', 'Haus'), body: house },
-    { id: 'setup', sym: 'cog', name: t('Setup', 'Einrichten'), body: setupPage },
-    { id: 'messages', of: 'setup', body: messages },
-    { id: 'groups', of: 'setup', body: () => groups('groups') },
-    { id: 'groupzigbee', of: 'setup', body: () => groups('groupzigbee') },
-    { id: 'groupnetwork', of: 'setup', body: () => groups('groupnetwork') },
-    { id: 'grouplocks', of: 'setup', body: () => groups('grouplocks') },
-    { id: 'groupwifi', of: 'setup', body: () => groups('groupwifi') },
-    { id: 'groupother', of: 'setup', body: () => groups('groupother') },
-    { id: 'groupown', of: 'setup', body: () => groups('groupown') },
-    { id: 'owngroup', of: 'setup', body: () => groups('owngroup') },
-    { id: 'addgroup', of: 'setup', body: () => groups('addgroup') },
-    { id: 'muted', of: 'setup', body: muted },
+    ...setup.tabs,
   ],
-  on: actions,
-  proposal,
+  on: setup.on,
 });
 }
